@@ -42,18 +42,26 @@ public class SceneController : MonoBehaviour
             return;
         }
     }
-    void Start()
-    {
-        
-    }
 
-    void Update()
-    {
-        
-    }
-
-    public void OnStartButton()
+    // 스테이지 로드
+    public void GameSceneLoad()
     {
         SceneManager.LoadScene(gameScene);
     }
+
+    // 게임 종료 버튼
+    public void QuitGame()
+    {
+        Debug.Log("게임을 종료합니다.");
+
+        #if UNITY_EDITOR
+            // 에디터의 플레이 모드 종료
+            UnityEditor.EditorApplication.isPlaying = false;
+        #else
+            // 빌드 환경 게임 종료
+            Application.Quit();
+        #endif
+    }
+
+
 }

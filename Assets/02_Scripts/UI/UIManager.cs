@@ -10,24 +10,11 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
-    private static UIManager _instance;
-    public static UIManager instance
-    {
-        get
-        {
-            if (_instance == null)
-            {
-                _instance = FindFirstObjectByType<UIManager>();
-            }
-            return _instance;
-        }
-    }
+    // [Header("Display")]
+    // [SerializeField] private TMP_Text displayInfo;                  // 화면상의 정보 텍스트
 
-    [Header("Display")]
-    [SerializeField] private TMP_Text displayInfo;                  // 화면상의 정보 텍스트
-
-    [Header("NPC Window")]
-    [SerializeField] private Image npcFaceImage;                    // npc 초상화 이미지 스프라이트
+    // [Header("NPC Window")]
+    // [SerializeField] private Image npcFaceImage;                    // npc 초상화 이미지 스프라이트
 
     [Header("UI Popups Setup")]
     [SerializeField] private UIPopupData[] popupData;          // 모든 UI 팝업
@@ -39,18 +26,6 @@ public class UIManager : MonoBehaviour
 
     private void Awake()
     {
-        // 인스턴스 생성
-        if(_instance==null)
-        {
-            _instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         // UI 및 UI 팝업 Dictionary에 등록
         foreach(var data in popupData)
         {   
@@ -95,6 +70,18 @@ public class UIManager : MonoBehaviour
     public void OnPermitButton()
     {
         OpenPopup(UIType.Permit);
+    }
+
+    /* 메뉴얼 창 열기 */
+    public void OnMenualButton()
+    {
+        OpenPopup(UIType.Menual);
+    }
+
+    /* 환경 설정 창 열기 */
+    public void OnSettingButton()
+    {
+        OpenPopup(UIType.Settings);
     }
 
     /* 현재 실행되고 있는 팝업 창 닫기 */
