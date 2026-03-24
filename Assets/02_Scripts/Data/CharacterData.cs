@@ -10,8 +10,7 @@ public class CharacterData
 {
     public IDCard idCard;           // ID Card에 기입되는 정보
     public string identity;         // 진짜 정체
-    public string personality;      // 대화 시의 성격
-    public string role;             // 대화 규칙
+    public string personality;      // 대화 시의 성격 및 규칙
 }
 
 // ID Card 형식 class
@@ -23,7 +22,9 @@ public class IDCard
     public string purpose;          // 출입 목적
 }
 
+// identity 변수를 string으로 관리할지 enum(int)으로 관리할지에 대해 보류 중임
 public enum identityType
 {
-    
+    Demon,
+    Human
 }

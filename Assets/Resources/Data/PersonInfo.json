@@ -1,0 +1,73 @@
+{
+    "namePool": [
+        "렉사르", "브랜든", "가렌", "김에드워드", "루크"
+    ],
+    "raceTemplates": [
+        {
+            "race": "1",
+            "raceName": "Orc",
+            "raceImage": "Sprites/Orc"
+        }, 
+        {
+            "race": "2",
+            "raceName": "Goblin",
+            "raceImage": "Sprites/Goblin"
+        }, 
+        {
+            "race": "3",
+            "raceName": "Undead",
+            "raceImage": "Sprites/Undead"
+        }
+    ],
+    "positionPool": [
+        { 
+            "name": "사무직/사원",
+            "weight": 60,
+            "purposePool": [
+                { "purpose": "점심시간 후 회사 복귀", "weight": 50},
+                { "purpose": "미팅 일정 참석", "weight": 30},
+                { "purpose": "중요한 개인 물품 유실",  "weight": 10}
+            ]
+        },
+        { 
+            "name": "사무직/대리",
+            "weight": 20,
+            "purposePool": [
+                { "purpose": "미팅 일정 참석", "weight": 40},
+                { "purpose": "중요한 거래처 계약서 미지참",  "weight": 20}
+            ]
+        },
+        { 
+            "name": "물류/사원",
+            "weight": 50,
+            "purposePool": [
+                { "purpose": "점심시간 후 현장 복귀", "weight": 50},
+                { "purpose": "부상으로 인한 외출 후 복귀",  "weight": 5}
+            ]
+        },
+        { 
+            "name": "물류/관리직",
+            "weight": 10,
+            "purposePool": [
+                { "purpose": "미팅 일정 참석", "weight": 30},
+                { "purpose": "외부 일정 소화 후 현장 복귀",  "weight": 20}
+            ]
+        }
+    ],
+    "personalityPool": [
+        {
+            "identity": "Human",
+            "personalities": [
+                {"personality": "존댓말을 사용하지만 매사에 짜증을 낸다. 자신의 거짓말이 들킬 경우 처음에는 변명을하고, 두번째부터는 화를 내며 포기한다.", "weight": 30},
+                {"personality": "조금 긴장한 듯 말을 더듬는다. 겁이 많아 한번만 의심 받아도 이실직고 한다.", "weight": 20},
+                {"personality": "거짓말에 서툴고 .", "weight": 20}
+            ]
+        },
+        {
+            "identity": "Demon",
+            "personalities": [
+                {"personality": "오만한 성격으로 상대를 깔보며 모든 사람에게 반말을 사용한다. 고블린이 대리 직을 가진 것에 자부심을 느끼고 매일 자랑한다.", "weight": 20}
+            ]
+        }
+    ]
+}
