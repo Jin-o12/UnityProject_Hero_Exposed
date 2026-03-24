@@ -1,18 +1,29 @@
+/// <summary>
+/// 한 인물의 정보를 담는 클래스에 대한 정의입니다. 인물을 정의하는테 필요한 속성들 또한 기재합니다.
+/// </summary>
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CharacterData : MonoBehaviour
-{
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+public class CharacterData
+{
+    public IDCard idCard;           // ID Card에 기입되는 정보
+    public string identity;         // 진짜 정체
+    public string personality;      // 대화 시의 성격
+    public string role;             // 대화 규칙
+}
+
+// ID Card 형식 class
+public class IDCard
+{
+    public string name;             // 이름
+    public string race;             // 종족
+    public string position;         // 지위, 직책
+    public string purpose;          // 출입 목적
+}
+
+public enum identityType
+{
+    
 }
