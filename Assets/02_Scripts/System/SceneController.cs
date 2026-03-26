@@ -43,10 +43,25 @@ public class SceneController : MonoBehaviour
         }
     }
 
+    // 메인화면 로드
+    public void MainSceneLoad()
+    {
+        SceneManager.LoadScene(mainScene);
+    }
+
     // 스테이지 로드
     public void GameSceneLoad()
     {
-        SceneManager.LoadScene(gameScene);
+        // 기존 씬을 모두 없에고 새로운 씬 시작
+        SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
+    }
+
+    public void TriggerGameOver()
+    {
+        // 게임 씬의 시간 정지
+        Time.timeScale = 0f;
+        // 엔딩 씬을 기존 씬 위에 덧씌워 비동기 로드
+        SceneManager.LoadSceneAsync(endScene, LoadSceneMode.Additive);
     }
 
     // 게임 종료 버튼
@@ -62,6 +77,4 @@ public class SceneController : MonoBehaviour
             Application.Quit();
         #endif
     }
-
-
 }

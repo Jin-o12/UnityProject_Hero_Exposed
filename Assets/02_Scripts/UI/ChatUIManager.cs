@@ -18,8 +18,6 @@ public class ChatManager : MonoBehaviour
     [SerializeField] private TMP_Text chatDisplayText;              // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;         // 대화를 입력하기 위한 InputField
     
-    /* 채팅 기록 */
-    [SerializeField] private List<string> playerChatHistory = new List<string>();
     private bool isWaitingForAI;                                    // AI의 답변을 기다리는 중인지 체크                      
 
     void Awake()
@@ -32,11 +30,20 @@ public class ChatManager : MonoBehaviour
         chatInputField.onSubmit.AddListener(OnSubmitChat);
     }
 
-    void Update()
+    /* AI 채팅 시작을 위한 초기화 */
+    public async void InitAIChat(CharacterData _char)
     {
-        
+        // 입력 내용 모두 삭제 (채팅창 초기화)
+        chatDisplayText.text = "";
+        // AI 대기 상태 초기화
+        isWaitingForAI = false;
+
+        // NPC 첫마디 반환
+        string aiResponse = await openAIManager.SetSystemPrompt(_char);
+        chatDisplayText.text += $"NPC: {aiResponse}\n";
     }
 
+    /* 플레이어가 입력한 채팅 내용을 받아 AI에게 전송 */
     private async void OnSubmitChat(string message)
     {       
         // 아무런 입력이 없을 경우나 공백만 있는 경우 입력을 무시
@@ -47,9 +54,6 @@ public class ChatManager : MonoBehaviour
             return;    
         }
 
-        // 플레이어의 메세지 대화 기록에 추가
-        playerChatHistory.Add(message);
-
         // 메세지를 채팅창에 추가
         chatDisplayText.text += $"주인공: {message}\n";
         // 입력창 비움
@@ -57,8 +61,8 @@ public class ChatManager : MonoBehaviour
         // 다음 입력에 대비해 포커스는 계속 유지
         chatInputField.ActivateInputField();
 
-        // AI Manager에게 리스트를 넘겨주고, 답장이 올 때까지 대기 (해당 작업만 비동기로 대기함)
-        string aiResponse = await openAIManager.GetPlayerMessage(playerChatHistory);
+        // AI Manager에게 입력 채팅을 넘겨주고, 답장이 올 때까지 대기 (해당 작업만 비동기로 대기함)
+        string aiResponse = await openAIManager.GetPlayerMessage(message);
 
         // AI의 대답이 도착하면 화면 텍스트에 띄워줌
         if (!string.IsNullOrEmpty(aiResponse))

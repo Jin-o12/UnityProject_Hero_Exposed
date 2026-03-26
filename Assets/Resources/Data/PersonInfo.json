@@ -26,7 +26,7 @@
             "purposePool": [
                 { "purpose": "점심시간 후 회사 복귀", "weight": 50},
                 { "purpose": "미팅 일정 참석", "weight": 30},
-                { "purpose": "중요한 개인 물품 유실",  "weight": 10}
+                { "purpose": "중요한 개인 물품 유실",  "weight": 20}
             ]
         },
         { 
@@ -39,7 +39,7 @@
         },
         { 
             "name": "물류/사원",
-            "weight": 50,
+            "weight": 20,
             "purposePool": [
                 { "purpose": "점심시간 후 현장 복귀", "weight": 50},
                 { "purpose": "부상으로 인한 외출 후 복귀",  "weight": 5}

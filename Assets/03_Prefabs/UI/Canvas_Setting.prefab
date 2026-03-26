@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5252606879289772242}
   - component: {fileID: 8765855241285024098}
   - component: {fileID: 7016273322755742216}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -84,7 +84,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4897753447777498402}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -121,7 +121,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2506758825508469359}
   - component: {fileID: 5037998955047600535}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: BGM_Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -210,7 +210,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8222245859343722845}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -249,13 +249,14 @@ GameObject:
   - component: {fileID: 5218697973064608893}
   - component: {fileID: 7848413808286970450}
   - component: {fileID: 659444288316765835}
-  m_Layer: 0
+  - component: {fileID: 7027380998080430479}
+  m_Layer: 5
   m_Name: Canvas_Setting
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5388426527858841753
 RectTransform:
   m_ObjectHideFlags: 0
@@ -268,8 +269,8 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 929880138469983670}
   - {fileID: 1762667787520122563}
+  - {fileID: 929880138469983670}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -298,7 +299,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_TargetDisplay: 0
 --- !u!114 &7848413808286970450
 MonoBehaviour:
@@ -340,6 +341,19 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &7027380998080430479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266431405289488472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 580a429acdd7f0f419ac0576df5ced66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  closeButton: {fileID: 3874503071229812537}
 --- !u!1 &1426663155580864734
 GameObject:
   m_ObjectHideFlags: 0
@@ -351,7 +365,7 @@ GameObject:
   - component: {fileID: 3267073932049710440}
   - component: {fileID: 129809450935519773}
   - component: {fileID: 1810171663213892223}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -424,7 +438,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 517252146692660494}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: SFX_Row
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -461,7 +475,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2402540430105535722}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Grp_Volume
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -501,7 +515,7 @@ GameObject:
   - component: {fileID: 7908078855438676492}
   - component: {fileID: 6666276654717024398}
   - component: {fileID: 6797686281336176956}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_DispTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -635,7 +649,7 @@ GameObject:
   - component: {fileID: 6968811686794286006}
   - component: {fileID: 2058826289215290051}
   - component: {fileID: 5153460552450753844}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -767,7 +781,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2993237338813136893}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Grp_Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -804,7 +818,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8309801200675533630}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Handle Slide Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -840,7 +854,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7202859938242697395}
   - component: {fileID: 5306862908920092145}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: SFX_Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -931,7 +945,7 @@ GameObject:
   - component: {fileID: 929880138469983670}
   - component: {fileID: 8951947859105426644}
   - component: {fileID: 5608104701874179578}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Setting_Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1009,7 +1023,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 326191344594015448}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Handle Slide Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1046,7 +1060,7 @@ GameObject:
   - component: {fileID: 1590826824237383060}
   - component: {fileID: 4967190285141866617}
   - component: {fileID: 3835272567586542458}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1122,7 +1136,7 @@ GameObject:
   - component: {fileID: 3548746711760304907}
   - component: {fileID: 6739665070507712925}
   - component: {fileID: 3186620928209979126}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Checkmark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1198,7 +1212,7 @@ GameObject:
   - component: {fileID: 8547286321517351502}
   - component: {fileID: 7205438458286575138}
   - component: {fileID: 826440123780408170}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Stamp_Approved
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1319,7 +1333,7 @@ GameObject:
   - component: {fileID: 4367765056898416722}
   - component: {fileID: 56310272051567479}
   - component: {fileID: 3874503071229812537}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Btn_Close
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1450,7 +1464,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1500576758518139933}
   - component: {fileID: 1627825308384535364}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Tgl_Fullscreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1536,7 +1550,7 @@ GameObject:
   - component: {fileID: 2624120377390158586}
   - component: {fileID: 4491244969746562585}
   - component: {fileID: 7847368636776339670}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: SFX_Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1670,7 +1684,7 @@ GameObject:
   - component: {fileID: 1183860778719621206}
   - component: {fileID: 5531628276221117692}
   - component: {fileID: 9106422350096434811}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_FullScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1804,7 +1818,7 @@ GameObject:
   - component: {fileID: 1762667787520122563}
   - component: {fileID: 5304583934929138385}
   - component: {fileID: 5216797696625875220}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Setting_Dim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1879,7 +1893,7 @@ GameObject:
   - component: {fileID: 4999062153257276351}
   - component: {fileID: 594744093627367099}
   - component: {fileID: 7217953264039958353}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2011,7 +2025,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 959790193980600143}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: BGM_Row
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2050,7 +2064,7 @@ GameObject:
   - component: {fileID: 7533899868502205397}
   - component: {fileID: 348489381391575215}
   - component: {fileID: 9190782806833974635}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2072,7 +2086,7 @@ RectTransform:
   m_Father: {fileID: 4897753447777498402}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2125,7 +2139,7 @@ GameObject:
   - component: {fileID: 337403834371863094}
   - component: {fileID: 5153176355742857605}
   - component: {fileID: 3834483783682986365}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2147,7 +2161,7 @@ RectTransform:
   m_Father: {fileID: 8222245859343722845}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2200,7 +2214,7 @@ GameObject:
   - component: {fileID: 5600446445703355832}
   - component: {fileID: 5308729144928383474}
   - component: {fileID: 5136894217558306271}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_MainTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2334,7 +2348,7 @@ GameObject:
   - component: {fileID: 5132156919060734844}
   - component: {fileID: 8914027104269249604}
   - component: {fileID: 3690307790198405179}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: But_FullScrren
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2411,7 +2425,7 @@ GameObject:
   - component: {fileID: 6432188474340168358}
   - component: {fileID: 2276958225876255841}
   - component: {fileID: 688924876263981939}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: BGM_Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2545,7 +2559,7 @@ GameObject:
   - component: {fileID: 9115829173427836507}
   - component: {fileID: 1376189284281163915}
   - component: {fileID: 2901882424481003565}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_VolTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}

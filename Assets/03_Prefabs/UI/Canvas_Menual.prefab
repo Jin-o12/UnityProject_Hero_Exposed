@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 546443562518981477}
   - component: {fileID: 6000942755924397534}
   - component: {fileID: 5275935875841264889}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_LeftTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -146,7 +146,8 @@ GameObject:
   - component: {fileID: 8777554983849331469}
   - component: {fileID: 3214760391500089407}
   - component: {fileID: 6768102612702420260}
-  m_Layer: 0
+  - component: {fileID: -1388379502990687094}
+  m_Layer: 5
   m_Name: Canvas_Menual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -195,7 +196,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_TargetDisplay: 0
 --- !u!114 &3214760391500089407
 MonoBehaviour:
@@ -237,6 +238,19 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &-1388379502990687094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738320629321179709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b19130947097562449386d8e9c3082f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  closeButton: {fileID: 4114197765468145703}
 --- !u!1 &3992121061543103227
 GameObject:
   m_ObjectHideFlags: 0
@@ -248,7 +262,7 @@ GameObject:
   - component: {fileID: 4286796676692259983}
   - component: {fileID: 8327656356826070478}
   - component: {fileID: 7285252157967961949}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_LeftContent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -383,7 +397,7 @@ GameObject:
   - component: {fileID: 5670466664907105195}
   - component: {fileID: 6478279026818249113}
   - component: {fileID: 6301972677936565692}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Btn_PrevPage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -505,7 +519,7 @@ GameObject:
   - component: {fileID: 7600081856456991439}
   - component: {fileID: 3679120553666359366}
   - component: {fileID: 4114197765468145703}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Btn_Close
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -636,7 +650,7 @@ GameObject:
   - component: {fileID: 6055042531013416699}
   - component: {fileID: 5514873014588296656}
   - component: {fileID: 5560233778101068921}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_RightTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -770,7 +784,7 @@ GameObject:
   - component: {fileID: 2773707740115942564}
   - component: {fileID: 5515052822984197737}
   - component: {fileID: 6401631816645284890}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Txt_RightContent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -905,7 +919,7 @@ GameObject:
   - component: {fileID: 1082743316174167106}
   - component: {fileID: 6276926903225448657}
   - component: {fileID: 3571002870915142927}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Btn_NextPage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1026,7 +1040,7 @@ GameObject:
   - component: {fileID: 3067836752161157454}
   - component: {fileID: 5137573734090184668}
   - component: {fileID: 6978373728550161146}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Menual_Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
