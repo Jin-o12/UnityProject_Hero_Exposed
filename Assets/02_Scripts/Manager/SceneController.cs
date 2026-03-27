@@ -54,6 +54,8 @@ public class SceneController : MonoBehaviour
     {
         // 기존 씬을 모두 없에고 새로운 씬 시작
         SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
+        // 세션 데이터 초기화
+        DataManager.instance.InitializeSessionData();
     }
 
     public void TriggerGameOver()

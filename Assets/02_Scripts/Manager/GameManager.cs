@@ -104,8 +104,8 @@ public class GameManager : MonoBehaviour
     public void DecisionResult(bool _answer)
     {
         CharacterData nowChar = characterList[nowCharIndex];
-        Debug.Log($"your answer is {_answer}, and identity is {nowChar.identity}");
-        if((_answer && nowChar.identity=="Demon")||(!_answer && nowChar.identity=="Human"))
+        Debug.Log($"your answer is {_answer}, he(her) was fake?: {nowChar.isFake}");
+        if((_answer && !nowChar.isFake)||(!_answer && nowChar.isFake))
         {
             score += addScore;
             Debug.Log($"Add {addScore} Score, Now Score is {score}");

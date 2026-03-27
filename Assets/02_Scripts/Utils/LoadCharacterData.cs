@@ -12,19 +12,28 @@ using System.Linq;
 [System.Serializable]
 public class NPCDatabase
 {
-    public List<string> namePool;
+    public List<NamePool> namePools;
     public List<RaceTemplate> raceTemplates;
     public List<PositionData> positionPool;
     public List<PersonalityData> personalityPool;
+}
+
+[System.Serializable]
+public class NamePool
+{
+    public string raceName;
+    public List<string> names;
 }
 
 // 종족 탬플릿
 [System.Serializable]
 public class RaceTemplate
 {
-    public string race;
-    public string raceName;
-    public string raceImage;
+    public string raceName;     // 종족 이름
+    public string raceImage;    // 종족별 이미지 경로
+    public int intelligence;    // 종족별 지능
+    public int stress;          // 종족별 스트레스
+    public int difficulty;      // 종족별 난이도
 }
 
 // 직위 데이터
@@ -33,6 +42,9 @@ public class PositionData
 {
     public string name;
     public int weight;
+    // optional: list of raceName strings that are allowed for this position.
+    // if null or empty, position is allowed for all races.
+    public List<string> allowedRaces;
     public List<PurposeData> purposePool;
 }
 
@@ -48,7 +60,8 @@ public class PurposeData
 [System.Serializable]
 public class PersonalityData
 {
-    public string identity;
+    public string raceName;
+    public bool isFake;
     public List<PersonalityWeight> personalities;
 }
 
@@ -113,27 +126,72 @@ public class LoadCharacterData : MonoBehaviour
         CharacterData newChar = new CharacterData();
         newChar.idCard = new IDCard();
 
-        // 이름 랜덤 선택
-        newChar.idCard.name = database.namePool[Random.Range(0, database.namePool.Count)];
-        // 종족 랜덤 선택
-        newChar.idCard.race = database.raceTemplates[Random.Range(0, database.raceTemplates.Count)].raceName;
+        // 종족 랜덤 선택 (먼저 종족을 정한 뒤 이름을 해당 종족 풀에서 선택)
+        string chosenRaceName = database.raceTemplates[Random.Range(0, database.raceTemplates.Count)].raceName;
+        newChar.idCard.race = chosenRaceName;
 
-        // 직책 가중치 적용 랜덤 선택
-        PositionData selectedPos = GetWeightedRandom(database.positionPool, p => p.weight);
+        #region 이름 선택 로직
+        // 해당 종족에 맞는 이름 풀을 찾아서 선택. 없으면 기본값
+        NamePool pool = null;
+        if (database.namePools != null)
+            pool = database.namePools.FirstOrDefault(np => np.raceName == chosenRaceName && np.names != null && np.names.Count > 0);
+
+        if (pool != null)
+            // 해당 종족에 맞는 이름 풀에서 랜덤 선택
+            newChar.idCard.name = pool.names[Random.Range(0, pool.names.Count)];
+        else
+            // 이름 풀이 없거나 해당 종족에 맞는 이름이 없는 경우 기본값
+            newChar.idCard.name = "Unknown";
+        #endregion
+
+        #region 직책 선택 로직
+        // 직책풀에서 해당 종족이 허용된 직책들만 필터링 (allowedRaces가 null이거나 빈 리스트인 경우 모든 종족 허용, allowedRaces에 해당 종족이 포함된 경우 허용)
+        var eligiblePositions = database.positionPool.Where(p => p.allowedRaces == null || p.allowedRaces.Count == 0 || p.allowedRaces.Contains(chosenRaceName)).ToList();
+        // 만약 해당 종족에 해당하는 직업풀이 없으면 전체 풀에서 선택
+        if (eligiblePositions == null || eligiblePositions.Count == 0)
+        {
+            eligiblePositions = database.positionPool.ToList();
+        }
+        // 선정된 직책 목록을 바탕으로 가중치 계산 후 최종 직책 선택
+        PositionData selectedPos = GetWeightedRandom(eligiblePositions, p => p.weight);
         newChar.idCard.position = selectedPos.name;
+        #endregion
+
         // 출입 목적 가중치 적용 랜덤 선택
         PurposeData selectedPurpose = GetWeightedRandom(selectedPos.purposePool, p => p.weight);
         newChar.idCard.purpose = selectedPurpose.purpose;
 
-        // personalityPool에서 '진짜 정체(identity)' 그룹을 랜덤으로 하나 선택
-        PersonalityData selectedIdentityGroup = database.personalityPool[Random.Range(0, database.personalityPool.Count)];
-        // 뽑힌 그룹의 이름을 CharacterData의 identity에 저장
-        newChar.identity = selectedIdentityGroup.identity;
+        // 이 NPC가 '가짜'로 위장된 경우인지 랜덤 결정 (이후 다른 조건에 의한 확률로 변동될 수 있음)
+        bool isFake = (Random.Range(0, 100) < 30); // 예: 30% 확률로 가짜
+        newChar.isFake = isFake;
 
-        //해당 정체 그룹이 가진 여러 성격들 중에서, 가중치(weight)를 적용해 최종 성격을 하나 선택
-        PersonalityWeight finalPersonality = GetWeightedRandom(selectedIdentityGroup.personalities, p => p.weight);
-        // 최종적으로 뽑힌 성격 텍스트를 저장
-        newChar.personality = finalPersonality.personality;
+        #region 성격 선택 로직
+        // 종족 + isFake 일치한 경우의 성격 풀을 찾음
+        PersonalityData selectedPersonalityPool = database.personalityPool.FirstOrDefault(p => !string.IsNullOrEmpty(p.raceName) 
+                                                                                                && p.raceName == chosenRaceName
+                                                                                                && p.isFake == isFake);
+        // 성격 풀이 비어있을 경우 (조건에 맞는 풀을 찾지 못한 경우)
+        if (selectedPersonalityPool == null)
+        {
+            Debug.LogWarning($"성격 풀을 찾지 못했습니다. personalityPool이 비어있습니다.");
+            newChar.personality = null;
+        }
+        else
+        {
+            // 선택된 풀에서 personality 선택: 만약 personalities 리스트가 null이거나 비어있다면 방어코드로 null 할당, 그렇지 않으면 가중치 랜덤 선택
+            if (selectedPersonalityPool.personalities == null || selectedPersonalityPool.personalities.Count == 0)
+            {
+                Debug.LogWarning($"선택된 personalityPool({selectedPersonalityPool.raceName}, isFake={selectedPersonalityPool.isFake})에 personalities 데이터가 없습니다.");
+                newChar.personality = null;
+            }
+            else
+            {
+                // 성격 풀에서 가중치 랜덤 선택
+                PersonalityWeight finalPersonality = GetWeightedRandom(selectedPersonalityPool.personalities, p => p.weight);
+                newChar.personality = finalPersonality.personality;
+            }
+        }
+        #endregion
 
         return newChar;
     }

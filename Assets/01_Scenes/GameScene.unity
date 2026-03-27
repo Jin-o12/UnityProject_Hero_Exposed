@@ -122,6 +122,23 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &11574176 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1630588669124723517, guid: 8a02567f0564f4d4bb5e39e80a058042, type: 3}
+  m_PrefabInstance: {fileID: 7640253590339829910}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &11574179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 11574176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e58278b77bcf544bc6fd22d7659cdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &96158321
 GameObject:
   m_ObjectHideFlags: 0
@@ -1096,7 +1113,6 @@ MonoBehaviour:
   openAIManager: {fileID: 300026928}
   chatDisplayText: {fileID: 106974305}
   chatInputField: {fileID: 955355929}
-  playerChatHistory: []
 --- !u!114 &256901444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3497,7 +3513,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1630588669124723517, guid: 8a02567f0564f4d4bb5e39e80a058042, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 11574179}
   m_SourcePrefab: {fileID: 100100000, guid: 8a02567f0564f4d4bb5e39e80a058042, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

@@ -9,8 +9,11 @@ using UnityEngine;
 public class CharacterData
 {
     public IDCard idCard;           // ID Card에 기입되는 정보
-    public string identity;         // 진짜 정체
+    public int intelligence;        // 지능
+    public int stress;              // 스트레스
+    public int difficulty;          // 난이도
     public string personality;      // 대화 시의 성격 및 규칙
+    public bool isFake;             // 가짜인지 여부
 }
 
 // ID Card 형식 class
