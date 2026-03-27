@@ -22,7 +22,24 @@ public class DataManager : MonoBehaviour
         }
     }
 
-    private SessionData sessionData;     // 세션 데이터
+    // 세션 데이터
+    private SessionData _sessionData;
+    public SessionData sessionData 
+    { 
+        get
+        {
+            if (_sessionData == null)
+            {
+                _sessionData = new SessionData();
+                Debug.Log("DataManager: SessionData가 생성되었습니다.");
+            }
+            return _sessionData;
+        }
+        private set
+        {
+            _sessionData = value;
+        }
+    }
 
     void Awake()
     {
@@ -39,13 +56,11 @@ public class DataManager : MonoBehaviour
         }
     }
 
-    public void InitializeSessionData()
+    /* 세션 데이터 초기화 */
+    public void InitializeSessionData() 
     {
-        sessionData = new SessionData();
-
-        // 에러 수정
-        // sessionData.nowNpcIdx = 0;                              // 현재 NPC 인덱스
-        // sessionData.nowNpcData = null;                          // 현재 npc 정보
-        // sessionData.npcChatHistory = new List<string>();        // NPC와의 대화 기록
+        sessionData.nowNpcIdx = 0;                              // 현재 NPC 인덱스
+        sessionData.nowNpcInfo = null;                          // 현재 NPC 정보
+        sessionData.chatHistory = new List<Message>();          // NPC와의 대화 기록
     }
 }

@@ -5,9 +5,24 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
+using TMPro;
 public class GameUIController : MonoBehaviour
 {
+    [Header("UI Elements")]
+    [SerializeField] private TMP_Text npcNameInfo; // NPC 정보 표시하는 텍스트
+    
+    private void OnEnable()
+    {
+        // 인물 업데이트 이벤트 구독
+        GameManager.instance.OnNPCChanged += UpdateNPCInfo;
+    }
+
+    private void OnDisable()
+    {
+        // 인물 업데이트 이벤트 구독 해제
+        GameManager.instance.OnNPCChanged -= UpdateNPCInfo;
+    }
+    
     /* 출입 증명서 창 열기 */
     public void OnPermitButton()
     {
@@ -36,5 +51,12 @@ public class GameUIController : MonoBehaviour
     public void OnEjectButton()
     {
         GameManager.instance.DecisionResult(false);
+    }
+
+    /* NPC 정보 업데이트 */
+    public void UpdateNPCInfo()
+    {
+        CharacterData npcInfo = DataManager.instance.sessionData.nowNpcInfo; // 현재 NPC 정보 가져오기
+        npcNameInfo.text = $"Name: {npcInfo.idCard.name}\nRace: {npcInfo.idCard.race}\nPosition: {npcInfo.idCard.position}";
     }
 }

@@ -9,11 +9,8 @@ using TMPro;
 using UnityEngine.UI;
 using System.Threading.Tasks;
 
-public class ChatManager : MonoBehaviour
+public class ChatUIManager : MonoBehaviour
 {
-    [Header("Components")]
-    [SerializeField] private OpenAIManager openAIManager;
-    
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;              // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;         // 대화를 입력하기 위한 InputField
@@ -25,27 +22,48 @@ public class ChatManager : MonoBehaviour
         isWaitingForAI = false;
     }
 
+    private void OnEnable()
+    {
+        // 채팅창 업데이트 이벤트 구독 (OnChatUpdated 호출 시 UpdateChat 함수 실행)
+        NPCInteraction.OnChatUpdated += UpdateChat;
+        // 인물 업데이트 이벤트 구독
+        GameManager.instance.OnNPCChanged += InitAIChat;
+    }
+
+    private void OnDisable()
+    {
+        // 채팅창 업데이트 이벤트 구독 해제
+        NPCInteraction.OnChatUpdated -= UpdateChat;
+        // 인물 업데이트 이벤트 구독 해제
+        GameManager.instance.OnNPCChanged -= InitAIChat;
+    }
+
     void Start()
     {
+        // 엔터키 입력 시 채팅 제출 이벤트 리스너 등록
         chatInputField.onSubmit.AddListener(OnSubmitChat);
     }
 
-    /* AI 채팅 시작을 위한 초기화 */
-    public async void InitAIChat(CharacterData _char)
+    /* AI 채팅 시작을 위한 UI 초기화 */
+    public void InitAIChat()
     {
         // 입력 내용 모두 삭제 (채팅창 초기화)
         chatDisplayText.text = "";
         // AI 대기 상태 초기화
         isWaitingForAI = false;
-
-        // NPC 첫마디 반환
-        string aiResponse = await openAIManager.SetSystemPrompt(_char);
-        chatDisplayText.text += $"NPC: {aiResponse}\n";
     }
 
-    /* 플레이어가 입력한 채팅 내용을 받아 AI에게 전송 */
+    private void UpdateChat()
+    {
+        Message latestMessage = DataManager.instance.sessionData.chatHistory[^1]; // 대화 기록에서 가장 최근 메시지 가져오기
+        string npcName = DataManager.instance.sessionData.npcList[DataManager.instance.sessionData.nowNpcIdx].idCard.name; // 현재 NPC 이름 가져오기
+        // 새로운 메시지를 채팅창에 추가
+        chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
+    }
+
+    /* 엔터 키 입력시 플레이어가 입력한 채팅 내용을 받아 세션 데이터에 전송*/
     private async void OnSubmitChat(string message)
-    {       
+    {
         // 아무런 입력이 없을 경우나 공백만 있는 경우 입력을 무시
         if(string.IsNullOrWhiteSpace(message) || isWaitingForAI)
         {
@@ -61,11 +79,10 @@ public class ChatManager : MonoBehaviour
         // 다음 입력에 대비해 포커스는 계속 유지
         chatInputField.ActivateInputField();
 
-        // AI Manager에게 입력 채팅을 넘겨주고, 답장이 올 때까지 대기 (해당 작업만 비동기로 대기함)
-        string aiResponse = await openAIManager.GetPlayerMessage(message);
-
-        // AI의 대답이 도착하면 화면 텍스트에 띄워줌
-        if (!string.IsNullOrEmpty(aiResponse))
-            chatDisplayText.text += $"NPC: {aiResponse}\n";
+        // npcInteraction 컴포넌트 찾기
+        NPCInteraction npcInteraction = FindFirstObjectByType<NPCInteraction>();
+        // NPCInteraction에게 플레이어의 채팅 내용 전송 요청
+        npcInteraction.SendPlayerMessage(message);
     }
+
 }

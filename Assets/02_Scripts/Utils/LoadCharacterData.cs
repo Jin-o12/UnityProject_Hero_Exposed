@@ -126,9 +126,20 @@ public class LoadCharacterData : MonoBehaviour
         CharacterData newChar = new CharacterData();
         newChar.idCard = new IDCard();
 
+        #region 종족 선택 로직
         // 종족 랜덤 선택 (먼저 종족을 정한 뒤 이름을 해당 종족 풀에서 선택)
-        string chosenRaceName = database.raceTemplates[Random.Range(0, database.raceTemplates.Count)].raceName;
+        // RaceTemplate 객체 전체를 변수에 저장
+        RaceTemplate selectedRaceTemplate = database.raceTemplates[Random.Range(0, database.raceTemplates.Count)];
+       
+        // raceName을 가져와 할당
+        string chosenRaceName = selectedRaceTemplate.raceName;
         newChar.idCard.race = chosenRaceName;
+
+        // 종족에 따른 능력치 할당
+        newChar.intelligence = selectedRaceTemplate.intelligence;
+        newChar.stress = selectedRaceTemplate.stress;
+        newChar.difficulty = selectedRaceTemplate.difficulty;
+        #endregion
 
         #region 이름 선택 로직
         // 해당 종족에 맞는 이름 풀을 찾아서 선택. 없으면 기본값

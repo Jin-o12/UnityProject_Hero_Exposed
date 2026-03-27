@@ -13,60 +13,54 @@ public class OpenAIManager : MonoBehaviour
     private OpenAIApi openAI;       // open AI와 소통하기 위한 클래스
     private float currentTemp = 0.7f;
 
-    /* 채팅 기록 */
-    [SerializeField] private List<ChatMessage> playerChatHistory = new List<ChatMessage>();
+    /* 채팅 기록: ChatMessage 형식으로 저장된 채팅 기록 */
+    [SerializeField] private List<ChatMessage> chatMessage = new List<ChatMessage>();
 
     private void Awake()
     {
         openAI = new OpenAIApi();   // 클래스 객체 선언
     }
 
-    /* 프롬프트 세팅 */
-    public async Task<string> SetSystemPrompt(CharacterData _char)
+    /* 프롬프트 세팅 후 응답 리턴 */
+    public async Task<string> SetSystemPrompt(string prompt)
     {
-        // 기존 기록 초기화
-        playerChatHistory.Clear();
-
-        // 프롬프트 문자열 생성
-        string prompt = $"explan/회사에 들어가기 위해 입구의 경비와 면담하는 상황을 연기.한마디씩 출력.60자 이내로.사고 과정(thought)은 절대 출력하지 말고 오직 NPC의 최종 대사만 한국어로 출력할 것.|npc infomation/이름:{_char.idCard.name}|종족:{_char.idCard.race}|직책:{_char.idCard.position}|출입목적:{_char.idCard.purpose}|성격:{_char.personality}";
         // 프롬프트 추가
-        playerChatHistory.Add(new ChatMessage { Role = "system", Content = prompt });
+        chatMessage.Add(new ChatMessage { Role = "system", Content = prompt });
 
+        return await ProcessAIResponse();
+    }
+
+    /* 플레이어의 채팅을 받아 대화 기록에 추가하고 AI로부터 대답을 리턴 */
+    public async Task<string> SendMessage(string message)
+    {
+        // 플레이어의 메세지 대화 기록에 추가
+        chatMessage.Add(new ChatMessage { Role = "user", Content = message });
+
+        return await ProcessAIResponse();
+    }
+
+    /* AI의 응답을 처리 (응답 전송 및 답변 추출) */
+    private async Task<string> ProcessAIResponse()
+    {
         // AI에게 전문(대화 기록 하나의 string으로 변환) 전송 후 답장 받음
         string aiResponse = await SendMessage();
 
         // 답장이 존재 한다면 대답을 받아 history에 추가
         if(!string.IsNullOrEmpty(aiResponse))
         {
-            playerChatHistory.Add(new ChatMessage { Role = "assistant", Content = aiResponse });
+            chatMessage.Add(new ChatMessage { Role = "assistant", Content = aiResponse });
             Debug.Log($"[History Updated] 리스트에 AI 답변이 추가되었습니다: {aiResponse}");
         }
-        return aiResponse;
-    }
 
-    /* 플레이어의 채팅이 담긴 List를 받아 이를 추출하고 AI로부터 대답을 받는다 */
-    public async Task<string> GetPlayerMessage(string message)
-    {
-        // 플레이어의 메세지 대화 기록에 추가
-        playerChatHistory.Add(new ChatMessage { Role = "user", Content = message });
-
-        // AI에게 전문 전송 후 답장 받음
-        string aiResponse = await SendMessage();
-
-        // 답장이 존재 한다면 대답을 받아 history에 추가
-        if(!string.IsNullOrEmpty(aiResponse))
-        {
-            playerChatHistory.Add(new ChatMessage { Role = "assistant", Content = aiResponse });
-            Debug.Log($"[History Updated] 리스트에 AI 답변이 추가되었습니다: {aiResponse}");
-        }
+        // 답장 리턴
         return aiResponse;
     }
 
     /* AI에게 채팅 내용(str)을 입력하고 이에 대한 출력을 받아 반환 */
     private async Task<string> SendMessage()
     {
-        if(playerChatHistory.Count > 0)
-            Debug.Log($"[Send Message] Player: {playerChatHistory[playerChatHistory.Count - 1].Content}");
+        if(chatMessage.Count > 0)
+            Debug.Log($"[Send Message] Player: {chatMessage[chatMessage.Count - 1].Content}");
 
         // 플레이어의 채팅을 message에 저장
         CreateChatCompletionRequest message = MakeMessage();
@@ -88,7 +82,7 @@ public class OpenAIManager : MonoBehaviour
         return new CreateChatCompletionRequest
         {
             Model = "helpy-pro",
-            Messages = playerChatHistory, // 전체 문맥 전송
+            Messages = chatMessage, // 전체 문맥 전송
             Temperature = currentTemp     // 대답의 다양성
         };
     }

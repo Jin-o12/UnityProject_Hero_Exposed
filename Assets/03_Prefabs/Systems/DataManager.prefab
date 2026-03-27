@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 735551564884364000}
   - component: {fileID: 6074220615854537704}
+  - component: {fileID: 5107996394236555191}
   m_Layer: 0
   m_Name: DataManager
   m_TagString: Untagged
@@ -45,3 +46,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   npcDataPath: Data/PersonInfo
+--- !u!114 &5107996394236555191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630588669124723517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e58278b77bcf544bc6fd22d7659cdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

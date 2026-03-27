@@ -2,6 +2,7 @@
 /// 게임 시스템을 총괄하는 스크립트입니다.
 /// 스테이지에서의 게임 플레이를 진행시키고 이에 요구되는 단발성 데이터들을 관리합니다.
 /// </summary>
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -27,13 +28,14 @@ public class GameManager : MonoBehaviour
     [Header("Scenes Load")]
     [SerializeField] private string gameScene;
 
-    /* 한 스테이지에 처리 할 인원들에 대한 정보 및 리스트 */
-    private List<CharacterData> characterList = new List<CharacterData>();      // 대기중인 인원들 리스트
-    private int maxCharNum;         // 이번 스테이지에서 처리할 인원
-    private int nowCharIndex;       // 현쟈 인원 인덱스
-    
-    private int score;              // 총 점수
-    private int addScore;           // 한 결과에 대한 점수
+    NPCInteraction npcInteraction;    // NPC와의 상호작용을 관리하는 스크립트
+    ChatUIManager chatUIManager;      // 채팅창 UI를 관리하는 스크립트
+
+    private SessionData sessionData;    // 세션 데이터
+    private int addScore;               // 정답 시 추가되는 점수 임의값
+    private int maxCharNum;             // 스테이지 당 게임 내 등장하는 인물 수
+
+    public System.Action OnNPCChanged;  // NPC가 변경될 때 호출되는 이벤트
 
     private void Awake()
     {
@@ -43,7 +45,7 @@ public class GameManager : MonoBehaviour
             _instance = this;
             DontDestroyOnLoad(gameObject);
         }
-        else
+        else if (_instance != this)
         {
             Destroy(gameObject);
             return;
@@ -52,98 +54,92 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-    }
+        if(sessionData==null)
+            this.sessionData = DataManager.instance.sessionData;
+        addScore = 1;
 
-    private void OnEnable()
-    {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    private void OnDisable()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-    }
-
-    private void Update()
-    {
-    }
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (scene.name == gameScene)
+        if (SceneManager.GetActiveScene().name == gameScene)
         {
             initializeStage();
         }
     }
 
+    // private void OnEnable()
+    // {
+    //     SceneManager.sceneLoaded += OnSceneLoaded;
+    // }
+
+    // private void OnDisable()
+    // {
+    //     SceneManager.sceneLoaded -= OnSceneLoaded;
+    // }
+
+    // private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    // {
+    //     if (scene.name == gameScene)
+    //     {
+    //         initializeStage();
+    //     }
+    // }
+
     /* 스테이지 시작 시 초기화 작업 */
     public void initializeStage()
     {
+        // 세션 데이터 초기화
+        DataManager.instance.InitializeSessionData();
+
+        this.sessionData = DataManager.instance.sessionData;
+
         // 인물 리스트 초기화
-        characterList.Clear();
+        sessionData.npcList.Clear();
 
         // 파라미터 초기화
-        nowCharIndex = 0;
-        score = 0;
+        sessionData.nowNpcIdx = 0;      // 현재 NPC 인덱스
+        sessionData.score = 0;          // 현재 점수
 
         // 임의로 전체 인원 지정 (추후 변경)
         maxCharNum = 5;
-        // 정답 시 증가 점수 임의 지정
-        addScore = 1;
 
         for(int i=0 ; i<maxCharNum ; i++)
         {
-            characterList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
-            Debug.Log($"{characterList[i].idCard.name}의 데이터가 등록되었습니다.");
+            sessionData.npcList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
+            Debug.Log($"{sessionData.npcList[i].idCard.name}의 데이터가 등록되었습니다.");
         }
+    }
 
-        StartNextCharacterChat();
+    public void Update()
+    {
+        // 게임 진행 상태를 계속 관리 및 체크: 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작
+        if(sessionData.nowNpcInfo == null && sessionData.nowNpcIdx < sessionData.npcList.Count)
+        {
+            sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
+            OnNPCChanged?.Invoke();
+        }
     }
 
     /* 결과 선택에 대해 pass는 true, eject는 false로 받아 정답 유무를 계산 */
     public void DecisionResult(bool _answer)
     {
-        CharacterData nowChar = characterList[nowCharIndex];
+        CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
         Debug.Log($"your answer is {_answer}, he(her) was fake?: {nowChar.isFake}");
         if((_answer && !nowChar.isFake)||(!_answer && nowChar.isFake))
         {
-            score += addScore;
-            Debug.Log($"Add {addScore} Score, Now Score is {score}");
+            sessionData.score += addScore;
+            Debug.Log($"Add {addScore} Score, Now Score is {sessionData.score}");
         }
         else
         {
-            score -= addScore;
-            Debug.Log($"Subtract {addScore} Score, Now Score is {score}");
+            sessionData.score -= addScore;
+            Debug.Log($"Subtract {addScore} Score, Now Score is {sessionData.score}");
         }
 
-        nowCharIndex++;
+        sessionData.nowNpcIdx++;
         // 게임 종료 시
-        if(nowCharIndex>=maxCharNum)
+        if(sessionData.nowNpcIdx>=maxCharNum)
         {
             Debug.Log($"The Game is Over");
             CalculateResult();
             return;
-        }
-        // 인물이 남아 있을 시
-        else
-        {
-            StartNextCharacterChat();
-        }
-    }
-
-    private void StartNextCharacterChat()
-    {
-        CharacterData nextChar = characterList[nowCharIndex];
-        ChatManager chatManager = FindFirstObjectByType<ChatManager>();
-
-        if (chatManager != null)
-        {
-            // ChatManager의 초기화 함수 호출
-            chatManager.InitAIChat(nextChar);
-        }
-        else
-        {
-            Debug.LogError("ChatManager가 GameManager에 연결되지 않았습니다!");
         }
     }
 

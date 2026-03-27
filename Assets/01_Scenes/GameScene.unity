@@ -122,23 +122,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &11574176 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1630588669124723517, guid: 8a02567f0564f4d4bb5e39e80a058042, type: 3}
-  m_PrefabInstance: {fileID: 7640253590339829910}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &11574179
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 11574176}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26e58278b77bcf544bc6fd22d7659cdd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &96158321
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,7 +1093,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25032156e61e3324aa9bfd3773be269c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  openAIManager: {fileID: 300026928}
   chatDisplayText: {fileID: 106974305}
   chatInputField: {fileID: 955355929}
 --- !u!114 &256901444
@@ -1135,6 +1117,7 @@ GameObject:
   m_Component:
   - component: {fileID: 300026929}
   - component: {fileID: 300026928}
+  - component: {fileID: 300026930}
   m_Layer: 0
   m_Name: System
   m_TagString: Untagged
@@ -1169,6 +1152,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 355053852}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &300026930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 300026927}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e62898b0c2276141b79fbc51b0bc482, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  openAIManager: {fileID: 300026928}
 --- !u!1 &355053851
 GameObject:
   m_ObjectHideFlags: 0
@@ -2199,7 +2195,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -45, y: 30}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1055015131
@@ -2222,7 +2218,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Infomation Display
+  m_text: 'name:
+
+    race:
+
+    position:'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ce40215751340d346b37f0cece566680, type: 2}
   m_sharedMaterial: {fileID: -8971751977537759777, guid: ce40215751340d346b37f0cece566680, type: 2}
@@ -3513,10 +3513,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1630588669124723517, guid: 8a02567f0564f4d4bb5e39e80a058042, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 11574179}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8a02567f0564f4d4bb5e39e80a058042, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
