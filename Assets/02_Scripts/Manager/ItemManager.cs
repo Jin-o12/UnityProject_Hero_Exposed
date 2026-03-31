@@ -92,7 +92,7 @@ public class ItemManager : MonoBehaviour
                 Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isFake: {DataManager.instance.sessionData.nowNpcInfo.isFake}");
                 break;
             case ItemEffectType.AddWorkTime:
-                // 대기 중인 인원을 한명 추가함
+                DataManager.instance.sessionData.maxNpcNum += item.effectValue; // 아이템 효과만큼 최대 NPC 수 증가
                 break;
             default:
                 Debug.LogWarning("알 수 없는 아이템 효과입니다.");

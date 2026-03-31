@@ -33,7 +33,6 @@ public class GameManager : MonoBehaviour
 
     private SessionData sessionData;    // 세션 데이터
     private int addMoney;               // 정답 시 추가되는 점수 임의값
-    private int maxCharNum;             // 스테이지 당 게임 내 등장하는 인물 수
 
     public System.Action OnNPCChanged;  // NPC가 변경될 때 호출되는 이벤트
 
@@ -52,14 +51,29 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
     private void Start()
     {
         if(sessionData==null)
             this.sessionData = DataManager.instance.sessionData;
         addMoney = 10; // 정답 시 추가되는 점수 임의값
+    }
 
-        if (SceneManager.GetActiveScene().name == gameScene)
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == gameScene)
         {
+            // Time.timeScale 원상복구 (게임오버 시 0으로 설정되었을 수 있음)
+            Time.timeScale = 1f;
             initializeStage();
         }
     }
@@ -80,13 +94,14 @@ public class GameManager : MonoBehaviour
         sessionData.playerMoney = 0;          // 현재 점수
 
         // 임의로 전체 인원 지정 (추후 변경)
-        maxCharNum = 5;
+        sessionData.maxNpcNum = 5;
 
-        for(int i=0 ; i<maxCharNum ; i++)
+        for(int i=0 ; i<sessionData.maxNpcNum ; i++)
         {
             sessionData.npcList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
             Debug.Log($"{sessionData.npcList[i].idCard.name}의 데이터가 등록되었습니다.");
         }
+        CheckNPCHere();
     }
 
     public void Update()
@@ -103,6 +118,14 @@ public class GameManager : MonoBehaviour
         {
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
             OnNPCChanged?.Invoke();
+        }
+
+        // 현재 대화하고 있는 NPC가 존재하지 않고, 목표 인원 수가 대기열 최대 인원 수보다 적다면 새로운 NPC 추가
+        if(sessionData.nowNpcInfo == null && sessionData.npcList.Count < sessionData.maxNpcNum)
+        {
+            CharacterData newChar = LoadCharacterData.instance.GenerateRandomCharacter();
+            sessionData.npcList.Add(newChar);
+            Debug.Log($"{newChar.idCard.name}의 데이터가 등록되었습니다.");
         }
     }
 
@@ -138,7 +161,7 @@ public class GameManager : MonoBehaviour
         sessionData.nowNpcIdx++;
 
         // 게임 종료 시
-        if(sessionData.nowNpcIdx>=maxCharNum)
+        if(sessionData.nowNpcIdx>=sessionData.maxNpcNum)
         {
             Debug.Log($"The Game is Over");
             CalculateResult();

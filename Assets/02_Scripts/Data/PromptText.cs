@@ -28,7 +28,7 @@ public struct StatConditionPrompt
 {
     [Tooltip("기준 수치 (지능은 이 수치 이하일 때, 압박감은 이 비율 이상일 때)")]
     public float threshold;
-    
+    public EmotionType emotionType; // 현재 상태에 대한 감정 유형
     [TextArea(2, 4)]
     public string promptText;
 }

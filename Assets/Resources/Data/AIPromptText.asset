@@ -22,25 +22,33 @@ MonoBehaviour:
     \uBAA9\uC801:{Purpose}"
   intelligencePrompts:
   - threshold: 30
+    emotionType: 0
     promptText: "\uAE34 \uBB38\uC7A5\uC744 \uAD6C\uC0AC\uD558\uC9C0 \uBABB\uD568."
   - threshold: 50
+    emotionType: 0
     promptText: "\uC77C\uC0C1\uC801\uC778 \uB300\uD654\uAC00 \uAC00\uB2A5\uD568."
   - threshold: 70
+    emotionType: 0
     promptText: "\uD50C\uB808\uC774\uC5B4\uC758 \uB9D0 \uC2E4\uC218\uC5D0 \uB300\uD574
       \uB17C\uB9AC\uC801\uC73C\uB85C \uBC18\uBC15\uD560 \uC218 \uC788\uC74C"
   - threshold: 99
+    emotionType: 0
     promptText: "\uBCF5\uC7A1\uD55C \uBB38\uC7A5\uC744 \uAD6C\uC0AC\uD560 \uC218
       \uC788\uACE0 \uB300\uD654\uC758 \uD750\uB984\uC744 \uC8FC\uB3C4\uD560 \uC218
       \uC788\uC74C"
   stressPrompts:
   - threshold: 0.8
+    emotionType: 1
     promptText: "\uB9E4\uC6B0 \uB2F9\uD669\uD558\uACE0 \uD654\uB97C \uB0B4\uAE30\uB3C4
       \uD568"
   - threshold: 0.5
+    emotionType: 1
     promptText: "\uB2E4\uC18C \uB2F9\uD669\uD558\uACE0, \uB9D0\uC744 \uD6A1\uC124
       \uC218\uC124 \uD558\uAE30\uB3C4 \uD568"
   - threshold: 0.3
+    emotionType: 0
     promptText: "\uC555\uBC15\uAC10\uC744 \uAC70\uC758 \uB290\uB07C\uC9C0 \uC54A\uC9C0\uB9CC
       \uC870\uAE08 \uAE34\uC7A5\uD568"
   - threshold: 0
+    emotionType: 0
     promptText: "\uC555\uBC15\uAC10\uC744 \uB290\uB07C\uC9C0 \uC54A\uC74C"

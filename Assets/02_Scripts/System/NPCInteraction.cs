@@ -18,10 +18,21 @@ public class NPCEmotionState
     public System.Action OnEmotionChanged;
 }
 
+// 감정 상태에 대한 enum
+[System.Serializable]
+public enum EmotionType
+{
+    Normal,
+    Angry,
+    Nervous
+    // 필요에 따라 감정 유형 추가 가능
+}
+
 public class NPCInteraction : MonoBehaviour
 {
     [Header("Components")]
     [SerializeField] private OpenAIManager openAIManager;
+    [SerializeField] private GameUIController gameUIController;
 
     [SerializeField] private PromptText promptSO;    // 프롬프트 SO
 
@@ -97,21 +108,6 @@ public class NPCInteraction : MonoBehaviour
         // AI에게 감정 수치의 변화에 대한 답변을 받으면 이를 반영해서 감정 상태를 업데이트
     }
 
-    // /* 인물 정보에 관한 프롬프트 생성  */
-    // private string MakeInfomationPrompt()
-    // {
-    //     StringBuilder sb = new StringBuilder();
-    //     sb.AppendLine($"대화 규칙:회사에 들어가기 위해 입구의 경비(플레이어)와 면담하러 온 인물을 연기.한마디씩 출력.60자 이내로.사고 과정(thought)은 절대 출력하지 말고 오직 NPC의 최종 대사만 한국어로 출력할 것.");
-
-    //     sb.AppendLine($"<정보>");
-    //     sb.AppendLine($"이름:{profile.idCard.name}");
-    //     sb.AppendLine($"종족:{profile.idCard.race}");
-    //     sb.AppendLine($"직책:{profile.idCard.position}");
-    //     sb.AppendLine($"출입 목적:{profile.idCard.purpose}");
-
-    //     return sb.ToString();
-    // }
-
     /* 인물 정보에 관한 프롬프트 생성  */
     private string MakeInfomationPrompt()
     {
@@ -183,11 +179,13 @@ public class NPCInteraction : MonoBehaviour
             if (stressRatio >= stat.threshold)
             {
                 stressText = stat.promptText;
+                gameUIController.ChangeExpression(stat.emotionType);
                 break; // 조건을 만족하는 가장 높은 비율을 찾으면 반복문 종료
             }
         }
         sb.AppendLine($"압박감:{stressText}");
         #endregion
+
 
         Debug.Log($"[NPCInteraction] 생성된 감정 프롬프트:\n{sb.ToString()}");
         return sb.ToString();
