@@ -51,11 +51,15 @@ public class UIManager : MonoBehaviour
     /* 팝업 출력 */
     public void ShowPopup(UIType _type)
     {
-        // 이미 존재하는(생성된) UI라면 해당 UI를 활성화하고 Stack에 적재
+        // 이미 존재하는(생성된) UI면 해당 UI를 활성화하고 Stack에 적재
         if(UIDictionary.TryGetValue(_type, out GameObject targetUI))
         {
-            targetUI.SetActive(true);
-            RegisterPopupToStack(targetUI);
+            // 스택에 없다면 다시 활성화하고 스택에 추가
+            if (!UIflowStack.Contains(targetUI))
+            {
+                targetUI.SetActive(true);
+                UIflowStack.Push(targetUI);
+            }
             return;
         }
 
@@ -104,7 +108,8 @@ public struct UIPopupData
 public enum UIType
 {
     Permit,         // 출입 허가증
-    Menual,         // 종족별 메뉴얼
+    Manual,         // 종족별 메뉴얼
     Settings,       // 환경 설정
-    Credit
+    Shop,           // 상점
+    Credit          // 크레딧
 }

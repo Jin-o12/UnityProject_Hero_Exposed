@@ -5,6 +5,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System.IO;
 
 public class DataManager : MonoBehaviour
 {
@@ -41,6 +42,47 @@ public class DataManager : MonoBehaviour
         }
     }
 
+    // 저장 데이터
+    private SessionData _saveData;
+    public SessionData saveData
+    {
+        get
+        {
+            if (_saveData == null)
+            {
+                _saveData = new SessionData();
+                Debug.Log("DataManager: SaveData가 생성되었습니다.");
+            }
+            return _saveData;
+        }
+        private set
+        {
+            _saveData = value;
+        }
+    }
+
+    private StaticData _staticData;
+    public StaticData StaticData
+    {
+        get
+        {
+            if (_staticData == null)
+            {
+                _staticData = new StaticData();
+                Debug.Log("DataManager: StaticData가 생성되었습니다.");
+            }
+            return _staticData;
+        }
+        private set
+        {
+            _staticData = value;
+        }
+    }
+
+    // 저장 파일 이름과 경로
+    private string saveFileName = "saveData.json";
+    private string saveFilePath;
+
     void Awake()
     {
         // 인스턴스 생성
@@ -54,13 +96,64 @@ public class DataManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
+        // OS별 저장 경로에 저장 파일 경로 설정
+        saveFilePath = Path.Combine(Application.persistentDataPath, saveFileName);
+        LoadItemData();
     }
 
-    /* 세션 데이터 초기화 */
-    public void InitializeSessionData() 
+    public void InitializeSessionData()
     {
-        sessionData.nowNpcIdx = 0;                              // 현재 NPC 인덱스
-        sessionData.nowNpcInfo = null;                          // 현재 NPC 정보
-        sessionData.chatHistory = new List<Message>();          // NPC와의 대화 기록
+        sessionData = new SessionData();
+    }
+
+    /* 게임 데이터 저장 */
+    public void SaveGame()
+    {
+        string jsonData = JsonUtility.ToJson(saveData);
+        File.WriteAllText(saveFilePath, jsonData);
+        Debug.Log($"게임이 저장되었습니다. 저장 경로: {saveFilePath}");
+    }
+
+    /* 게임 데이터 로드 */
+    public void LoadGame()
+    {
+        if (File.Exists(saveFilePath))
+        {
+            // 저장 파일이 존재하면 json 데이터를 로드
+            string jsonData = File.ReadAllText(saveFilePath);
+            // json 데이터를 세션 데이터로 변환하여 저장
+            saveData = JsonUtility.FromJson<SessionData>(jsonData);
+            Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
+        }
+        else
+        {
+            Debug.LogWarning($"저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
+        }
+    }
+
+    private void LoadItemData()
+    {
+        StaticData.itemDataList.Clear();
+
+        var itemData = Resources.LoadAll<ItemData>("Data/Item");
+
+        if(itemData != null)
+        {
+            foreach (var item in itemData)
+            {
+                StaticData.itemDataList.Add(item);
+                Debug.Log($"아이템 데이터 {item.name}이(가) 로드되었습니다.");
+            }
+        }
+        else
+        {
+            Debug.LogError("아이템 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
+        }
+    }
+
+    public ItemData GetItemDataByName(string itemName)
+    {
+        return StaticData.itemDataList.Find(item => item.name == itemName);
     }
 }

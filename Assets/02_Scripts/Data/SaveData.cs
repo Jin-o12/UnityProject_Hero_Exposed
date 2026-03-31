@@ -1,11 +1,22 @@
+/// <summary>
+/// 게임의 저장 데이터를 담는 클래스
+/// 이후 세이브 데이터 기능을 추가 할 경우 추가적인 구현 작업을 할 예정
+/// </summary>
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[System.Serializable]
 public class SaveData
 {
-    public int saveSlot;             // 저장 슬롯 번호
-    public int stage;                // 현재 스테이지
-    public int score;                // 현재 점수
-    public List<CharacterData> characterList;  // 현재 스테이지에서 처리할 인원들에 대한 정보 및 리스트
+    public int DayState;                // 현재 일자
+
+    // 누적 데이터
+    public int TotalMoney;              // 자금
+    public int trustPoint;              // 신뢰 포인트
+    public int TotalBribe;              // 비자금
+    public int TotalHeroCaught;         // 영웅 검거 수
+    public int TotalWrongDecision;      // 오판 수
+    public int GameClearCount;          // 게임 클리어 수
 }

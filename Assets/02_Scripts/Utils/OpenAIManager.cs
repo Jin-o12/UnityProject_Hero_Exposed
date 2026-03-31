@@ -30,6 +30,13 @@ public class OpenAIManager : MonoBehaviour
         return await ProcessAIResponse();
     }
 
+    /// 차후 코드 정리 예정 ///
+    /* 프롬프트 업데이트 */
+    public async Task UpdateSystemPrompt(string prompt)
+    {
+        chatMessage[0] = new ChatMessage { Role = "system", Content = prompt };
+    }
+
     /* 플레이어의 채팅을 받아 대화 기록에 추가하고 AI로부터 대답을 리턴 */
     public async Task<string> SendMessage(string message)
     {
@@ -99,5 +106,13 @@ public class OpenAIManager : MonoBehaviour
             Debug.Log($"API키 오류!: {e.Message}");
             return default;
         }
+    }
+
+    // AI 응답에서 감정 수치 변화에 대한 정보를 추출
+    [System.Serializable]
+    public class AIResponseData
+    {
+        public string answer;
+        public int stress_change;
     }
 }

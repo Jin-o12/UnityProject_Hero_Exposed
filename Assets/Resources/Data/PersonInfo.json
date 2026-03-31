@@ -1,25 +1,25 @@
 {
   "namePools": [
-    { "raceName": "Orc", "names": ["오크"] },
-    { "raceName": "Goblin", "names": ["고블린"] },
-    { "raceName": "DarkElf", "names": ["다크엘프"] },
-    { "raceName": "Ghoul", "names": ["구울"] },
-    { "raceName": "Vampire", "names": ["뱀파이어"] },
-    { "raceName": "Lich", "names": ["리치"] }
+    { "raceName": "오크", "names": ["오크"] },
+    { "raceName": "고블린", "names": ["고블린"] },
+    { "raceName": "다크엘프", "names": ["다크엘프"] },
+    { "raceName": "구울", "names": ["구울"] },
+    { "raceName": "뱀파이어", "names": ["뱀파이어"] },
+    { "raceName": "리치", "names": ["리치"] }
   ],
   "raceTemplates": [
-    { "raceName": "Orc", "raceImage": "Sprites/Orc", "intelligence": 30, "stress": 40, "difficulty": "하" },
-    { "raceName": "Goblin", "raceImage": "Sprites/Goblin", "intelligence": 85, "stress": 70, "difficulty": "상" },
-    { "raceName": "DarkElf", "raceImage": "Sprites/DarkElf", "intelligence": 92, "stress": 85, "difficulty": "최상" },
-    { "raceName": "Ghoul", "raceImage": "Sprites/Ghoul", "intelligence": 10, "stress": 99, "difficulty": "하" },
-    { "raceName": "Vampire", "raceImage": "Sprites/Vampire", "intelligence": 80, "stress": 50, "difficulty": "상" },
-    { "raceName": "Lich", "raceImage": "Sprites/Lich", "intelligence": 98, "stress": 90, "difficulty": "최상" }
+    { "raceName": "오크", "raceImage": "Sprites/Orc", "intelligence": 30, "stress": 40, "difficulty": "하" },
+    { "raceName": "고블린", "raceImage": "Sprites/Goblin", "intelligence": 85, "stress": 70, "difficulty": "상" },
+    { "raceName": "다크엘프", "raceImage": "Sprites/DarkElf", "intelligence": 92, "stress": 85, "difficulty": "최상" },
+    { "raceName": "구울", "raceImage": "Sprites/Ghoul", "intelligence": 10, "stress": 99, "difficulty": "하" },
+    { "raceName": "뱀파이어", "raceImage": "Sprites/Vampire", "intelligence": 80, "stress": 50, "difficulty": "상" },
+    { "raceName": "리치", "raceImage": "Sprites/Lich", "intelligence": 98, "stress": 90, "difficulty": "최상" }
   ],
   "positionPool": [
     {
       "name": "정비공",
       "weight": 10,
-      "allowedRaces": ["Orc"],
+      "allowedRaces": ["오크"],
       "purposePool": [
         { "purpose": "비서실 에어컨 실외기 수리", "weight": 10 }
       ]
@@ -27,7 +27,7 @@
     {
       "name": "재무 주임",
       "weight": 10,
-      "allowedRaces": ["Goblin"],
+      "allowedRaces": ["고블린"],
       "purposePool": [
         { "purpose": "운영 예산 심사 및 증빙", "weight": 10 }
       ]
@@ -35,7 +35,7 @@
     {
       "name": "마케터",
       "weight": 10,
-      "allowedRaces": ["DarkElf"],
+      "allowedRaces": ["다크엘프"],
       "purposePool": [
         { "purpose": "공포 마케팅 시안 최종 결재", "weight": 10 }
       ]
@@ -43,7 +43,7 @@
     {
       "name": "물류 일용직",
       "weight": 10,
-      "allowedRaces": ["Ghoul"],
+      "allowedRaces": ["구울"],
       "purposePool": [
         { "purpose": "전투 식량 육포 상자 하차", "weight": 10 }
       ]
@@ -51,7 +51,7 @@
     {
       "name": "해외 영업",
       "weight": 10,
-      "allowedRaces": ["Vampire"],
+      "allowedRaces": ["뱀파이어"],
       "purposePool": [
         { "purpose": "해외 거래처 실적 보고 및 승인", "weight": 10 }
       ]
@@ -59,7 +59,7 @@
     {
       "name": "IT 보안팀",
       "weight": 10,
-      "allowedRaces": ["Lich"],
+      "allowedRaces": ["리치"],
       "purposePool": [
         { "purpose": "보안 취약점 점검 및 결재", "weight": 10 }
       ]
@@ -67,84 +67,84 @@
   ],
   "personalityPool": [
     {
-      "raceName": "Orc",
+      "raceName": "오크",
       "isFake": false,
       "personalities": [
         { "personality": "거친 말투에 무뚝뚝하다. 경계심이 강하고 쉽게 화를 낸다.", "weight": 70 }
       ]
     },
     {
-      "raceName": "Orc",
+      "raceName": "오크",
       "isFake": true,
       "personalities": [
         { "personality": "온화하고 친절하며 남을 잘 배려한다.", "weight": 80 }
       ]
     },
     {
-      "raceName": "Goblin",
+      "raceName": "고블린",
       "isFake": false,
       "personalities": [
         { "personality": "약간 교활하고 계산적이다.", "weight": 70 }
       ]
     },
     {
-      "raceName": "Goblin",
+      "raceName": "고블린",
       "isFake": true,
       "personalities": [
         { "personality": "겉으로는 친절하지만 내면은 긴장한다.", "weight": 60 }
       ]
     },
     {
-      "raceName": "DarkElf",
+      "raceName": "다크엘프",
       "isFake": false,
       "personalities": [
         { "personality": "공적인 차가운 말투로 일관되게 대한다.", "weight": 70 }
       ]
     },
     {
-      "raceName": "DarkElf",
+      "raceName": "다크엘프",
       "isFake": true,
       "personalities": [
         { "personality": "사적인 대화를 잘 나눈다.", "weight": 60 }
       ]
     },
     {
-      "raceName": "Ghoul",
+      "raceName": "구울",
       "isFake": false,
       "personalities": [
         { "personality": "느리게 말하고 생각이 깊다.", "weight": 70 }
       ]
     },
     {
-      "raceName": "Ghoul",
+      "raceName": "구울",
       "isFake": true,
       "personalities": [
         { "personality": "말이 빠르고 경박하다.", "weight": 60 }
       ]
     },
     {
-      "raceName": "Vampire",
+      "raceName": "뱀파이어",
       "isFake": false,
       "personalities": [
         { "personality": "고고한 분위기를 풍기며 항상 존댓말을 하지만 남을 무시한다.", "weight": 70 }
       ]
     },
     {
-      "raceName": "Vampire",
+      "raceName": "뱀파이어",
       "isFake": true,
       "personalities": [
         { "personality": "조용하고 신중하다. 존댓말을 사용하며 남을 배려한다.", "weight": 60 }
       ]
     },
     {
-      "raceName": "Lich",
+      "raceName": "리치",
       "isFake": false,
       "personalities": [
         { "personality": "자신의 일에 철저하다.", "weight": 70 }
       ]
     },
     {
-      "raceName": "Lich",
+      "raceName": "리치",
       "isFake": true,
       "personalities": [
         { "personality": "일을 대충 한다.", "weight": 60 }

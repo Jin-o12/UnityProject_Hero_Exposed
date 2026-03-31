@@ -66,6 +66,11 @@ public class NPCInteraction : MonoBehaviour
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
     public async void SendPlayerMessage(string message)
     {
+        // 프롬프트 생성
+        string informationPrompt = MakeInfomationPrompt();
+        string emotionPrompt = MakeEmotionPrompt();
+        await openAIManager.UpdateSystemPrompt(informationPrompt + emotionPrompt);
+
         // 세션 데이터에 플레이어의 채팅 내용 추가
         DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });
 
@@ -94,7 +99,8 @@ public class NPCInteraction : MonoBehaviour
         sb.AppendLine($"<정보>");
         sb.AppendLine($"이름:{profile.idCard.name}");
         sb.AppendLine($"종족:{profile.idCard.race}");
-        sb.AppendLine($"직책:{profile.idCard.position}\n");
+        sb.AppendLine($"직책:{profile.idCard.position}");
+        sb.AppendLine($"출입 목적:{profile.idCard.purpose}");
 
         return sb.ToString();
     }
@@ -132,5 +138,23 @@ public class NPCInteraction : MonoBehaviour
  
         // sb.AppendLine($"어려움:{profile.Difficulty}");
         return sb.ToString();
+    }
+
+    // 현재 NPC의 스트레스 수치를 변화 시키는 메소드
+    public void IncreaseStressThreshold(int amount)
+    {
+        // currentEmotion이 초기화 되지 않은 경우에 대한 방어코드
+        if (currentEmotion == null)
+            currentEmotion = new NPCEmotionState { stressThreshold = 0 };
+
+        currentEmotion.stressThreshold += amount;
+
+        // 0~100 범위로 값을 제한
+        currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+
+        Debug.Log($"[NPCInteraction] {profile.idCard.name}의 stressThreshold가 {amount}만큼 증가하여 {currentEmotion.stressThreshold}가 되었습니다.");
+
+        // 감정 변화 이벤트도 호출
+        currentEmotion.OnEmotionChanged?.Invoke();
     }
 }

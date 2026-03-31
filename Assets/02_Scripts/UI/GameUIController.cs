@@ -30,9 +30,9 @@ public class GameUIController : MonoBehaviour
     }
 
     /* 메뉴얼 창 열기 */
-    public void OnMenualButton()
+    public void OnManualButton()
     {
-        UIManager.instance.ShowPopup(UIType.Menual);
+        UIManager.instance.ShowPopup(UIType.Manual);
     }
 
     /* 환경 설정 창 열기 */
