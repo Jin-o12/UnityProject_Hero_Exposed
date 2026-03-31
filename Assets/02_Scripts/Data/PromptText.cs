@@ -1,0 +1,34 @@
+/// <summary>
+/// 프롬프트 텍스트를 저장하는 스크립터블 오브젝트입니다.
+/// 대화 규칙, 기본적인 정보 양식, 수치에 따른 NPC 반응 양식 등의 프롬프트 텍스처를 편집할 수 있습니다.
+/// </summary>
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "PromptText", menuName = "AIPrompt/PromptText", order = 1)]
+public class PromptText : ScriptableObject
+{
+    [TextArea(5, 15)]
+    public string chatRulePrompt; // 고정 대화 규칙 프롬프트
+
+    [TextArea(5, 15)]
+    public string npcInfoFormat; // NPC 정보 양식 프롬프트
+
+    [Header("감정/능력치 프롬프트 설정")]
+    [Tooltip("지능 수치에 따른 대사 (수치가 낮은 것부터 오름차순으로 입력하세요. 예: 30, 50, 70, 999)")]
+    public List<StatConditionPrompt> intelligencePrompts;
+    [Tooltip("압박감 비율에 따른 대사 (비율이 높은 것부터 내림차순으로 입력하세요. 예: 0.8, 0.5, 0.3, 0)")]
+    public List<StatConditionPrompt> stressPrompts;
+}
+
+// 수치 조건과 프롬프트 텍스트를 묶어줄 구조체 선언
+[System.Serializable]
+public struct StatConditionPrompt
+{
+    [Tooltip("기준 수치 (지능은 이 수치 이하일 때, 압박감은 이 비율 이상일 때)")]
+    public float threshold;
+    
+    [TextArea(2, 4)]
+    public string promptText;
+}

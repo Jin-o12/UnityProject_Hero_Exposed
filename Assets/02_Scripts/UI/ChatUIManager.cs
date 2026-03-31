@@ -47,6 +47,7 @@ public class ChatUIManager : MonoBehaviour
     /* AI 채팅 시작을 위한 UI 초기화 */
     public void InitAIChat()
     {
+        Debug.Log("채팅창 초기화 및 AI 대기 상태 초기화");
         // 입력 내용 모두 삭제 (채팅창 초기화)
         chatDisplayText.text = "";
         // AI 대기 상태 초기화

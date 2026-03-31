@@ -30,7 +30,8 @@ public class NamePool
 public class RaceTemplate
 {
     public string raceName;     // 종족 이름
-    public string raceImage;    // 종족별 이미지 경로
+    public string raceImage;    // 종족별 스텐딩 이미지 경로
+    public string idCardImage;  // 종족별 ID 카드 이미지 경로
     public int intelligence;    // 종족별 지능
     public int stress;          // 종족별 스트레스
     public int difficulty;      // 종족별 난이도
@@ -132,8 +133,10 @@ public class LoadCharacterData : MonoBehaviour
         RaceTemplate selectedRaceTemplate = database.raceTemplates[Random.Range(0, database.raceTemplates.Count)];
        
         // raceName을 가져와 할당
-        string chosenRaceName = selectedRaceTemplate.raceName;
-        newChar.idCard.race = chosenRaceName;
+        string chosenRaceName = selectedRaceTemplate.raceName;  // 선택된 종족 이름 별도로 저장
+        newChar.standingImage = selectedRaceTemplate.raceImage;  // 종족에 따른 스텐딩 이미지 경로 할당
+        newChar.idCard.idCardImage = selectedRaceTemplate.idCardImage;   // 종족에 따른 ID 카드 이미지 경로
+        newChar.idCard.race = chosenRaceName;                   // 종족 이름 할당
 
         // 종족에 따른 능력치 할당
         newChar.intelligence = selectedRaceTemplate.intelligence;

@@ -23,9 +23,16 @@ public class NPCInteraction : MonoBehaviour
     [Header("Components")]
     [SerializeField] private OpenAIManager openAIManager;
 
+    [SerializeField] private PromptText promptSO;    // 프롬프트 SO
+
     public CharacterData profile;       // 인물 정보
     NPCEmotionState currentEmotion;     // 현재 감정 상태
     public static event Action OnChatUpdated; // 대화가 업데이트될 때마다 호출할 이벤트
+
+    private void Awake()
+    {
+        promptSO = Resources.Load<PromptText>("Data/AIPromptText"); // Resources 폴더에서 PromptText SO 로드
+    }
 
     private void OnEnable()
     {
@@ -90,53 +97,99 @@ public class NPCInteraction : MonoBehaviour
         // AI에게 감정 수치의 변화에 대한 답변을 받으면 이를 반영해서 감정 상태를 업데이트
     }
 
+    // /* 인물 정보에 관한 프롬프트 생성  */
+    // private string MakeInfomationPrompt()
+    // {
+    //     StringBuilder sb = new StringBuilder();
+    //     sb.AppendLine($"대화 규칙:회사에 들어가기 위해 입구의 경비(플레이어)와 면담하러 온 인물을 연기.한마디씩 출력.60자 이내로.사고 과정(thought)은 절대 출력하지 말고 오직 NPC의 최종 대사만 한국어로 출력할 것.");
+
+    //     sb.AppendLine($"<정보>");
+    //     sb.AppendLine($"이름:{profile.idCard.name}");
+    //     sb.AppendLine($"종족:{profile.idCard.race}");
+    //     sb.AppendLine($"직책:{profile.idCard.position}");
+    //     sb.AppendLine($"출입 목적:{profile.idCard.purpose}");
+
+    //     return sb.ToString();
+    // }
+
     /* 인물 정보에 관한 프롬프트 생성  */
     private string MakeInfomationPrompt()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.AppendLine($"대화 규칙:회사에 들어가기 위해 입구의 경비(플레이어)와 면담하러 온 인물을 연기.한마디씩 출력.60자 이내로.사고 과정(thought)은 절대 출력하지 말고 오직 NPC의 최종 대사만 한국어로 출력할 것./");
+        if (promptSO == null)
+        {
+            Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
+            return string.Empty;
+        }
 
-        sb.AppendLine($"<정보>");
-        sb.AppendLine($"이름:{profile.idCard.name}");
-        sb.AppendLine($"종족:{profile.idCard.race}");
-        sb.AppendLine($"직책:{profile.idCard.position}");
-        sb.AppendLine($"출입 목적:{profile.idCard.purpose}");
+        StringBuilder sb = new StringBuilder();
+
+        // 고정 대화 규칙 프롬프트
+        sb.AppendLine(promptSO.chatRulePrompt);
+
+        // NPC 정보 양식 템플릿 텍스트 가져오기
+        string rawTemplate = promptSO.npcInfoFormat;
+
+        // Replace()를 사용해 템플릿 안의 {태그}들을 실제 프로필 값으로 치환
+        string processedInfo = rawTemplate
+            .Replace("{Name}", profile.idCard.name)
+            .Replace("{Race}", profile.idCard.race)
+            .Replace("{Position}", profile.idCard.position)
+            .Replace("{Purpose}", profile.idCard.purpose);
+
+        // 4. 치환이 완료된 완성본 텍스트를 추가
+        sb.AppendLine(processedInfo);
 
         return sb.ToString();
     }
+
+
     /* 감정 상태에 관한 프롬프트 생성  */
     private string MakeEmotionPrompt()
     {
+        if (promptSO == null)
+        {
+            Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
+            return string.Empty;
+        }
+
         StringBuilder sb = new StringBuilder();
         sb.AppendLine($"<능력치>");
 
-        // 지능 수치에 따른 prompt
-        if(profile.intelligence<=30)
-            sb.AppendLine($"지능:긴 문장을 구사하지 못함.");
-        else if(profile.intelligence<=50)
-            sb.AppendLine($"지능:일상적인 대화가 가능함.");
-        else if(profile.intelligence<=70)
-            sb.AppendLine($"지능:플레이어의 말 실수에 대해 논리적으로 반박할 수 있음");
-        else            
-            sb.AppendLine($"지능:복잡한 문장을 구사할 수 있고 대화의 흐름을 주도할 수 있음");
+        #region 지능 상태
+        // 지능 수치에 따른 prompt 적용 (작은 수치부터 검사)
+        string intelligenceText = "지능 상태를 알 수 없음."; // 기본값
+        foreach (var stat in promptSO.intelligencePrompts)
+        {
+            if (profile.intelligence <= stat.threshold)
+            {
+                intelligenceText = stat.promptText;
+                break; // 조건을 만족하는 첫 번째 항목을 찾으면 반복문 종료
+            }
+        }
+        sb.AppendLine($"지능:{intelligenceText}");
+        #endregion
 
+        #region 압박감 상태
         float stressRatio = 0f; // 비율을 저장할 float 변수 초기화
         // 나누는 값이 0이 아닌지 확인
         if (currentEmotion.stressThreshold > 0)
             // 정수 값을 float으로 형변환하여 소수점 계산 수행
             stressRatio = (float)profile.stress / currentEmotion.stressThreshold;
 
-        // 압박감 수치에 따른 prompt: 현재 압박감과 기본 압박감을 계산해서 현재 압박감이 일정 비율 이상 오르면 새로운 지시 
-        if(stressRatio>=0.8)
-            sb.AppendLine($"압박감:매우 당황하고 화를 내기도 함");
-        else if(stressRatio>=0.5)
-            sb.AppendLine($"압박감:다소 당황하고, 말을 횡설 수설 하기도 함");
-        else if(stressRatio>=0.3)
-            sb.AppendLine($"압박감:압박감을 거의 느끼지 않지만 조금 긴장한다.");
-        else
-            sb.AppendLine($"압박감:압박감을 느끼지 않음.");
- 
-        // sb.AppendLine($"어려움:{profile.Difficulty}");
+        // 압박감 비율에 따른 prompt 적용 (높은 비율부터 검사)
+        string stressText = "압박감 상태를 알 수 없음."; // 기본값
+        foreach (var stat in promptSO.stressPrompts)
+        {
+            if (stressRatio >= stat.threshold)
+            {
+                stressText = stat.promptText;
+                break; // 조건을 만족하는 가장 높은 비율을 찾으면 반복문 종료
+            }
+        }
+        sb.AppendLine($"압박감:{stressText}");
+        #endregion
+
+        Debug.Log($"[NPCInteraction] 생성된 감정 프롬프트:\n{sb.ToString()}");
         return sb.ToString();
     }
 

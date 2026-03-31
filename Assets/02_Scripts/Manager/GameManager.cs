@@ -95,6 +95,17 @@ public class GameManager : MonoBehaviour
         OnPressUIPopupKey();
     }
 
+    /* 게임 진행 상태를 계속 관리 및 체크: 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작 */
+    private void CheckNPCHere()
+    {
+        // 현재 대화하고 있는 NPC가 존재하지 않고, 대기중인 인원이 있다면 다음 NPC와의 대화 시작
+        if(sessionData.nowNpcInfo == null && sessionData.nowNpcIdx < sessionData.npcList.Count)
+        {
+            sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
+            OnNPCChanged?.Invoke();
+        }
+    }
+
     private void OnPressUIPopupKey()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -104,17 +115,6 @@ public class GameManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.E))
         {
             UIManager.instance.ShowPopup(UIType.Shop);
-        }
-    }
-
-    /* 게임 진행 상태를 계속 관리 및 체크: 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작 */
-    private void CheckNPCHere()
-    {
-        // 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작
-        if(sessionData.nowNpcInfo == null && sessionData.nowNpcIdx < sessionData.npcList.Count)
-        {
-            sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
-            OnNPCChanged?.Invoke();
         }
     }
 
@@ -134,7 +134,9 @@ public class GameManager : MonoBehaviour
             Debug.Log($"Subtract {addMoney} Money, Now Money is {sessionData.playerMoney}");
         }
 
+        sessionData.nowNpcInfo = null;
         sessionData.nowNpcIdx++;
+
         // 게임 종료 시
         if(sessionData.nowNpcIdx>=maxCharNum)
         {

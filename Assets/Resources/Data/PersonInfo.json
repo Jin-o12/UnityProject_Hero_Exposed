@@ -1,19 +1,19 @@
 {
   "namePools": [
-    { "raceName": "오크", "names": ["오크"] },
-    { "raceName": "고블린", "names": ["고블린"] },
-    { "raceName": "다크엘프", "names": ["다크엘프"] },
-    { "raceName": "구울", "names": ["구울"] },
-    { "raceName": "뱀파이어", "names": ["뱀파이어"] },
-    { "raceName": "리치", "names": ["리치"] }
+    { "raceName": "오크", "names": ["오크정비공"] },
+    { "raceName": "고블린", "names": ["고블린주임"] },
+    { "raceName": "다크엘프", "names": ["다크엘프사원"] },
+    { "raceName": "구울", "names": ["구울직원"] },
+    { "raceName": "뱀파이어", "names": ["뱀파이어사원"] },
+    { "raceName": "리치", "names": ["리치사원"] }
   ],
   "raceTemplates": [
-    { "raceName": "오크", "raceImage": "Sprites/Orc", "intelligence": 30, "stress": 40, "difficulty": "하" },
-    { "raceName": "고블린", "raceImage": "Sprites/Goblin", "intelligence": 85, "stress": 70, "difficulty": "상" },
-    { "raceName": "다크엘프", "raceImage": "Sprites/DarkElf", "intelligence": 92, "stress": 85, "difficulty": "최상" },
-    { "raceName": "구울", "raceImage": "Sprites/Ghoul", "intelligence": 10, "stress": 99, "difficulty": "하" },
-    { "raceName": "뱀파이어", "raceImage": "Sprites/Vampire", "intelligence": 80, "stress": 50, "difficulty": "상" },
-    { "raceName": "리치", "raceImage": "Sprites/Lich", "intelligence": 98, "stress": 90, "difficulty": "최상" }
+    { "raceName": "오크", "raceImage": "Data/Character/Orc", "idCardImage":"Sprites/Orc_IDCard", "intelligence": 30, "stress": 40, "difficulty": "하" },
+    { "raceName": "고블린", "raceImage": "Data/Character/Goblin", "idCardImage":"Sprites/Goblin_IDCard", "intelligence": 85, "stress": 70, "difficulty": "상" },
+    { "raceName": "다크엘프", "raceImage": "Data/Character/DarkElf", "idCardImage":"Sprites/DarkElf_IDCard", "intelligence": 92, "stress": 85, "difficulty": "최상" },
+    { "raceName": "구울", "raceImage": "Data/Character/Ghoul", "idCardImage":"Sprites/Ghoul_IDCard", "intelligence": 10, "stress": 99, "difficulty": "하" },
+    { "raceName": "뱀파이어", "raceImage": "Data/Character/Vampire", "idCardImage":"Sprites/Vampire_IDCard", "intelligence": 80, "stress": 50, "difficulty": "상" },
+    { "raceName": "리치", "raceImage": "Data/Character/Lich", "idCardImage":"Sprites/Lich_IDCard", "intelligence": 98, "stress": 90, "difficulty": "최상" }
   ],
   "positionPool": [
     {

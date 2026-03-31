@@ -9,6 +9,7 @@ using UnityEngine;
 public class CharacterData
 {
     public IDCard idCard;           // ID Card에 기입되는 정보
+    public string standingImage;    // 스텐딩 이미지
     public int intelligence;        // 지능
     public int stress;              // 스트레스
     public int difficulty;          // 난이도
@@ -23,6 +24,7 @@ public class IDCard
     public string race;             // 종족
     public string position;         // 지위, 직책
     public string purpose;          // 출입 목적
+    public string idCardImage;      // ID Card 초상화 이미지
 }
 
 // identity 변수를 string으로 관리할지 enum(int)으로 관리할지에 대해 보류 중임
