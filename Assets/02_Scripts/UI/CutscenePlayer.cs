@@ -1,0 +1,204 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using UnityEngine.SceneManagement;
+
+[System.Serializable]
+public class CutData
+{
+    public Sprite cutImage;       
+    
+    [TextArea(3, 5)] 
+    public string scriptText;     
+    
+    public AudioClip voiceSound;  
+    public float typingSpeed = 0.05f; 
+}
+
+public class CutscenePlayer : MonoBehaviour
+{
+    [Header("UI References")]
+    public Image imgCutView;
+    public TextMeshProUGUI txtScript;
+    
+    [Header("Extra UI (스킵 & 점멸 텍스트)")]
+    public Button btnSkipAll;               
+    public TextMeshProUGUI txtClickPrompt;  
+    public float blinkSpeed = 2.0f;         
+    
+    [Header("Audio References")]
+    public AudioSource musicSource; 
+    public AudioSource sfxSource;   
+    public AudioClip typingSound;    
+    public AudioClip crashSound;     
+
+    [Header("Cutscene Data")]
+    public List<CutData> cuts; 
+    public string nextSceneName; 
+
+    private int currentCutIndex = 0;
+    private bool isTyping = false;
+    private Coroutine typingCoroutine;
+    
+    // 씬이 종료되었는지 체크하는 변수
+    private bool isEnding = false; 
+
+    void Start()
+    {
+        if (musicSource != null) 
+        {
+            musicSource.Play();
+            StartCoroutine(FadeInMusic(1.0f)); 
+        }
+        
+        if (btnSkipAll != null)
+        {
+            btnSkipAll.onClick.AddListener(SkipAllCutscene);
+        }
+        
+        PlayCut(0);
+    }
+
+    void Update()
+    {
+        // 씬 종료 처리가 되었으면 마우스나 스페이스바 입력을 완전 무시함
+        if (isEnding) return; 
+
+        if (txtClickPrompt != null)
+        {
+            txtClickPrompt.gameObject.SetActive(!isTyping); 
+            
+            if (!isTyping)
+            {
+                Color color = txtClickPrompt.color;
+                color.a = 0.2f + Mathf.PingPong(Time.time * blinkSpeed, 0.8f);
+                txtClickPrompt.color = color;
+            }
+        }
+
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space))
+        {
+            if (isTyping)
+            {
+                StopCoroutine(typingCoroutine);
+                if (txtScript != null && cuts[currentCutIndex].scriptText != null)
+                {
+                    txtScript.text = cuts[currentCutIndex].scriptText;
+                }
+                isTyping = false;
+                if (sfxSource != null) sfxSource.Stop();
+            }
+            else
+            {
+                currentCutIndex++;
+                if (currentCutIndex < cuts.Count)
+                {
+                    PlayCut(currentCutIndex);
+                }
+                else
+                {
+                    EndCutscene();
+                }
+            }
+        }
+    }
+
+    void PlayCut(int index)
+    {
+        if (cuts == null || cuts.Count <= index) return;
+        CutData currentCut = cuts[index];
+        
+        if (imgCutView != null && currentCut.cutImage != null)
+        {
+            imgCutView.sprite = currentCut.cutImage;
+        }
+
+        if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        
+        string textToType = string.IsNullOrEmpty(currentCut.scriptText) ? " " : currentCut.scriptText;
+        typingCoroutine = StartCoroutine(TypeText(textToType, currentCut.typingSpeed));
+    }
+
+    IEnumerator TypeText(string text, float speed)
+    {
+        isTyping = true;
+        if (txtScript != null) txtScript.text = "";
+        
+        if (sfxSource != null && typingSound != null)
+        {
+            sfxSource.clip = typingSound;
+            sfxSource.loop = true;
+            sfxSource.Play();
+        }
+
+        foreach (char letter in text.ToCharArray())
+        {
+            if (txtScript != null) txtScript.text += letter;
+            yield return new WaitForSeconds(speed);
+        }
+
+        if (sfxSource != null)
+        {
+            sfxSource.loop = false;
+            sfxSource.Stop();
+        }
+        isTyping = false;
+    }
+
+    IEnumerator FadeInMusic(float duration)
+    {
+        float startVolume = 0;
+        musicSource.volume = 0;
+        while (musicSource.volume < 0.5f)
+        {
+            musicSource.volume += startVolume + (Time.deltaTime / duration);
+            yield return null;
+        }
+    }
+
+
+    public void SkipAllCutscene()
+    {
+        // 이미 종료 처리가 되었으면 스킵 버튼도 무시
+        if (isEnding || cuts == null || cuts.Count == 0) return;
+
+        // 이미 마지막 컷이거나 그 이상을 넘어간 상태라면 (== 를 >= 로 변경)
+        if (currentCutIndex >= cuts.Count - 1)
+        {
+            if (isTyping) 
+            {
+                StopCoroutine(typingCoroutine);
+                if (txtScript != null) txtScript.text = cuts[currentCutIndex].scriptText;
+                isTyping = false;
+                if (sfxSource != null) sfxSource.Stop();
+            }
+            else 
+            {
+                EndCutscene();
+            }
+        }
+        else
+        {
+            // 마지막 컷으로 이동
+            currentCutIndex = cuts.Count - 1;
+            PlayCut(currentCutIndex);
+        }
+    }
+
+    void EndCutscene()
+    {
+        // 씬 이동을 시도하는 즉시 상태를 잠금
+        isEnding = true; 
+
+        if (!string.IsNullOrEmpty(nextSceneName))
+        {
+            SceneManager.LoadScene(nextSceneName);
+        }
+        else
+        {
+            Debug.Log("씬 이름이 입력되지 않아 컷씬이 종료되었습니다. (더 이상 조작을 받지 않습니다.)");
+        }
+    }
+}
