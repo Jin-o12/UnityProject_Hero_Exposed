@@ -19,16 +19,6 @@ public class NPCEmotionState
     public System.Action OnEmotionChanged;
 }
 
-// 감정 상태에 대한 enum
-[System.Serializable]
-public enum EmotionType
-{
-    Normal,
-    Angry,
-    Nervous
-    // 필요에 따라 감정 유형 추가 가능
-}
-
 public class NPCInteraction : MonoBehaviour
 {
     [Header("Components")]
@@ -63,7 +53,7 @@ public class NPCInteraction : MonoBehaviour
     {
         // 현재 NPC 데이터 업데이트
         profile = DataManager.instance.sessionData.nowNpcInfo;
-        Debug.Log($"[NPCInteraction] 현재 NPC: {profile.idCard.name}의 프롬프트를 생성하여 AI에게 전송합니다.");
+        int nowNpcIdx = DataManager.instance.sessionData.nowNpcIdx;
 
         // 대화 내역 초기화
         if(DataManager.instance.sessionData.chatHistory != null)
@@ -81,7 +71,8 @@ public class NPCInteraction : MonoBehaviour
         StartCoroutine(WaitForResponseCoroutine(task, (response) => 
         {
             // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나, 상태가 변경되었다면 해당 응답은 무시
-            if (profile != DataManager.instance.sessionData.nowNpcInfo)
+            Debug.Log($"[NPCInteraction] AI 응답이 도착했습니다. 응답 처리 전에 NPC와 게임 상태를 확인합니다 NPC: {profile.idCard.name}.");
+            if (nowNpcIdx != DataManager.instance.sessionData.nowNpcIdx)
             {
                 Debug.LogWarning("[NPCInteraction] 활성화된 NPC가 변경되어, 이전 NPC의 초기화 AI 응답을 무시합니다.");
                 return;
@@ -183,7 +174,8 @@ public class NPCInteraction : MonoBehaviour
             .Replace("{Name}", profile.idCard.name)
             .Replace("{Race}", profile.idCard.race)
             .Replace("{Position}", profile.idCard.position)
-            .Replace("{Purpose}", profile.idCard.purpose);
+            .Replace("{Purpose}", profile.idCard.purpose)
+            .Replace("{isFake}", profile.isFake.ToString());
 
         // 4. 치환이 완료된 완성본 텍스트를 추가
         sb.AppendLine(processedInfo);

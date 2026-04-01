@@ -21,6 +21,17 @@ public class OpenAIManager : MonoBehaviour
     private OpenAIApi openAI;       // open AI와 소통하기 위한 클래스
     private float currentTemp = 0.7f;
 
+    private void OnEnable()
+    {
+        // 채팅 기록 클리어 이벤트 구독
+        GameManager.instance.OnNPCChanged += ClearChatMeassage;
+    }
+
+    private void OnDisable()
+    {
+        // 채팅 기록 클리어 이벤트 구독 해제
+        GameManager.instance.OnNPCChanged -= ClearChatMeassage;
+    }
 
     /* 채팅 기록: ChatMessage 형식으로 저장된 채팅 기록 */
     [SerializeField] private List<ChatMessage> chatMessage = new List<ChatMessage>();
@@ -57,9 +68,9 @@ public class OpenAIManager : MonoBehaviour
 
     /// 내부에서 API 소통 관련 처리를 수행 할 private 메소드들 ///
     /* 프롬프트 업데이트 및 대화 기록에 적재 */
-    private async Task UpdateSystemPrompt(string prompt)
+    private void ClearChatMeassage()
     {
-        
+        chatMessage.Clear();
     }
 
     /* AI의 응답을 처리 (응답 전송 및 답변 추출) */
