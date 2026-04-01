@@ -35,3 +35,13 @@ public struct StatConditionPrompt
     [TextArea(2, 4)]
     public string promptText;
 }
+
+// 감정 상태에 대한 enum
+[System.Serializable]
+public enum EmotionType
+{
+    Normal,
+    Angry,
+    Nervous
+    // 필요에 따라 감정 유형 추가 가능
+}
