@@ -43,22 +43,19 @@ public class DataManager : MonoBehaviour
     }
 
     // 저장 데이터
-    private SessionData _saveData;
-    public SessionData saveData
+    private SaveData _saveData;
+    public SaveData saveData
     {
         get
         {
             if (_saveData == null)
             {
-                _saveData = new SessionData();
+                _saveData = new SaveData();
                 Debug.Log("DataManager: SaveData가 생성되었습니다.");
             }
             return _saveData;
         }
-        private set
-        {
-            _saveData = value;
-        }
+        private set { _saveData = value; }
     }
 
     private StaticData _staticData;
@@ -123,7 +120,7 @@ public class DataManager : MonoBehaviour
             // 저장 파일이 존재하면 json 데이터를 로드
             string jsonData = File.ReadAllText(saveFilePath);
             // json 데이터를 세션 데이터로 변환하여 저장
-            saveData = JsonUtility.FromJson<SessionData>(jsonData);
+            saveData = JsonUtility.FromJson<SaveData>(jsonData);
             Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
         }
         else
