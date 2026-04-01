@@ -12,7 +12,8 @@ using OpenAI;
 [System.Serializable]
 public class NPCEmotionState
 {
-    [Range(0, 100)] public int stressThreshold;
+    [Range(0, 100)] public int stressThreshold;     // 스트레스 수치
+    public EmotionType EmotionType;                 // 감정 상태
 
     // 값이 변할 때마다 호출할 이벤트
     public System.Action OnEmotionChanged;
@@ -34,11 +35,11 @@ public class NPCInteraction : MonoBehaviour
     [SerializeField] private OpenAIManager openAIManager;
     [SerializeField] private GameUIController gameUIController;
 
-    [SerializeField] private PromptText promptSO;    // 프롬프트 SO
+    [SerializeField] private PromptText promptSO;   // 프롬프트 SO
 
-    public CharacterData profile;       // 인물 정보
-    NPCEmotionState currentEmotion;     // 현재 감정 상태
-    public static event Action OnChatUpdated; // 대화가 업데이트될 때마다 호출할 이벤트
+    public CharacterData profile;                   // 인물 정보
+    NPCEmotionState currentEmotion;                 // 현재 감정 상태
+    public static event Action<EmotionType> OnChatUpdated;       // 대화가 업데이트될 때마다 호출할 이벤트
 
     private void Awake()
     {
@@ -62,6 +63,8 @@ public class NPCInteraction : MonoBehaviour
     {
         // 현재 NPC 데이터 업데이트
         profile = DataManager.instance.sessionData.nowNpcInfo;
+        Debug.Log($"[NPCInteraction] 현재 NPC: {profile.idCard.name}의 프롬프트를 생성하여 AI에게 전송합니다.");
+        
         // 대화 내역 초기화
         if(DataManager.instance.sessionData.chatHistory != null)
             DataManager.instance.sessionData.chatHistory.Clear();
@@ -71,14 +74,38 @@ public class NPCInteraction : MonoBehaviour
         // 프롬프트 생성
         string informationPrompt = MakeInfomationPrompt();
         string emotionPrompt = MakeEmotionPrompt();
-        // 프롬프트 전송
-        string response = await openAIManager.SetSystemPrompt(informationPrompt + emotionPrompt);
 
         // AI의 응답을 받아 대화 기록에 추가
-        DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response });
+        var task = openAIManager.SetSystemPrompt(informationPrompt + emotionPrompt);
+        // 응답이 도착할 때까지 매 프레임 대기, 도착 후 콜백 로직을 실행
+        StartCoroutine(WaitForResponseCoroutine(task, (response) => 
+        {
+            // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나, 상태가 변경되었다면 해당 응답은 무시
+            if (profile != DataManager.instance.sessionData.nowNpcInfo)
+            {
+                Debug.LogWarning("[NPCInteraction] 활성화된 NPC가 변경되어, 이전 NPC의 초기화 AI 응답을 무시합니다.");
+                return;
+            }
 
-        // 대화가 업데이트 되었기 때문에 이벤트 호출
-        OnChatUpdated?.Invoke(); 
+            // 도착한 응답을 대화 형식에 맞추어 세션 데이터에 추가
+            DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response });
+            // 대화가 업데이트 되었기 때문에 이벤트 호출 (초기 감정 상태는 Normal)
+            OnChatUpdated?.Invoke(EmotionType.Normal); 
+        }));
+    }
+
+    /* AI의 응답값(Task)을 코루틴으로 기다리는 메서드 */
+    private IEnumerator WaitForResponseCoroutine(System.Threading.Tasks.Task<string> responseTask, System.Action<string> onResponseReceived)
+    {
+        // Task가 완료될 때까지 매 프레임 대기
+        yield return new WaitUntil(() => responseTask.IsCompleted);
+
+        // 에러 없이 성공적으로 완료되었다면
+        if (responseTask.Exception == null)
+            // 결과 반환으로 전달
+            onResponseReceived?.Invoke(responseTask.Result);
+        else
+            Debug.LogError($"[NPCInteraction] AI 응답 중 오류 발생: {responseTask.Exception.InnerException}");
     }
 
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
@@ -95,11 +122,18 @@ public class NPCInteraction : MonoBehaviour
         // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
         string response = await openAIManager.SendMessage(message);
 
+        // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나 상태가 바뀌었다면 무시
+        if (profile != DataManager.instance.sessionData.nowNpcInfo)
+        {
+            Debug.LogWarning("[NPCInteraction] 게임 상태나 NPC가 변경되어, 이전 대화 상태의 응답을 무시합니다.");
+            return;
+        }
+
         // AI의 응답을 받아 대화 기록에 추가
         DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response });
 
         // 대화가 업데이트 되었기 때문에 이벤트 호출
-        OnChatUpdated?.Invoke(); 
+        OnChatUpdated?.Invoke(currentEmotion.EmotionType); 
     }
 
     /* 감정 상태 업데이트 */
@@ -179,15 +213,13 @@ public class NPCInteraction : MonoBehaviour
             if (stressRatio >= stat.threshold)
             {
                 stressText = stat.promptText;
-                gameUIController.ChangeExpression(stat.emotionType);
+                currentEmotion.EmotionType = stat.emotionType;
                 break; // 조건을 만족하는 가장 높은 비율을 찾으면 반복문 종료
             }
         }
         sb.AppendLine($"압박감:{stressText}");
         #endregion
 
-
-        Debug.Log($"[NPCInteraction] 생성된 감정 프롬프트:\n{sb.ToString()}");
         return sb.ToString();
     }
 
@@ -202,8 +234,6 @@ public class NPCInteraction : MonoBehaviour
 
         // 0~100 범위로 값을 제한
         currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
-
-        Debug.Log($"[NPCInteraction] {profile.idCard.name}의 stressThreshold가 {amount}만큼 증가하여 {currentEmotion.stressThreshold}가 되었습니다.");
 
         // 감정 변화 이벤트도 호출
         currentEmotion.OnEmotionChanged?.Invoke();

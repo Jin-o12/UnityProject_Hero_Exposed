@@ -13,6 +13,7 @@ public class OpenAIManager : MonoBehaviour
     private OpenAIApi openAI;       // open AI와 소통하기 위한 클래스
     private float currentTemp = 0.7f;
 
+
     /* 채팅 기록: ChatMessage 형식으로 저장된 채팅 기록 */
     [SerializeField] private List<ChatMessage> chatMessage = new List<ChatMessage>();
 
@@ -50,13 +51,12 @@ public class OpenAIManager : MonoBehaviour
     private async Task<string> ProcessAIResponse()
     {
         // AI에게 전문(대화 기록 하나의 string으로 변환) 전송 후 답장 받음
-        string aiResponse = await SendMessage();
+        string aiResponse = await SendMessageToAI();
 
         // 답장이 존재 한다면 대답을 받아 history에 추가
         if(!string.IsNullOrEmpty(aiResponse))
         {
             chatMessage.Add(new ChatMessage { Role = "assistant", Content = aiResponse });
-            Debug.Log($"[History Updated] 리스트에 AI 답변이 추가되었습니다: {aiResponse}");
         }
 
         // 답장 리턴
@@ -64,7 +64,7 @@ public class OpenAIManager : MonoBehaviour
     }
 
     /* AI에게 채팅 내용(str)을 입력하고 이에 대한 출력을 받아 반환 */
-    private async Task<string> SendMessage()
+    private async Task<string> SendMessageToAI()
     {
         if(chatMessage.Count > 0)
             Debug.Log($"[Send Message] Player: {chatMessage[chatMessage.Count - 1].Content}");

@@ -11,7 +11,7 @@ public class MainUIController : MonoBehaviour
     /* 게임 시작 버튼 */
     public void OnStartButton()
     {
-        SceneController.instance.GameSceneLoad();
+        SceneController.instance.IntroCutSceneLoad();
     }
 
     /* 환경 설정 팝업 버튼 */

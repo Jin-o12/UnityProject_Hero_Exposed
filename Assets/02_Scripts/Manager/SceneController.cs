@@ -24,9 +24,11 @@ public class SceneController : MonoBehaviour
     }
 
     [Header("Scenes")]
-    [SerializeField] private string mainScene;
-    [SerializeField] private string gameScene;
-    [SerializeField] private string endScene;
+    [SerializeField] private string mainScene;          // 메인 씬
+    [SerializeField] private string introCutScene;      // 인트로 컷씬
+    [SerializeField] private string gameScene;          // 게임 씬
+    [SerializeField] private string endCutScene;        // 엔딩 컷씬
+    [SerializeField] private string endScene;           // 엔딩 씬
 
     private void Awake()
     {
@@ -49,6 +51,12 @@ public class SceneController : MonoBehaviour
         SceneManager.LoadScene(mainScene);
     }
 
+    // 인트로 컷씬 로드
+    public void IntroCutSceneLoad()
+    {
+        SceneManager.LoadScene(introCutScene, LoadSceneMode.Single);
+    }
+
     // 스테이지 로드
     public void GameSceneLoad()
     {
@@ -56,10 +64,16 @@ public class SceneController : MonoBehaviour
         SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
     }
 
+    // 엔딩 컷씬 로드
+    public void EndCutSceneLoad()
+    {
+        SceneManager.LoadScene(endCutScene, LoadSceneMode.Single);
+    }
+
     public void TriggerGameOver()
     {
         // 게임 씬의 시간 정지
-        Time.timeScale = 0f;
+        //Time.timeScale = 0f;
         // 엔딩 씬을 기존 씬 위에 덧씌워 비동기 로드
         SceneManager.LoadSceneAsync(endScene, LoadSceneMode.Additive);
     }

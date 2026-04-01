@@ -51,3 +51,5 @@ MonoBehaviour:
     uiObject: {fileID: 1738320629321179709, guid: ab653cc448c996b409998019cd529a58, type: 3}
   - uiType: 2
     uiObject: {fileID: 1266431405289488472, guid: bf9468a3fe1aba747b7c5beda43c200c, type: 3}
+  - uiType: 3
+    uiObject: {fileID: 5578101375533815016, guid: 1fd7e9cb6bb05fb4887164bbb3f1c253, type: 3}

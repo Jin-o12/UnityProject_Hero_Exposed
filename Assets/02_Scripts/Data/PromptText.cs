@@ -12,6 +12,9 @@ public class PromptText : ScriptableObject
     [TextArea(5, 15)]
     public string chatRulePrompt; // 고정 대화 규칙 프롬프트
 
+    // [TextArea(5, 15)]
+    // public string responseRulePrompt; // 대사 생성 규칙 프롬프트
+
     [TextArea(5, 15)]
     public string npcInfoFormat; // NPC 정보 양식 프롬프트
 

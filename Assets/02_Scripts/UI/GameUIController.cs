@@ -22,12 +22,15 @@ public class GameUIController : MonoBehaviour
     {
         // 인물 업데이트 이벤트 구독
         GameManager.instance.OnNPCChanged += UpdateNPCInfo;
+        // NPC 대화 업데이트 이벤트(현재 감정값 전달 포함) 구독
+        NPCInteraction.OnChatUpdated += ChangeExpression;
     }
 
     private void OnDisable()
     {
         // 인물 업데이트 이벤트 구독 해제
         GameManager.instance.OnNPCChanged -= UpdateNPCInfo;
+        NPCInteraction.OnChatUpdated -= ChangeExpression;
     }
     
     /* 출입 증명서 창 열기 */
@@ -76,6 +79,7 @@ public class GameUIController : MonoBehaviour
         ChangeExpression(EmotionType.Normal);  // 초기 표정 설정
     }
 
+    /* 감정 표현 변경 */
     public void ChangeExpression(EmotionType emotion)
     {
         string emotionSuffix = emotion switch

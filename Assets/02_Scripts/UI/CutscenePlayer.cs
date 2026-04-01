@@ -189,7 +189,7 @@ public class CutscenePlayer : MonoBehaviour
 
     void EndCutscene()
     {
-        // 씬 이동을 시도하는 즉시 상태를 잠금
+        // 씬 이동을 시도하는 즉시 상태를 잠금  
         isEnding = true; 
 
         if (!string.IsNullOrEmpty(nextSceneName))

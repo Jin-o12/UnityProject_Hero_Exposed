@@ -54,16 +54,18 @@ public class ChatUIManager : MonoBehaviour
         isWaitingForAI = false;
     }
 
-    private void UpdateChat()
+    private void UpdateChat(EmotionType emotionType)
     {
         // 답변이 도착 했으므로 대기 상태 해제 및 대기 메시지 제거
-        chatDisplayText.text = chatDisplayText.text.Replace($"<color=gray>답변을 기다리는 중...</color>\n", "");
+        chatDisplayText.text = chatDisplayText.text.Replace($"<color=#808080>답변을 기다리는 중...</color>\n", "");
         isWaitingForAI = false;
 
         Message latestMessage = DataManager.instance.sessionData.chatHistory[^1]; // 대화 기록에서 가장 최근 메시지 가져오기
         string npcName = DataManager.instance.sessionData.npcList[DataManager.instance.sessionData.nowNpcIdx].idCard.name; // 현재 NPC 이름 가져오기
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
+
+        // 감정 상태에 따른 텍스트 연출 추가 //
     }
 
     /* 엔터 키 입력시 플레이어가 입력한 채팅 내용을 받아 세션 데이터에 전송*/
@@ -89,7 +91,7 @@ public class ChatUIManager : MonoBehaviour
         // NPCInteraction에게 플레이어의 채팅 내용 전송 요청
         npcInteraction.SendPlayerMessage(message);
         // NPC 응답 대기 중 메세지 표시
-        chatDisplayText.text += $"<color=gray>답변을 기다리는 중...</color>\n";
+        chatDisplayText.text += $"<color=#808080>답변을 기다리는 중...</color>\n";
         // AI의 답변을 기다리는 상태로 전환
         isWaitingForAI = true; 
     }

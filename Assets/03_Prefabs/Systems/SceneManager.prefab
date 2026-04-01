@@ -45,5 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mainScene: MainScene
+  introCutScene: IntroCutScene
   gameScene: GameScene
+  endCutScene: EndCutScene
   endScene: EndScene

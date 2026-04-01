@@ -7,7 +7,7 @@ public class EndUIManager : MonoBehaviour
     /* 게임 시작 버튼 */
     public void OnReStartButton()
     {
-        SceneController.instance.GameSceneLoad();
+        SceneController.instance.IntroCutSceneLoad();
     }
 
     /* 게임 시작 버튼 */

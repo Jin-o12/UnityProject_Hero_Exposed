@@ -36,6 +36,9 @@ public class GameManager : MonoBehaviour
 
     public System.Action OnNPCChanged;  // NPC가 변경될 때 호출되는 이벤트
 
+    private KeyCode openShopKey = KeyCode.Tab;        // 상점 UI를 열기 위한 키
+    private KeyCode openSettingKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
+
     private void Awake()
     {
         // 인스턴스 생성
@@ -91,7 +94,7 @@ public class GameManager : MonoBehaviour
 
         // 파라미터 초기화
         sessionData.nowNpcIdx = 0;      // 현재 NPC 인덱스
-        sessionData.playerMoney = 0;          // 현재 점수
+        sessionData.playerMoney = 100;          // 현재 자금
 
         // 임의로 전체 인원 지정 (추후 변경)
         sessionData.maxNpcNum = 5;
@@ -129,13 +132,14 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    /* UI 팝업 키 입력 처리 */
     private void OnPressUIPopupKey()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(openSettingKey))
         {
             UIManager.instance.ShowPopup(UIType.Settings);
         }
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(openShopKey))
         {
             UIManager.instance.ShowPopup(UIType.Shop);
         }
@@ -172,6 +176,6 @@ public class GameManager : MonoBehaviour
     /* 게임 종료시 정산 */
     private void CalculateResult()
     {
-        SceneController.instance.TriggerGameOver();
+        SceneController.instance.EndCutSceneLoad();
     }
 }
