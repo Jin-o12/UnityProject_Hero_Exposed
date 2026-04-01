@@ -121,7 +121,7 @@ public class NPCInteraction : MonoBehaviour
         // 프롬프트 생성
         string informationPrompt = MakeInfomationPrompt();
         string emotionPrompt = MakeEmotionPrompt();
-        await openAIManager.UpdateSystemPrompt(informationPrompt + emotionPrompt);
+        await openAIManager.SetSystemPrompt(informationPrompt + emotionPrompt);
 
         // 세션 데이터에 플레이어의 채팅 내용 추가
         DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });

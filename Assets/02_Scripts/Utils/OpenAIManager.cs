@@ -30,20 +30,20 @@ public class OpenAIManager : MonoBehaviour
         openAI = new OpenAIApi();   // 클래스 객체 선언
     }
 
+    /// 외부에서 호출하여 API 소통 관련 처리를 수행 할 public 메소드들 ///
     /* 프롬프트 세팅 후 응답 리턴 */
     public async Task<AIResponseData> SetSystemPrompt(string prompt)
     {
-        // 프롬프트 추가
-        chatMessage.Add(new ChatMessage { Role = "system", Content = prompt });
-
-        return await ProcessAIResponse();
-    }
-
-    /// 차후 코드 정리 예정 ///
-    /* 프롬프트 업데이트 */
-    public async Task UpdateSystemPrompt(string prompt)
-    {
-        chatMessage[0] = new ChatMessage { Role = "system", Content = prompt };
+        if(chatMessage.Count == 0)
+        {
+            chatMessage.Add(new ChatMessage { Role = "system", Content = prompt });
+            return await ProcessAIResponse();
+        }
+        else
+        {
+            chatMessage[0] = new ChatMessage { Role = "system", Content = prompt };
+            return null;   // 프롬프트만 업데이트 하는 경우엔 AI 응답이 필요 없으므로 null 반환
+        }
     }
 
     /* 플레이어의 채팅을 받아 대화 기록에 추가하고 AI로부터 대답을 리턴 */
@@ -51,8 +51,15 @@ public class OpenAIManager : MonoBehaviour
     {
         // 플레이어의 메세지 대화 기록에 추가
         chatMessage.Add(new ChatMessage { Role = "user", Content = message });
-
+        // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
         return await ProcessAIResponse();
+    }
+
+    /// 내부에서 API 소통 관련 처리를 수행 할 private 메소드들 ///
+    /* 프롬프트 업데이트 및 대화 기록에 적재 */
+    private async Task UpdateSystemPrompt(string prompt)
+    {
+        
     }
 
     /* AI의 응답을 처리 (응답 전송 및 답변 추출) */
@@ -103,9 +110,6 @@ public class OpenAIManager : MonoBehaviour
     /* AI에게 채팅 내용(str)을 입력하고 이에 대한 출력을 받아 반환 */
     private async Task<string> SendMessageToAI()
     {
-        if(chatMessage.Count > 0)
-            Debug.Log($"[Send Message] Player: {chatMessage[chatMessage.Count - 1].Content}");
-
         // 플레이어의 채팅을 message에 저장
         CreateChatCompletionRequest message = MakeMessage();
         // message를 서버에 전송한 입력에 대한 출력을 response에 저장
@@ -123,12 +127,17 @@ public class OpenAIManager : MonoBehaviour
     /* 플레이어의 입력을 직렬화 하여 전송 */
     private CreateChatCompletionRequest MakeMessage()
     {
-        return new CreateChatCompletionRequest
+        var request = new CreateChatCompletionRequest
         {
             Model = "helpy-pro",
-            Messages = chatMessage, // 전체 문맥 전송
-            Temperature = currentTemp     // 대답의 다양성
+            Messages = chatMessage,         // 전체 문맥 전송
+            Temperature = currentTemp,           // 대답의 다양성
+            ResponseFormat = new ResponseFormat 
+            { 
+                Type = ResponseType.JsonObject  // JSON 형식 강제
+            }
         };
+        return request;
     }
 
     /* 메세지를 API로 전송하는 메소드 */
