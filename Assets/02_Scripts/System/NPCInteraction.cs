@@ -58,13 +58,13 @@ public class NPCInteraction : MonoBehaviour
         GameManager.instance.OnNPCChanged -= SendPrompt;
     }
 
-    /* 프롬프트 생성 및 전송 */
+    /* 첫 프롬프트 생성 및 전송 */
     public async void SendPrompt()
     {
         // 현재 NPC 데이터 업데이트
         profile = DataManager.instance.sessionData.nowNpcInfo;
         Debug.Log($"[NPCInteraction] 현재 NPC: {profile.idCard.name}의 프롬프트를 생성하여 AI에게 전송합니다.");
-        
+
         // 대화 내역 초기화
         if(DataManager.instance.sessionData.chatHistory != null)
             DataManager.instance.sessionData.chatHistory.Clear();
@@ -87,15 +87,22 @@ public class NPCInteraction : MonoBehaviour
                 return;
             }
 
-            // 도착한 응답을 대화 형식에 맞추어 세션 데이터에 추가
-            DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response });
-            // 대화가 업데이트 되었기 때문에 이벤트 호출 (초기 감정 상태는 Normal)
-            OnChatUpdated?.Invoke(EmotionType.Normal); 
+            if (response != null)
+            {
+                // 스트레스 변화 수치 반영
+                currentEmotion.stressThreshold += response.stress_change;
+                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+
+                // 도착한 응답 텍스트를 대화 형식에 맞추어 세션 데이터에 추가
+                DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
+                // 대화가 업데이트 되었기 때문에 이벤트 호출 (초기 상태엔 Normal)
+                OnChatUpdated?.Invoke(EmotionType.Normal); 
+            }
         }));
     }
 
     /* AI의 응답값(Task)을 코루틴으로 기다리는 메서드 */
-    private IEnumerator WaitForResponseCoroutine(System.Threading.Tasks.Task<string> responseTask, System.Action<string> onResponseReceived)
+    private IEnumerator WaitForResponseCoroutine(System.Threading.Tasks.Task<AIResponseData> responseTask, System.Action<AIResponseData> onResponseReceived)
     {
         // Task가 완료될 때까지 매 프레임 대기
         yield return new WaitUntil(() => responseTask.IsCompleted);
@@ -120,20 +127,30 @@ public class NPCInteraction : MonoBehaviour
         DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });
 
         // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
-        string response = await openAIManager.SendMessage(message);
+        var task = openAIManager.SendMessage(message);
 
-        // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나 상태가 바뀌었다면 무시
-        if (profile != DataManager.instance.sessionData.nowNpcInfo)
+        StartCoroutine(WaitForResponseCoroutine(task, (response) => 
         {
-            Debug.LogWarning("[NPCInteraction] 게임 상태나 NPC가 변경되어, 이전 대화 상태의 응답을 무시합니다.");
-            return;
-        }
+            // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나 상태가 바뀌었다면 무시
+            if (profile != DataManager.instance.sessionData.nowNpcInfo)
+            {
+                Debug.LogWarning("[NPCInteraction] 게임 상태나 NPC가 변경되어, 이전 대화 상태의 응답을 무시합니다.");
+                return;
+            }
 
-        // AI의 응답을 받아 대화 기록에 추가
-        DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response });
+            if (response != null)
+            {
+                // 스트레스 변화 수치 반영
+                currentEmotion.stressThreshold += response.stress_change;
+                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
 
-        // 대화가 업데이트 되었기 때문에 이벤트 호출
-        OnChatUpdated?.Invoke(currentEmotion.EmotionType); 
+                // AI의 응답(텍스트)을 받아 대화 기록에 추가
+                DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
+
+                // 대화가 업데이트 되었기 때문에 이벤트 호출
+                OnChatUpdated?.Invoke(currentEmotion.EmotionType); 
+            }
+        }));
     }
 
     /* 감정 상태 업데이트 */
@@ -155,6 +172,8 @@ public class NPCInteraction : MonoBehaviour
 
         // 고정 대화 규칙 프롬프트
         sb.AppendLine(promptSO.chatRulePrompt);
+        // 고정 대화 규칙 프롬프트
+        sb.AppendLine(promptSO.responseRulePrompt);
 
         // NPC 정보 양식 템플릿 텍스트 가져오기
         string rawTemplate = promptSO.npcInfoFormat;

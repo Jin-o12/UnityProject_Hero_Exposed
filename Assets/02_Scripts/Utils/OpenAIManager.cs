@@ -8,6 +8,14 @@ using UnityEngine;
 using OpenAI;
 using System.Threading.Tasks;
 
+// AI 응답에서 감정 수치 변화에 대한 정보를 추출
+[System.Serializable]
+public class AIResponseData
+{
+    public string answer;
+    public int stress_change;
+}
+
 public class OpenAIManager : MonoBehaviour
 {    
     private OpenAIApi openAI;       // open AI와 소통하기 위한 클래스
@@ -23,7 +31,7 @@ public class OpenAIManager : MonoBehaviour
     }
 
     /* 프롬프트 세팅 후 응답 리턴 */
-    public async Task<string> SetSystemPrompt(string prompt)
+    public async Task<AIResponseData> SetSystemPrompt(string prompt)
     {
         // 프롬프트 추가
         chatMessage.Add(new ChatMessage { Role = "system", Content = prompt });
@@ -39,7 +47,7 @@ public class OpenAIManager : MonoBehaviour
     }
 
     /* 플레이어의 채팅을 받아 대화 기록에 추가하고 AI로부터 대답을 리턴 */
-    public async Task<string> SendMessage(string message)
+    public async Task<AIResponseData> SendMessage(string message)
     {
         // 플레이어의 메세지 대화 기록에 추가
         chatMessage.Add(new ChatMessage { Role = "user", Content = message });
@@ -48,19 +56,48 @@ public class OpenAIManager : MonoBehaviour
     }
 
     /* AI의 응답을 처리 (응답 전송 및 답변 추출) */
-    private async Task<string> ProcessAIResponse()
+    private async Task<AIResponseData> ProcessAIResponse()
     {
         // AI에게 전문(대화 기록 하나의 string으로 변환) 전송 후 답장 받음
         string aiResponse = await SendMessageToAI();
 
-        // 답장이 존재 한다면 대답을 받아 history에 추가
+        // 파싱하기 전에 원본 문자열을 로그로 출력하여 확인
+        Debug.Log($"[OpenAIManager] AI 원본 응답:\n{aiResponse}");
+
         if(!string.IsNullOrEmpty(aiResponse))
         {
-            chatMessage.Add(new ChatMessage { Role = "assistant", Content = aiResponse });
+            try
+            {
+                // 강력하게 제어하기 위해 {} 사이의 내용만 잘라내어 추출
+                int startIndex = aiResponse.IndexOf('{');
+                int endIndex = aiResponse.LastIndexOf('}');
+
+                if (startIndex != -1 && endIndex != -1 && endIndex > startIndex)
+                {
+                    string cleanJson = aiResponse.Substring(startIndex, endIndex - startIndex + 1);
+
+                    // 받아온 JSON 문자열을 AIResponseData 객체로 변환
+                    AIResponseData responseData = JsonUtility.FromJson<AIResponseData>(cleanJson);
+                    
+                    // 대화 기록에는 JSON이 아닌 대답 내용(answer)만 추가
+                    chatMessage.Add(new ChatMessage { Role = "assistant", Content = responseData.answer });
+                    
+                    return responseData;
+                }
+                else
+                {
+                    Debug.LogError($"[OpenAIManager] 응답에서 JSON 데이터(중괄호)를 찾을 수 없습니다.\n원본 응답: {aiResponse}");
+                    return null;
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"JSON 파싱 오류! AI의 응답이 올바르지 않습니다.\n에러: {e.Message}\n원본 응답: {aiResponse}");
+                return null;
+            }
         }
 
-        // 답장 리턴
-        return aiResponse;
+        return null;
     }
 
     /* AI에게 채팅 내용(str)을 입력하고 이에 대한 출력을 받아 반환 */
@@ -106,13 +143,5 @@ public class OpenAIManager : MonoBehaviour
             Debug.Log($"API키 오류!: {e.Message}");
             return default;
         }
-    }
-
-    // AI 응답에서 감정 수치 변화에 대한 정보를 추출
-    [System.Serializable]
-    public class AIResponseData
-    {
-        public string answer;
-        public int stress_change;
     }
 }
