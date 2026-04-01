@@ -175,7 +175,7 @@ public class NPCInteraction : MonoBehaviour
             .Replace("{Race}", profile.idCard.race)
             .Replace("{Position}", profile.idCard.position)
             .Replace("{Purpose}", profile.idCard.purpose)
-            .Replace("{isFake}", profile.idCard.isFake.ToString());
+            .Replace("{isFake}", profile.isFake.ToString());
 
         // 4. 치환이 완료된 완성본 텍스트를 추가
         sb.AppendLine(processedInfo);
