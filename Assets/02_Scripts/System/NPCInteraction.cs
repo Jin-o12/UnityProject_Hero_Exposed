@@ -183,7 +183,8 @@ public class NPCInteraction : MonoBehaviour
             .Replace("{Name}", profile.idCard.name)
             .Replace("{Race}", profile.idCard.race)
             .Replace("{Position}", profile.idCard.position)
-            .Replace("{Purpose}", profile.idCard.purpose);
+            .Replace("{Purpose}", profile.idCard.purpose)
+            .Replace("{isFake}", profile.idCard.isFake.ToString());
 
         // 4. 치환이 완료된 완성본 텍스트를 추가
         sb.AppendLine(processedInfo);
