@@ -33,7 +33,7 @@ public class DataManager : MonoBehaviour
             if (_sessionData == null)
             {
                 _sessionData = new SessionData();
-                Debug.Log("DataManager: SessionData가 생성되었습니다.");
+                //Debug.Log("DataManager: SessionData가 생성되었습니다.");
             }
             return _sessionData;
         }
@@ -52,7 +52,7 @@ public class DataManager : MonoBehaviour
             if (_saveData == null)
             {
                 _saveData = new SaveData();
-                Debug.Log("DataManager: SaveData가 생성되었습니다.");
+                //Debug.Log("DataManager: SaveData가 생성되었습니다.");
             }
             return _saveData;
         }
@@ -68,7 +68,7 @@ public class DataManager : MonoBehaviour
             if (_staticData == null)
             {
                 _staticData = new StaticData();
-                Debug.Log("DataManager: StaticData가 생성되었습니다.");
+                //Debug.Log("DataManager: StaticData가 생성되었습니다.");
             }
             return _staticData;
         }
@@ -195,11 +195,11 @@ public class DataManager : MonoBehaviour
         if(menualData != null)
         {
             StaticData.menualData = menualData;
-            Debug.Log($"메뉴얼 데이터 {menualData.menualContent.Length}개가 로드되었습니다.");
+            //Debug.Log($"메뉴얼 데이터 {menualData.menualContent.Length}개가 로드되었습니다.");
         }
         else
         {
-            Debug.LogError("메뉴얼 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
+            //Debug.LogError("메뉴얼 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
         }
     }
 }

@@ -4196,7 +4196,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6074220615854537704, guid: 8a02567f0564f4d4bb5e39e80a058042, type: 3}
       propertyPath: npcDataPath
-      value: Data/Prompt/PersonInfo
+      value: Data/Json/PersonInfo
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

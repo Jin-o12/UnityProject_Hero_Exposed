@@ -9,6 +9,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PromptText", menuName = "AIPrompt/PromptText", order = 1)]
 public class PromptText : ScriptableObject
 {
+    public PromptType promptType; // 프롬프트 유형 (악마 또는 인간)
+
     [TextArea(5, 20)]
     public string chatRulePrompt; // 고정 대화 규칙 프롬프트
 
@@ -48,4 +50,11 @@ public enum EmotionType
     Angry,
     Nervous
     // 필요에 따라 감정 유형 추가 가능
+}
+
+[System.Serializable]
+public enum PromptType
+{ 
+    Demon,
+    Human
 }

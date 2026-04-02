@@ -4,6 +4,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using System.Text;
 using OpenAI;
@@ -26,15 +28,22 @@ public class NPCInteraction : MonoBehaviour
     [SerializeField] private GameUIController gameUIController;
 
     [Header("Prompt Data")]
-    [SerializeField] private PromptText promptSO;               // 프롬프트 SO
+    // 프롬프트 SO 딕셔너리: PromptType을 키로, PromptText를 값으로 저장하여 필요할 때마다 유형에 맞는 프롬프트 텍스트를 쉽게 가져올 수 있도록 함
+    [SerializeField] private Dictionary<PromptText, PromptType> promptSO = new Dictionary<PromptText, PromptType>();      
 
     public CharacterData profile;                   // 인물 정보
+    public PromptType currentPromptType;            // 현재 프롬프트 유형
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
     public static event Action<EmotionType> OnChatUpdated;       // 대화가 업데이트될 때마다 호출할 이벤트
 
     private void Awake()
     {
-        promptSO = Resources.Load<PromptText>("Data/Prompt/AIPromptText"); // Resources 폴더에서 PromptText SO 로드
+        var promptList = Resources.LoadAll<PromptText>("Data/Prompt"); // Resources 폴더에서 PromptText SO 로드\
+        //Debug.Log($"[NPCInteraction] Awake: {promptList.Length}개의 PromptText SO가 로드되었습니다.");
+        for(int i=0 ; i<promptList.Length; i++)
+        {
+            promptSO.Add(promptList[i], promptList[i].promptType);
+        }
     }
 
     private void OnEnable()
@@ -141,35 +150,36 @@ public class NPCInteraction : MonoBehaviour
     /* 프롬프트를 추합하여 하나의 프롬프트 생성 */
     private string MakePrompt()
     {
+        // 현재 인물의 유형
+        PromptType promptType = profile.isFake ? PromptType.Human : PromptType.Demon;
+        // 해당 유형에 맞는 프롬프트 SO 가져오기
+        PromptText prompt = promptSO.FirstOrDefault(x => x.Value == promptType).Key;
+        
         // 프롬프트 생성
-        string informationPrompt = MakeInfomationPrompt();      // 범용 정보
-        string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보
-        string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보
+        string informationPrompt = MakeInfomationPrompt(prompt);      // 범용 정보
+        string dailyInfoPrompt = MakeDailyInfoPrompt(prompt);         // 오늘의 정보
+        string emotionPrompt = MakeEmotionPrompt(prompt);             // 감정 상태에 따른 정보
 
-        if(!profile.isFake)
-            return informationPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
-        else
-            return informationPrompt + "\n" + emotionPrompt;
+        return informationPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
     }
 
     /* 인물 정보에 관한 프롬프트 생성  */
-    private string MakeInfomationPrompt()
+    private string MakeInfomationPrompt(PromptText prompt)
     {
-        if (promptSO == null)
+        if (prompt == null)
         {
             Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
             return string.Empty;
         }
 
         StringBuilder sb = new StringBuilder();
-
         // 고정 대화 규칙 프롬프트
-        sb.AppendLine(promptSO.chatRulePrompt);
+        sb.AppendLine(prompt.chatRulePrompt);
         // 고정 대화 규칙 프롬프트
-        sb.AppendLine(promptSO.responseRulePrompt);
+        sb.AppendLine(prompt.responseRulePrompt);
 
         // NPC 정보 양식 템플릿 텍스트 가져오기
-        string rawTemplate = promptSO.npcInfoFormat;
+        string rawTemplate = prompt.npcInfoFormat;
 
         // Replace()를 사용해 템플릿 안의 {태그}들을 실제 프로필 값으로 치환
         string processedInfo = rawTemplate
@@ -186,9 +196,9 @@ public class NPCInteraction : MonoBehaviour
     }
 
     /* 일차마다 바뀌는 정보에 대한 프롬프트 생성 */
-    private string MakeDailyInfoPrompt()
+    private string MakeDailyInfoPrompt(PromptText prompt)
     {
-        if (promptSO == null)
+        if (prompt == null)
         {
             Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
             return string.Empty;
@@ -201,7 +211,7 @@ public class NPCInteraction : MonoBehaviour
 
         // 가져온 메모지 내용을 프롬프트에 추가
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine($"{promptSO.dailyInfoNoticePrompt}");
+        sb.AppendLine($"{prompt.dailyInfoNoticePrompt}");
 
         int i = 1;
         // 오늘 일자에 해당하는 메모지 내용 추가
@@ -217,9 +227,9 @@ public class NPCInteraction : MonoBehaviour
     }
 
     /* 감정 상태에 관한 프롬프트 생성  */
-    private string MakeEmotionPrompt()
+    private string MakeEmotionPrompt(PromptText prompt)
     {
-        if (promptSO == null)
+        if (prompt == null)
         {
             Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
             return string.Empty;
@@ -231,7 +241,7 @@ public class NPCInteraction : MonoBehaviour
         #region 지능 상태
         // 지능 수치에 따른 prompt 적용 (작은 수치부터 검사)
         string intelligenceText = "지능 상태를 알 수 없음."; // 기본값
-        foreach (var stat in promptSO.intelligencePrompts)
+        foreach (var stat in prompt.intelligencePrompts)
         {
             if (profile.intelligence <= stat.threshold)
             {
@@ -247,11 +257,13 @@ public class NPCInteraction : MonoBehaviour
         // 나누는 값이 0이 아닌지 확인
         if (currentEmotion.stressThreshold > 0)
             // 정수 값을 float으로 형변환하여 소수점 계산 수행
-            stressRatio = (float)profile.stress / currentEmotion.stressThreshold;
+            stressRatio = (currentEmotion.stressThreshold / (float)profile.stress) * 100; // 비율을 백분율로 변환
 
+        Debug.Log($"[NPCInteraction] 현재 스트레스 수치: {profile.stress}, 스트레스 임계값: {currentEmotion.stressThreshold}, 스트레스 비율: {stressRatio}%");
+        
         // 압박감 비율에 따른 prompt 적용 (높은 비율부터 검사)
         string stressText = "압박감 상태를 알 수 없음."; // 기본값
-        foreach (var stat in promptSO.stressPrompts)
+        foreach (var stat in prompt.stressPrompts)
         {
             if (stressRatio >= stat.threshold)
             {
