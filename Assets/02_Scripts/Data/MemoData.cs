@@ -9,6 +9,7 @@ public class MemoData : ScriptableObject
     public string memoContent;              // 메모 설명
     public int dayObtained;                 // 메모 획득 일자
     public GameObject memoPrefab;           // 메모 프리팹
+    public bool isPrompt;                   // 메모가 단서로 사용되는지 여부
 }
 
 

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce8a39723bb2ff14187a6c8871922e7b, type: 3}
   m_Name: 00_Memo_1
   m_EditorClassIdentifier: 
-  memoContent: "<\uACF5\uC9C0>\n\uC0AC\uB0B4 \uC2DD\uB2F9 \uACF5\uC0AC\uB85C \uC778\uD574
-    \uC9C1\uC6D0\uBD84\uB4E4\uC740 \uC678\uBD80\uC5D0\uC11C \uC2DD\uC0AC\uB97C \uD574\uACB0\uD574
-    \uC8FC\uC2DC\uAE38 \uBC14\uB78D\uB2C8\uB2E4"
+  memoContent: "\uD3ED\uC6B0 \uC8FC\uC758: \uBE44\uAC00 \uB9CE\uC774 \uB0B4\uB9AC\uB2C8
+    \uC548\uC804\uC5D0 \uC720\uC758\uD558\uC2DC\uAE38 \uBC14\uB78D\uB2C8\uB2E4"
   dayObtained: 1
   memoPrefab: {fileID: 1803472167842889833, guid: a6deedd590d14e54096d41035cf4b9fa, type: 3}
+  isPrompt: 1
