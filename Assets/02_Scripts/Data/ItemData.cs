@@ -6,7 +6,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ItemData", menuName = "ItemDatabase/Item")]
+[CreateAssetMenu(fileName = "ItemData", menuName = "StaticData/Item")]
 public class ItemData : ScriptableObject
 {
     public string itemName;                 // 아이템 이름

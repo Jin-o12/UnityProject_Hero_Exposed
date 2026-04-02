@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ef3821984b84b4fbb87c1d0b64c70c, type: 3}
+  m_Name: 00_Menual
+  m_EditorClassIdentifier: 
+  menualContent:
+  - title: "\uC885\uC871\uBCC4 \uBA54\uB274\uC5BC"
+    content: "\uB9C8\uC655 \uBB3C\uC0B0 \uC9C1\uC6D0 \uC548\uB0B4\uC11C\n\n\uAC01
+      \uC885\uC871\uC758 \uD2B9\uC131\uACFC\n\uAE30\uBCF8 \uC815\uBCF4\uB97C \uD655\uC778\uD558\uC138\uC694"
+  - title: "\uBAA9\uCC28"
+    content: "1. \uC624\uD06C\n2. \uACE0\uBE14\uB9B0\n3. \uB2E4\uD06C \uC5D8\uD504\n4.
+      \uC5B8\uB370\uB4DC/\uAD6C\uC6B8\n5. \uBC40\uD30C\uC774\uC5B4\n6. \uB9AC\uCE58"
+  - title: "1. \uC624\uD06C"
+    content: "\uC18C\uC18D/\uC9C1\uBB44\n\uD558\uCCAD \uC218\uB9AC\uD300/\uD604\uC7A5\uC9C1
+      \uB178\uB3D9\uC790\n\n\uC678\uD615 \uD2B9\uC9D5:\n\uC6B0\uB77D\uBD80\uB77D\uD55C
+      \uADFC\uC721\uC9C8\uC5D0 \uD22C\uBC15\uD55C \uC791\uC5C5\uBCF5 \uCC28\uB9BC.
+      \uC190\uC5D0\uB294 \uD56D\uC0C1 \uB80C\uCE58\uB098 \uCCA0\uD1F4\uAC19\uC740
+      \uACF5\uAD6C\uB97C \uB4E4\uACE0 \uB2E4\uB2D8"
+  - title: "\uC885\uC871 \uD2B9\uC131"
+    content: "\uAC70\uCE60\uACE0 \uBB34\uC2DD\uD55C\n\"\uC721\uCCB4\uB178\uB3D9\uC758
+      \uC2A4\uD3D0\uC15C \uB9AC\uC2A4\"\n\n- \uC608\uC758\uBC94\uC808 \uB530\uC704\uB294
+      \uBAA8\uB974\uBA70 \uB204\uAD6C\uC5D0\uAC8C\uB098 \uD2F1\uD2F1\uAC70\uB9AC\uB294
+      \uBC18\uB9D0\uC744 \uC0AC\uC6A9\uD568\n\n- \uB300\uD654 \uC911\uAC04\uC911\uAC04
+      \"\uCDE8\uC775\"\uD558\uB294 \uD2B9\uC720\uC758 \uAC70\uCE5C \uCF67\uC18C\uB9AC\uB97C
+      \uB0C4"

@@ -33,7 +33,7 @@ public class NPCInteraction : MonoBehaviour
 
     private void Awake()
     {
-        promptSO = Resources.Load<PromptText>("Data/AIPromptText"); // Resources 폴더에서 PromptText SO 로드
+        promptSO = Resources.Load<PromptText>("Data/Prompt/AIPromptText"); // Resources 폴더에서 PromptText SO 로드
     }
 
     private void OnEnable()
