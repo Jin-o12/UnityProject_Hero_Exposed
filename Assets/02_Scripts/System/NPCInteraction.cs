@@ -25,7 +25,8 @@ public class NPCInteraction : MonoBehaviour
     [SerializeField] private OpenAIManager openAIManager;
     [SerializeField] private GameUIController gameUIController;
 
-    [SerializeField] private PromptText promptSO;   // 프롬프트 SO
+    [Header("Prompt Data")]
+    [SerializeField] private PromptText promptSO;               // 프롬프트 SO
 
     public CharacterData profile;                   // 인물 정보
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
@@ -60,13 +61,10 @@ public class NPCInteraction : MonoBehaviour
             DataManager.instance.sessionData.chatHistory.Clear();
         // 감정 수치 초기화
         currentEmotion = new NPCEmotionState { stressThreshold = 0 };
-        
-        // 프롬프트 생성
-        string informationPrompt = MakeInfomationPrompt();
-        string emotionPrompt = MakeEmotionPrompt();
 
         // AI의 응답을 받아 대화 기록에 추가
-        var task = openAIManager.SetSystemPrompt(informationPrompt + emotionPrompt);
+        var task = openAIManager.SetSystemPrompt(MakePrompt());
+        Debug.Log($"[NPCInteraction] 프롬프트 전송: {MakePrompt()}");
         // 응답이 도착할 때까지 매 프레임 대기, 도착 후 콜백 로직을 실행
         StartCoroutine(WaitForResponseCoroutine(task, (response) => 
         {
@@ -107,11 +105,8 @@ public class NPCInteraction : MonoBehaviour
 
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
     public async void SendPlayerMessage(string message)
-    {
-        // 프롬프트 생성
-        string informationPrompt = MakeInfomationPrompt();
-        string emotionPrompt = MakeEmotionPrompt();
-        await openAIManager.SetSystemPrompt(informationPrompt + emotionPrompt);
+    {    
+        await openAIManager.SetSystemPrompt(MakePrompt());
 
         // 세션 데이터에 플레이어의 채팅 내용 추가
         DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });
@@ -143,10 +138,15 @@ public class NPCInteraction : MonoBehaviour
         }));
     }
 
-    /* 감정 상태 업데이트 */
-    private void UpdatedEmotionState(int newStress)
+    /* 프롬프트를 추합하여 하나의 프롬프트 생성 */
+    private string MakePrompt()
     {
-        // AI에게 감정 수치의 변화에 대한 답변을 받으면 이를 반영해서 감정 상태를 업데이트
+        // 프롬프트 생성
+        string informationPrompt = MakeInfomationPrompt();      // 범용 정보
+        string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보
+        string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보
+
+        return informationPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
     }
 
     /* 인물 정보에 관한 프롬프트 생성  */
@@ -174,14 +174,44 @@ public class NPCInteraction : MonoBehaviour
             .Replace("{Race}", profile.idCard.race)
             .Replace("{Position}", profile.idCard.position)
             .Replace("{Purpose}", profile.idCard.purpose)
-            .Replace("{isFake}", profile.isFake.ToString());
+            .Replace("{IsFake}", profile.isFake ? "True" : "False");
 
-        // 4. 치환이 완료된 완성본 텍스트를 추가
+        // 치환이 완료된 완성본 텍스트를 추가
         sb.AppendLine(processedInfo);
 
         return sb.ToString();
     }
 
+    /* 일차마다 바뀌는 정보에 대한 프롬프트 생성 */
+    private string MakeDailyInfoPrompt()
+    {
+        if (promptSO == null)
+        {
+            Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
+            return string.Empty;
+        }
+
+        // 일차에 따라 메모지 내용 가져옴
+        List<MemoData> memoDataList = DataManager.instance.StaticData.memoDataList;
+        // 오늘 일자
+        int todayDate = DataManager.instance.sessionData.DayState;
+
+        // 가져온 메모지 내용을 프롬프트에 추가
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine($"{promptSO.dailyInfoNoticePrompt}");
+
+        int i = 1;
+        // 오늘 일자에 해당하는 메모지 내용 추가
+        foreach (var memo in memoDataList)
+        {
+            if (memo.dayObtained == todayDate && memo.isPrompt)
+            {
+                sb.AppendLine($"{i}. {memo.memoContent}");
+                i++;
+            }
+        }
+        return sb.ToString();
+    }
 
     /* 감정 상태에 관한 프롬프트 생성  */
     private string MakeEmotionPrompt()
