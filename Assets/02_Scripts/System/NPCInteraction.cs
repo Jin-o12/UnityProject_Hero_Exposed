@@ -146,7 +146,10 @@ public class NPCInteraction : MonoBehaviour
         string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보
         string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보
 
-        return informationPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
+        if(!profile.isFake)
+            return informationPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
+        else
+            return informationPrompt + "\n" + emotionPrompt;
     }
 
     /* 인물 정보에 관한 프롬프트 생성  */
