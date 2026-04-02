@@ -51,13 +51,13 @@ public class ChatUIManager : MonoBehaviour
         // 입력 내용 모두 삭제 (채팅창 초기화)
         chatDisplayText.text = "";
         // AI 대기 상태 초기화
-        isWaitingForAI = false;
+        isWaitingForAI = true;
+        StartCoroutine(WaitMessageAnimation());
     }
 
     private void UpdateChat(EmotionType emotionType)
     {
-        // 답변이 도착 했으므로 대기 상태 해제 및 대기 메시지 제거
-        chatDisplayText.text = chatDisplayText.text.Replace($"<color=#808080>답변을 기다리는 중...</color>\n", "");
+        // 답변이 도착 했으므로 대기 상태 해제
         isWaitingForAI = false;
 
         Message latestMessage = DataManager.instance.sessionData.chatHistory[^1]; // 대화 기록에서 가장 최근 메시지 가져오기
@@ -90,10 +90,34 @@ public class ChatUIManager : MonoBehaviour
         NPCInteraction npcInteraction = FindFirstObjectByType<NPCInteraction>();
         // NPCInteraction에게 플레이어의 채팅 내용 전송 요청
         npcInteraction.SendPlayerMessage(message);
-        // NPC 응답 대기 중 메세지 표시
-        chatDisplayText.text += $"<color=#808080>답변을 기다리는 중...</color>\n";
+        
         // AI의 답변을 기다리는 상태로 전환
         isWaitingForAI = true; 
+        // 대기 애니메이션 시작
+        StartCoroutine(WaitMessageAnimation());
     }
 
+    /* 대기 메시지 애니메이션 코루틴 */
+    IEnumerator WaitMessageAnimation()
+    {
+        // 현재까지의 진짜 채팅 기록(원본)을 임시로 저장해둡니다.
+        string originalChat = chatDisplayText.text;
+        
+        int dotCount = 0;
+        
+        // AI의 답변이 도착하기 전(isWaitingForAI == true)까지 계속 무한반복
+        while (isWaitingForAI)
+        {
+            // 원본 채팅 텍스트 뒤에 색상 태그가 씌워진 "답변을 기다리는 중..." 텍스트를 붙여서 보여줍니다.
+            // new string('.', dotCount)를 사용하면 '.' 문자가 dotCount 개수만큼 반복생성됩니다.
+            chatDisplayText.text = originalChat + $"<color=#808080>답변을 기다리는 중{new string('.', dotCount)}</color>\n";
+            
+            dotCount = (dotCount + 1) % 4; // 0, 1, 2, 3으로 순환 반복
+            
+            yield return new WaitForSeconds(0.7f); // 0.7초 대기 후 다음 줄 실행
+        }
+        
+        // AI 답변이 도착해서 while문이 종료되면, "기다리는 중" 텍스트가 붙기 전의 원본 텍스트로 되돌려짐
+        chatDisplayText.text = chatDisplayText.text.Replace($"<color=#808080>답변을 기다리는 중{new string('.', dotCount)}</color>\n", "");
+    }
 }

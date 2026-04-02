@@ -30,6 +30,18 @@ public class OpenAIManager : MonoBehaviour
         openAI = new OpenAIApi();   // 클래스 객체 선언
     }
 
+    private void OnEnable()
+    {
+        // 채팅 기록 클리어 이벤트 구독
+        GameManager.instance.OnNPCChanged += ClearChatMeassage;
+    }
+
+    private void OnDisable()
+    {
+        // 채팅 기록 클리어 이벤트 구독 해제
+        GameManager.instance.OnNPCChanged -= ClearChatMeassage;
+    }
+
     /// 외부에서 호출하여 API 소통 관련 처리를 수행 할 public 메소드들 ///
     /* 프롬프트 세팅 후 응답 리턴 */
     public async Task<AIResponseData> SetSystemPrompt(string prompt)
@@ -56,10 +68,10 @@ public class OpenAIManager : MonoBehaviour
     }
 
     /// 내부에서 API 소통 관련 처리를 수행 할 private 메소드들 ///
-    /* 프롬프트 업데이트 및 대화 기록에 적재 */
-    private async Task UpdateSystemPrompt(string prompt)
+    /* 대화 기록 초기화 */
+    private void ClearChatMeassage()
     {
-        
+        chatMessage.Clear();
     }
 
     /* AI의 응답을 처리 (응답 전송 및 답변 추출) */

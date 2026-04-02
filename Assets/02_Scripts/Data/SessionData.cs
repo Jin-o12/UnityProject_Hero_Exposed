@@ -6,7 +6,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using OpenAI;
 
 [System.Serializable]
 public class SessionData
