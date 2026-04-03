@@ -39,7 +39,7 @@ public class MenualPopup : MonoBehaviour
 
     private void InitPagesText()
     {
-        MenualData menualData = DataManager.instance.StaticData.menualData;
+        MenualData menualData = DataManager.instance.staticData.menualData;
         // 모든 페이지를 내용 등록
         for (int i = 0; i < menualData.menualContent.Length ; i++)
         {

@@ -25,8 +25,8 @@ public class SettlementController : MonoBehaviour
     [Header("Settlement Window Buttons")]
     public Button btnCloseSettlement;        
     public Button btnObjection;              
-    public Button btnLeaveWork;              
-    public Button btnClosePopup;             
+    public Button btnLeaveWork;                 // 다음 일자
+    public Button btnClosePopup;                // 팝업 닫기
 
     [Header("Audio Settings")]
     public AudioSource bgmSource;            
@@ -189,9 +189,9 @@ public class SettlementController : MonoBehaviour
     private void OpenShop()
     {
         Debug.Log("사내 복지 자판기 창을 엽니다...");
-        if (pnlShopUI != null)
+        if (UIManager.instance != null)
         {
-            pnlShopUI.SetActive(true);
+            UIManager.instance.ShowPopup(UIType.Shop);
         }
     }
 
@@ -204,16 +204,25 @@ public class SettlementController : MonoBehaviour
 
     private void LeaveWork()
     {
+        Debug.Log("퇴근을 선택했습니다. 다음 일자로 넘어갑니다...");
         DataManager.instance.sessionData.playerMoney += calculatedTotal;
 
         SaveData saveData = DataManager.instance.saveData;
         SessionData session = DataManager.instance.sessionData;
+
+        if(saveData.DayState >= DataManager.instance.staticData.normalModeDate) 
+        {
+            SceneController.instance.EndCutSceneLoad();
+            return;
+        }
 
         saveData.TotalMoney += session.playerMoney;
         saveData.TotalBribe += session.slushFund;
         saveData.trustPoint += session.trustPoint;
         saveData.TotalHeroCaught += session.heroCaught;
         saveData.DayState++; 
+        Debug.Log($"세이브 데이터의 DayState: {saveData.DayState}, 세션 데이터의 DayState: {session.DayState}");
+        DataManager.instance.sessionData.DayState++; 
 
         DataManager.instance.SaveGame();
         SceneManager.LoadScene(nextSceneName); 

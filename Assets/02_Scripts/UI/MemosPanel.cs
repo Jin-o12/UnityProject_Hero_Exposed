@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class MemosPanel : MonoBehaviour
 {   
@@ -23,34 +24,46 @@ public class MemosPanel : MonoBehaviour
     void Start()
     {
         InitMemoPanel();
-        SetMemoContent();
     }
 
-    void Update()
+    private void OnEnable()
     {
-        
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    /* 씬이 로드될 때마다 메모 패널 초기화 */
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        InitMemoPanel();
     }
 
     private void InitMemoPanel()
     {
         // 메모 패널 초기화 (필요한 경우)
-        foreach(var memo in memoObjects)
+        if(memoObjects != null)
         {
-            memo.SetActive(false);
+            foreach(var memo in memoObjects)
+            {
+                memo.SetActive(false);
+            }
         }
+        SetMemoContent();
     }
 
     /* 일자에 따라 메모지 내용을 가져옴 */
     private void SetMemoContent()
     {
-        InitMemoPanel();
-
         // 일차에 따라 메모지 내용 가져옴
-        List<MemoData> memoDataList = DataManager.instance.StaticData.memoDataList;
+        List<MemoData> memoDataList = DataManager.instance.staticData.memoDataList;
         // 오늘 일자
         int todayDate = DataManager.instance.sessionData.DayState;
 
-        //Debug.Log($"메모 데이터 {memoDataList.Count}개, 오늘 일자: {todayDate}");
+        Debug.Log($"메모 데이터 {memoDataList.Count}개, 오늘 일자: {todayDate}");
         // 가져온 메모지 내용을 메모 패널의 콘텐츠 영역에 띄움
         for (int i = 0; i < memoDataList.Count; i++)
         {

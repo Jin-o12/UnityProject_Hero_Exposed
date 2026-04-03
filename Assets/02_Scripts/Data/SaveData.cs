@@ -19,4 +19,16 @@ public class SaveData
     public int TotalHeroCaught;         // 영웅 검거 수
     public int TotalWrongDecision;      // 오판 수
     public int GameClearCount;          // 게임 클리어 수
+
+    // 세이브 기능이 없기 때문에 실행시 초기화 하는 것으로 임시 설정
+    public SaveData()
+    {
+        DayState = 1;
+        TotalMoney = 0;
+        trustPoint = 0;
+        TotalBribe = 0;
+        TotalHeroCaught = 0;
+        TotalWrongDecision = 0;
+        GameClearCount = 0;
+    }
 }

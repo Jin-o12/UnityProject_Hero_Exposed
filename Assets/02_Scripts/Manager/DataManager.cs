@@ -61,7 +61,7 @@ public class DataManager : MonoBehaviour
 
     // 정적 데이터
     private StaticData _staticData;
-    public StaticData StaticData
+    public StaticData staticData
     {
         get
         {
@@ -138,7 +138,7 @@ public class DataManager : MonoBehaviour
     /* 아이템 데이터 로드 */
     private void LoadItemData()
     {
-        StaticData.itemDataList.Clear();
+        staticData.itemDataList.Clear();
 
         var itemData = Resources.LoadAll<ItemData>("Data/Item");
 
@@ -146,7 +146,7 @@ public class DataManager : MonoBehaviour
         {
             foreach (var item in itemData)
             {
-                StaticData.itemDataList.Add(item);
+                staticData.itemDataList.Add(item);
                 //Debug.Log($"아이템 데이터 {item.name}이(가) 로드되었습니다.");
             }
         }
@@ -159,14 +159,14 @@ public class DataManager : MonoBehaviour
     /* 아이템 이름으로 검색 */
     public ItemData GetItemDataByName(string itemName)
     {
-        return StaticData.itemDataList.Find(item => item.name == itemName);
+        return staticData.itemDataList.Find(item => item.name == itemName);
     }
 
     /* 메모 데이터 로드 */
     private void LoadMemoData()
     {
         // 기존 데이터 초기화
-        StaticData.memoDataList.Clear();
+        staticData.memoDataList.Clear();
         // Resources 폴더에서 메모 데이터 로드
         var memoData = Resources.LoadAll<MemoData>("Data/Memo");
 
@@ -174,7 +174,7 @@ public class DataManager : MonoBehaviour
         {
             foreach (var memo in memoData)
             {
-                StaticData.memoDataList.Add(memo);
+                staticData.memoDataList.Add(memo);
                 //Debug.Log($"메모 데이터 {memo.name}이(가) 로드되었습니다.");
             }
         }
@@ -188,13 +188,13 @@ public class DataManager : MonoBehaviour
     private void LoadMenualData()
     {
         // 기존 데이터 초기화
-        StaticData.menualData = null;
+        staticData.menualData = null;
         // Resources 폴더에서 메뉴얼 데이터 로드
         var menualData = Resources.Load<MenualData>("Data/Menual/00_Menual");
 
         if(menualData != null)
         {
-            StaticData.menualData = menualData;
+            staticData.menualData = menualData;
             //Debug.Log($"메뉴얼 데이터 {menualData.menualContent.Length}개가 로드되었습니다.");
         }
         else

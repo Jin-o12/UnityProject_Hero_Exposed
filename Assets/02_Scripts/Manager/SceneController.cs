@@ -28,6 +28,7 @@ public class SceneController : MonoBehaviour
     [SerializeField] private string introCutScene;      // 인트로 컷씬
     [SerializeField] private string gameScene;          // 게임 씬
     [SerializeField] private string endCutScene;        // 엔딩 컷씬
+    [SerializeField] private string settlementScene;    // 정산 씬
     [SerializeField] private string endScene;           // 엔딩 씬
 
     private void Awake()
@@ -70,12 +71,14 @@ public class SceneController : MonoBehaviour
         SceneManager.LoadScene(endCutScene, LoadSceneMode.Single);
     }
 
-    public void TriggerGameOver()
+    public void SettlementSceneLoad()
     {
-        // 게임 씬의 시간 정지
-        //Time.timeScale = 0f;
-        // 엔딩 씬을 기존 씬 위에 덧씌워 비동기 로드
-        SceneManager.LoadSceneAsync(endScene, LoadSceneMode.Additive);
+        SceneManager.LoadScene(settlementScene, LoadSceneMode.Single);
+    }
+
+    public void GameOverSceneLoad()
+    {
+        SceneManager.LoadScene(endScene, LoadSceneMode.Single);
     }
 
     // 게임 종료 버튼

@@ -205,7 +205,7 @@ public class NPCInteraction : MonoBehaviour
         }
 
         // 일차에 따라 메모지 내용 가져옴
-        List<MemoData> memoDataList = DataManager.instance.StaticData.memoDataList;
+        List<MemoData> memoDataList = DataManager.instance.staticData.memoDataList;
         // 오늘 일자
         int todayDate = DataManager.instance.sessionData.DayState;
 
