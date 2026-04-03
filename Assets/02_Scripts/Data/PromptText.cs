@@ -9,8 +9,14 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PromptText", menuName = "AIPrompt/PromptText", order = 1)]
 public class PromptText : ScriptableObject
 {
+    public PromptType promptType; // 프롬프트 유형 (악마 또는 인간)
+
     [TextArea(5, 20)]
     public string chatRulePrompt; // 고정 대화 규칙 프롬프트
+
+    [TextArea(5, 20)]
+    [Tooltip("일자별 규칙을 적용하기 이전에 규칙에 대한 서론(지시사항)을 작성하는 프롬프트입니다. 일자별 규칙은 서론 이후에 자동으로 적용됩니다.")]
+    public string dailyInfoNoticePrompt;  // 일자별 규칙 서론 프롬프트
 
     [TextArea(5, 20)]
     public string responseRulePrompt; // 대사 생성 규칙 프롬프트
@@ -44,4 +50,11 @@ public enum EmotionType
     Angry,
     Nervous
     // 필요에 따라 감정 유형 추가 가능
+}
+
+[System.Serializable]
+public enum PromptType
+{ 
+    Demon,
+    Human
 }

@@ -194,7 +194,7 @@ public class CutscenePlayer : MonoBehaviour
 
         if (!string.IsNullOrEmpty(nextSceneName))
         {
-            SceneManager.LoadScene(nextSceneName);
+            SceneManager.LoadScene(nextSceneName, LoadSceneMode.Single);
         }
         else
         {

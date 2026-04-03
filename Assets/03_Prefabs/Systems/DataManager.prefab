@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cac54e4b9eaca04d9774b63d611e696, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  npcDataPath: Data/PersonInfo
+  npcDataPath: Data/Json/PersonInfo
 --- !u!114 &5107996394236555191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58,3 +58,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26e58278b77bcf544bc6fd22d7659cdd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  saveFileName: saveData.json
+  saveFilePath: 

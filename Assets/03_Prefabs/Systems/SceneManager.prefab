@@ -48,4 +48,5 @@ MonoBehaviour:
   introCutScene: IntroCutScene
   gameScene: GameScene
   endCutScene: EndCutScene
+  settlementScene: SettlementScene
   endScene: EndScene

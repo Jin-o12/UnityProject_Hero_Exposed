@@ -43,8 +43,6 @@ public class PositionData
 {
     public string name;
     public int weight;
-    // optional: list of raceName strings that are allowed for this position.
-    // if null or empty, position is allowed for all races.
     public List<string> allowedRaces;
     public List<PurposeData> purposePool;
 }

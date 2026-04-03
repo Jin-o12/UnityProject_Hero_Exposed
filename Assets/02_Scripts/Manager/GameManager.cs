@@ -94,7 +94,7 @@ public class GameManager : MonoBehaviour
 
         // 파라미터 초기화
         sessionData.nowNpcIdx = 0;      // 현재 NPC 인덱스
-        sessionData.playerMoney = 100;          // 현재 자금
+        sessionData.playerMoney = 1000;          // 현재 자금
 
         // 임의로 전체 인원 지정 (추후 변경)
         sessionData.maxNpcNum = 5;
@@ -102,7 +102,7 @@ public class GameManager : MonoBehaviour
         for(int i=0 ; i<sessionData.maxNpcNum ; i++)
         {
             sessionData.npcList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
-            Debug.Log($"{sessionData.npcList[i].idCard.name}의 데이터가 등록되었습니다.");
+            //Debug.Log($"{sessionData.npcList[i].idCard.name}의 데이터가 등록되었습니다.");
         }
         CheckNPCHere();
     }
@@ -149,7 +149,7 @@ public class GameManager : MonoBehaviour
     public void DecisionResult(bool _answer)
     {
         CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
-        Debug.Log($"your answer is {_answer}, he(her) was fake?: {nowChar.isFake}");
+        //Debug.Log($"your answer is {_answer}, he(her) was fake?: {nowChar.isFake}");
         if((_answer && !nowChar.isFake)||(!_answer && nowChar.isFake))
         {
             sessionData.playerMoney += addMoney;
@@ -176,6 +176,6 @@ public class GameManager : MonoBehaviour
     /* 게임 종료시 정산 */
     private void CalculateResult()
     {
-        SceneController.instance.EndCutSceneLoad();
+        SceneController.instance.SettlementSceneLoad();
     }
 }
