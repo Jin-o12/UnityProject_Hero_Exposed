@@ -1,0 +1,58 @@
+/// <summary>
+/// 한 세션에 필요한 모든 데이터를 담는 클래스입니다.
+/// 세션 데이터 내 모든 데이터는 게임이 실행되는 동안만 유지되며, 한 세션을 기준으로 소멸됩니다.
+/// 세션 데이터는 소멸되기 전 저장 데이터로 저장되며 게임을 다시 불러올 때 세션 데이터로 불러와집니다.
+/// </summary>
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+[System.Serializable]
+public class SessionData
+{
+    [Header("NPC SO List")]
+    // 현재 게임에 존재하는 npc 목록
+    [SerializeField] public List<CharacterData> npcList = new List<CharacterData>();
+    [SerializeField] public int maxNpcNum;                 // 스테이지 당 게임 내 등장하는 인물 수
+
+    [Header("현재 NPC에 대한 정보")]
+    [SerializeField] public int nowNpcIdx;                  // 현재 NPC 순번
+    [SerializeField] public CharacterData nowNpcInfo;       // 현재 NPC에 대한 정보
+    [SerializeField] public List<Message> chatHistory;      // NPC와의 대화 기록: 게임 내에서 보여지는 대화 기록
+
+
+    [Header("게임 진행에 필요한 정보")] 
+    [SerializeField] public int playerMoney;                          // 현재 자금
+    [SerializeField] public int trustPoint;                     // 현재 신뢰 포인트
+    [SerializeField] public int slushFund;                      // 현재 비자금
+    [SerializeField] public int DayState;                       // 현재 스테이지
+    [SerializeField] public int heroCaught;                     // 영웅 검거 수
+
+    [Header("플레이어 데이터")]
+    [SerializeField] public List<ItemData> playerItems;         // 플레이어가 보유한 아이템 리스트
+    [SerializeField] public readonly int maxInventorySize;      // 인벤토리 최대 크기
+
+    public SessionData()
+    {
+        maxNpcNum = 0;                            // 스테이지 당 게임 내 등장하는 인물 수
+
+        nowNpcIdx = 0;                              // 현재 NPC 인덱스
+        nowNpcInfo = null;                          // 현재 NPC 정보
+        chatHistory = new List<Message>();          // NPC와의 대화 기록
+
+        playerMoney = 0;                                  // 초기 자금
+        trustPoint = 0;                             // 초기 신뢰 포인트
+        slushFund = 0;                              // 초기 비자금
+        DayState = 1;                               // 초기 일자
+        heroCaught = 0;                             // 초기 영웅 검거 수
+
+        playerItems = new List<ItemData>();         // 플레이어가 보유한 아이템 리스트 초기화
+        maxInventorySize = 3;                      // 인벤토리 최대 크기 설정
+    }
+}
+
+public class Message
+{
+    public string Role;     // 게임 상에서 보여질 역할
+    public string Content;  // 메시지 내용
+}
