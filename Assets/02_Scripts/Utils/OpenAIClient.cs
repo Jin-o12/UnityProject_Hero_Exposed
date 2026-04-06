@@ -16,10 +16,10 @@ public class AIResponseData
     public int stress_change;
 }
 
-public class OpenAIManager : MonoBehaviour
+public class OpenAIClient : MonoBehaviour
 {    
-    private OpenAIApi openAI;       // open AI와 소통하기 위한 클래스
-    private float currentTemp = 0.3f;
+    private OpenAIApi openAI;               // open AI와 소통하기 위한 클래스
+    private float currentTemp = 0.3f;       // AI 대답의 복잡도
 
 
     /* 채팅 기록: ChatMessage 형식으로 저장된 채팅 기록 */
@@ -28,18 +28,6 @@ public class OpenAIManager : MonoBehaviour
     private void Awake()
     {
         openAI = new OpenAIApi();   // 클래스 객체 선언
-    }
-
-    private void OnEnable()
-    {
-        // 채팅 기록 클리어 이벤트 구독
-        GameManager.instance.OnNPCChanged += ClearChatMeassage;
-    }
-
-    private void OnDisable()
-    {
-        // 채팅 기록 클리어 이벤트 구독 해제
-        GameManager.instance.OnNPCChanged -= ClearChatMeassage;
     }
 
     /// 외부에서 호출하여 API 소통 관련 처리를 수행 할 public 메소드들 ///

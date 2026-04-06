@@ -1097,6 +1097,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chatDisplayText: {fileID: 106974305}
   chatInputField: {fileID: 955355929}
+  sessionData:
+    maxNpcNum: 0
+    nowNpcIdx: 0
+    playerMoney: 0
+    trustPoint: 0
+    slushFund: 0
+    DayState: 1
+    heroCaught: 0
+    playerItems: []
 --- !u!114 &256901444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1111,6 +1120,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   npcNameInfo: {fileID: 1055015131}
   npcStandingImage: {fileID: 1434780043}
+  menualPopup: {fileID: 0}
+  permitButton: {fileID: 1125550023}
+  manualButton: {fileID: 204936904}
 --- !u!114 &256901445
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1198,9 +1210,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e62898b0c2276141b79fbc51b0bc482, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  openAIManager: {fileID: 300026928}
+  openAIClient: {fileID: 0}
   gameUIController: {fileID: 256901444}
-  promptSO: {fileID: 0}
+  chatUIManager: {fileID: 0}
+  currentPromptType: 0
 --- !u!1 &355053851
 GameObject:
   m_ObjectHideFlags: 0

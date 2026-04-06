@@ -220,8 +220,7 @@ public class SettlementController : MonoBehaviour
         saveData.TotalBribe += session.slushFund;
         saveData.trustPoint += session.trustPoint;
         saveData.TotalHeroCaught += session.heroCaught;
-        saveData.DayState++; 
-        Debug.Log($"세이브 데이터의 DayState: {saveData.DayState}, 세션 데이터의 DayState: {session.DayState}");
+        saveData.DayState++;
         DataManager.instance.sessionData.DayState++; 
 
         DataManager.instance.SaveGame();

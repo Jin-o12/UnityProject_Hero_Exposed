@@ -1,5 +1,6 @@
 /// <summary>
 /// NPC와의 상호작용 로직 및 NPC의 행동 패턴을 제어하는 스크립트입니다.
+/// 초기 프롬프트를 설정하고 OpenAIClient로 부터 NPC의 응답을 받아 대화 기록에 추가 및 관리합니다.
 /// </summary>
 using System;
 using System.Collections;
@@ -8,24 +9,13 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using System.Text;
-using OpenAI;
 
-// 게임 내에서 변하는 값들에 대한 구조체
-[System.Serializable]
-public class NPCEmotionState
-{
-    [Range(0, 100)] public int stressThreshold;     // 스트레스 수치
-    public EmotionType EmotionType;                 // 감정 상태
-
-    // 값이 변할 때마다 호출할 이벤트
-    public System.Action OnEmotionChanged;
-}
-
-public class NPCInteraction : MonoBehaviour
+public class NPCChatManager : MonoBehaviour
 {
     [Header("Components")]
-    [SerializeField] private OpenAIManager openAIManager;
+    [SerializeField] private OpenAIClient openAIClient;
     [SerializeField] private GameUIController gameUIController;
+    [SerializeField] private ChatUIManager chatUIManager;
 
     [Header("Prompt Data")]
     // 프롬프트 SO 딕셔너리: PromptType을 키로, PromptText를 값으로 저장하여 필요할 때마다 유형에 맞는 프롬프트 텍스트를 쉽게 가져올 수 있도록 함
@@ -34,7 +24,6 @@ public class NPCInteraction : MonoBehaviour
     public CharacterData profile;                   // 인물 정보
     public PromptType currentPromptType;            // 현재 프롬프트 유형
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
-    public static event Action<EmotionType> OnChatUpdated;       // 대화가 업데이트될 때마다 호출할 이벤트
 
     private void Awake()
     {
@@ -44,18 +33,22 @@ public class NPCInteraction : MonoBehaviour
         {
             promptSO.Add(promptList[i], promptList[i].promptType);
         }
+
+        openAIClient = FindFirstObjectByType<OpenAIClient>();
+        gameUIController = FindFirstObjectByType<GameUIController>();
+        chatUIManager = FindFirstObjectByType<ChatUIManager>();
     }
 
     private void OnEnable()
     {
-        // 인물 업데이트 이벤트 구독
-        GameManager.instance.OnNPCChanged += SendPrompt;
+        // 플레이어 메세지 전송 이벤트 구독
+        ChatUIManager.OnChatUpdated += SendPlayerMessage;
     }
 
     private void OnDisable()
     {
-        // 인물 업데이트 이벤트 구독 해제
-        GameManager.instance.OnNPCChanged -= SendPrompt;
+        // 이벤트 구독 해제
+        ChatUIManager.OnChatUpdated -= SendPlayerMessage;
     }
 
     /* 첫 프롬프트 생성 및 전송 */
@@ -72,7 +65,7 @@ public class NPCInteraction : MonoBehaviour
         currentEmotion = new NPCEmotionState { stressThreshold = 0 };
 
         // AI의 응답을 받아 대화 기록에 추가
-        var task = openAIManager.SetSystemPrompt(MakePrompt());
+        var task = openAIClient.SetSystemPrompt(MakePrompt());
         Debug.Log($"[NPCInteraction] 프롬프트 전송: {MakePrompt()}");
         // 응답이 도착할 때까지 매 프레임 대기, 도착 후 콜백 로직을 실행
         StartCoroutine(WaitForResponseCoroutine(task, (response) => 
@@ -92,8 +85,10 @@ public class NPCInteraction : MonoBehaviour
 
                 // 도착한 응답 텍스트를 대화 형식에 맞추어 세션 데이터에 추가
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
+                
                 // 대화가 업데이트 되었기 때문에 이벤트 호출 (초기 상태엔 Normal)
-                OnChatUpdated?.Invoke(EmotionType.Normal); 
+                gameUIController.ChangeExpression(EmotionType.Normal);
+                chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
     }
@@ -115,13 +110,13 @@ public class NPCInteraction : MonoBehaviour
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
     public async void SendPlayerMessage(string message)
     {    
-        await openAIManager.SetSystemPrompt(MakePrompt());
+        await openAIClient.SetSystemPrompt(MakePrompt());
 
         // 세션 데이터에 플레이어의 채팅 내용 추가
         DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });
 
         // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
-        var task = openAIManager.SendMessage(message);
+        var task = openAIClient.SendMessage(message);
 
         StartCoroutine(WaitForResponseCoroutine(task, (response) => 
         {
@@ -142,7 +137,8 @@ public class NPCInteraction : MonoBehaviour
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
 
                 // 대화가 업데이트 되었기 때문에 이벤트 호출
-                OnChatUpdated?.Invoke(currentEmotion.EmotionType); 
+                gameUIController.ChangeExpression(currentEmotion.EmotionType);
+                chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
     }
@@ -293,4 +289,15 @@ public class NPCInteraction : MonoBehaviour
         // 감정 변화 이벤트도 호출
         currentEmotion.OnEmotionChanged?.Invoke();
     }
+}
+
+// 게임 내에서 변하는 값들에 대한 구조체
+[System.Serializable]
+public class NPCEmotionState
+{
+    [Range(0, 100)] public int stressThreshold;     // 스트레스 수치
+    public EmotionType EmotionType;                 // 감정 상태
+
+    // 값이 변할 때마다 호출할 이벤트
+    public System.Action OnEmotionChanged;
 }

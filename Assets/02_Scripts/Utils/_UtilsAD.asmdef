@@ -1,0 +1,18 @@
+{
+    "name": "_UtilsAD",
+    "rootNamespace": "",
+    "references": [
+        "GUID:640ea5081a1d0f6468d38f2d52808a5a",
+        "GUID:c6727c2813289de4890fc141925806e5",
+        "GUID:0437d04145d432340be34960e6f19b74"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
