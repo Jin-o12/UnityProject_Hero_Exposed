@@ -1100,12 +1100,12 @@ MonoBehaviour:
   sessionData:
     maxNpcNum: 0
     nowNpcIdx: 0
-    DayState: 1
-    heroCaught: 0
-    playerItems: []
     playerMoney: 0
     trustPoint: 0
     slushFund: 0
+    DayState: 1
+    heroCaught: 0
+    playerItems: []
 --- !u!114 &256901444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2298,8 +2298,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 30, y: -443}
-  m_SizeDelta: {x: 130, y: 160}
+  m_AnchoredPosition: {x: 30, y: -450}
+  m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &980497793
 MonoBehaviour:
@@ -3107,8 +3107,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -150, y: -459}
-  m_SizeDelta: {x: 130, y: 160}
+  m_AnchoredPosition: {x: -150, y: -450}
+  m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1419764844
 MonoBehaviour:
@@ -3314,8 +3314,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: -447}
-  m_SizeDelta: {x: 130, y: 160}
+  m_AnchoredPosition: {x: 220, y: -450}
+  m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1469581436
 MonoBehaviour:

@@ -22,7 +22,7 @@ public class GameUIController : DataConector, IPanelBase
     [Header("Buttons")]
     [SerializeField] private Button permitButton; // 출입 증명서 버튼
     [SerializeField] private Button manualButton; // 메뉴얼 버튼
-    
+
     /// Event ///
     public static Action<bool> OnDecideResult; // 감정 표현 변경 이벤트
 
@@ -38,7 +38,6 @@ public class GameUIController : DataConector, IPanelBase
     /* Pass 버튼을 눌렀을 시 */
     public void OnPassButton()
     {
-        Debug.Log("Pass 버튼이 눌렸습니다.");
         OnDecideResult?.Invoke(true);
     }
 

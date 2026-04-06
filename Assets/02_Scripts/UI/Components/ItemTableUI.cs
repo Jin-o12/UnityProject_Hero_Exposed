@@ -12,15 +12,15 @@ using UnityEngine.UI;
 
 public class ItemTableUI : DataConector
 {
-    public Transform[] itemSlots;                           // 아이템 슬롯 위치를 지정
-    private ItemData[] items;                               // 플레이어가 보유한 아이템 리스트
-    public static Action<ItemData> OnItemClickedEvent;      // 아이템 클릭 이벤트
+    public Transform[] itemSlots;               // 아이템 슬롯 위치를 지정
 
-    public void Initialize(ItemData[] _items)
+    public static Action<ItemData> OnItemClickedEvent;     // 아이템 클릭 이벤트
+    private List<ItemData> items;                    // 플레이어가 보유한 아이템 리스트
+
+    public void Initialize(List<ItemData> _items)
     {
         // 셔셴 데이터에서 플레이어가 보유한 아이템 리스트 가져오기
         items = _items;
-        UpdateUI();
     }
 
     public void OnItemClicked()
@@ -29,7 +29,7 @@ public class ItemTableUI : DataConector
         GameObject clickedBtn = EventSystem.current.currentSelectedGameObject;
         
         // 클릭된 버튼 Transform과 동일한 아이템 슬롯을 찾음
-        if (items.Length > 0)
+        if (items.Count > 0)
         {
             foreach(Transform slot in itemSlots)
             {
@@ -39,7 +39,7 @@ public class ItemTableUI : DataConector
                     // 일치한 슬롯의 인덱스 번호 가져오기
                     int index = System.Array.IndexOf(itemSlots, slot);
                     // 인덱스 번호가 아이템 리스트 범위 내에 있는지 확인
-                    if (index < items.Length)
+                    if (index < items.Count)
                     {
                         // 인덱스 번호에 해당하는 아이템 가져오기
                         ItemData selectedItem = items[index];
@@ -54,11 +54,11 @@ public class ItemTableUI : DataConector
 
     public void UpdateUI()
     {
-        Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Length}");
+        Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Count}");
         // 아이템 슬롯 UI 업데이트 로직 구현
         for (int i = 0; i < itemSlots.Length; i++)
         {
-            if (items[i] != null)
+            if (i < items.Count)
             {
                 // 아이템이 존재하는 경우 슬롯에 아이템 정보 표시
                 itemSlots[i].GetComponent<Image>().sprite = items[i].image;

@@ -21,50 +21,33 @@ public class SessionData
     [SerializeField] public List<Message> chatHistory;      // NPC와의 대화 기록: 게임 내에서 보여지는 대화 기록
 
 
-    [Header("게임 진행에 필요한 정보: 한 세션에서만 사용 되는 데이터")]
+    [Header("게임 진행에 필요한 정보")] 
+    [SerializeField] public int playerMoney;                          // 현재 자금
+    [SerializeField] public int trustPoint;                     // 현재 신뢰 포인트
+    [SerializeField] public int slushFund;                      // 현재 비자금
     [SerializeField] public int DayState;                       // 현재 스테이지
     [SerializeField] public int heroCaught;                     // 영웅 검거 수
 
-    [Header("플레이어 데이터: 게임 전체에 걸쳐 유지되는 데이터")]
-    [SerializeField] public ItemData[] playerItems;         // 플레이어가 보유한 아이템 리스트
+    [Header("플레이어 데이터")]
+    [SerializeField] public List<ItemData> playerItems;         // 플레이어가 보유한 아이템 리스트
     [SerializeField] public readonly int maxInventorySize;      // 인벤토리 최대 크기
-    [SerializeField] public int playerMoney;                    // 보유 자금
-    [SerializeField] public int trustPoint;                     // 현재 신뢰 포인트
-    [SerializeField] public int slushFund;                      // 현재 비자금
 
     public SessionData()
     {
-        maxNpcNum = 0;                                  // 스테이지 당 게임 내 등장하는 인물 수
+        maxNpcNum = 0;                            // 스테이지 당 게임 내 등장하는 인물 수
 
-        nowNpcIdx = 0;                                  // 현재 NPC 인덱스
-        nowNpcInfo = null;                              // 현재 NPC 정보
-        chatHistory = new List<Message>();              // NPC와의 대화 기록
+        nowNpcIdx = 0;                              // 현재 NPC 인덱스
+        nowNpcInfo = null;                          // 현재 NPC 정보
+        chatHistory = new List<Message>();          // NPC와의 대화 기록
 
-        playerMoney = 1000;                             // 초기 자금
-        trustPoint = 0;                                 // 초기 신뢰 포인트
-        slushFund = 0;                                  // 초기 비자금
-        DayState = 1;                                   // 초기 일자
-        heroCaught = 0;                                 // 초기 영웅 검거 수
+        playerMoney = 0;                                  // 초기 자금
+        trustPoint = 0;                             // 초기 신뢰 포인트
+        slushFund = 0;                              // 초기 비자금
+        DayState = 1;                               // 초기 일자
+        heroCaught = 0;                             // 초기 영웅 검거 수
 
-        maxInventorySize = 3;                           // 인벤토리 최대 크기 설정
-        playerItems = new ItemData[maxInventorySize];   // 플레이어가 보유한 아이템 리스트 초기화
-    
-        for(int i=0; i<playerItems.Length; i++)
-        {
-            playerItems[i] = null; // 아이템 슬롯 초기화
-        }
-    }
-
-    /* 인벤토리의 가득 참 여부 확인 */
-    public bool IsInventoryFull()
-    {
-        for(int i=0; i<playerItems.Length; i++)
-        {
-            if(playerItems[i] == null)
-                return false; 
-        }
-        Debug.Log("인벤토리가 가득 찼습니다.");
-        return true; 
+        playerItems = new List<ItemData>();         // 플레이어가 보유한 아이템 리스트 초기화
+        maxInventorySize = 3;                      // 인벤토리 최대 크기 설정
     }
 }
 
