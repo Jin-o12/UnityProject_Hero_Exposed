@@ -20,24 +20,18 @@ public class ItemManager : MonoBehaviour
         }
     }
 
-    [Header("Components")]
-    [SerializeField] private ItemTableUI itemTableUI;
-    [SerializeField] private ShopUIManager shopUIManager;
-
+    // 인벤토리가 변경될 때 UI가 갱신되도록 알리는 이벤트
+    public static event Action OnInventoryChanged;
     private SessionData sessionData;
-    private static Action OnInventoryChanged; // 인벤토리 변경 이벤트
 
-    private void OnEnable()
+
+    void Start()
     {
-        ItemTableUI.OnItemClickedEvent += UseItem; // 아이템 클릭 이벤트 구독
-        ShopUIManager.AddItemToInventory += AddItem; // 상점에서 아이템 구매 시 인벤토리에 추가하는 정적 이벤트 구독
-
+        InitializeItemList();
     }
 
-    private void OnDisable()
+    private void InitializeItemList()
     {
-        ItemTableUI.OnItemClickedEvent -= UseItem; // 아이템 클릭 이벤트 구독 해제
-        ShopUIManager.AddItemToInventory -= AddItem; // 상점에서 아이템 구매 시 인벤토리에 추가하는 정적 이벤트 구독 해제
     }
 
     /* 아이템 추가 */
@@ -53,9 +47,8 @@ public class ItemManager : MonoBehaviour
         // 인벤토리에 아이템 추가
         DataManager.instance.sessionData.playerItems.Add(newItem);
         Debug.Log($"{newItem.itemName}이(가) 인벤토리에 추가되었습니다.");
-        
         // 아이템이 변동 되었음을 알리는 이벤트 호출
-        itemTableUI.UpdateUI();
+        OnInventoryChanged?.Invoke();
     }
 
     /* 아이템 사용 */
@@ -86,14 +79,14 @@ public class ItemManager : MonoBehaviour
         switch (item.effects)
         {
             case ItemEffectType.IncreaseStress:
-                NPCChatManager npcChatManager = FindFirstObjectByType<NPCChatManager>();
-                if (npcChatManager == null)
+                NPCInteraction npcInteraction = FindFirstObjectByType<NPCInteraction>();
+                if (npcInteraction == null)
                 {
-                    Debug.LogWarning("[ItemManager] NPCChatManager을 찾을 수 없어 stressThreshold를 올릴 수 없습니다.");
+                    Debug.LogWarning("[ItemManager] NPCInteraction을 찾을 수 없어 stressThreshold를 올릴 수 없습니다.");
                     break;
                 }
-                // NPCChatManager에게 스트레스 수치 증가 요청
-                npcChatManager.IncreaseStressThreshold(item.effectValue);
+                // NPCInteraction에게 스트레스 수치 증가 요청
+                npcInteraction.IncreaseStressThreshold(item.effectValue);
                 break;
             case ItemEffectType.RevealTruth:
                 Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isFake: {DataManager.instance.sessionData.nowNpcInfo.isFake}");

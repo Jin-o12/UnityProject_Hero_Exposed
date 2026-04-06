@@ -2,7 +2,6 @@
 /// 아이템이 배치되는 UI 테이블을 관리하는 스크립트입니다.
 /// 아이템 슬롯에 아이템 이미지를 추가 및 제거하고, 아이템 클릭 시 아이템 효과를 발동을 관리합니다.
 /// </summary>
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,24 +9,27 @@ using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine.UI;
 
-public class ItemTableUI : DataConector
+public class ItemTableUI : MonoBehaviour
 {
     public Transform[] itemSlots;               // 아이템 슬롯 위치를 지정
 
-    public static Action<ItemData> OnItemClickedEvent;     // 아이템 클릭 이벤트
-    private List<ItemData> items;                    // 플레이어가 보유한 아이템 리스트
-
-    public void Initialize(List<ItemData> _items)
+    // 인벤토리 변경 시 UI 업데이트 이벤트
+    private void OnEnable()
     {
-        // 셔셴 데이터에서 플레이어가 보유한 아이템 리스트 가져오기
-        items = _items;
+        ItemManager.OnInventoryChanged += UpdateUI;
+    }
+    
+    private void OnDisable()
+    {
+        ItemManager.OnInventoryChanged -= UpdateUI;
     }
 
     public void OnItemClicked()
     {
         // 현재 클릭 된 UI 게임 오브젝트 가져오기
         GameObject clickedBtn = EventSystem.current.currentSelectedGameObject;
-        
+        // 셔셴 데이터에서 플레이어가 보유한 아이템 리스트 가져오기
+        List<ItemData> items = DataManager.instance.sessionData.playerItems;
         // 클릭된 버튼 Transform과 동일한 아이템 슬롯을 찾음
         if (items.Count > 0)
         {
@@ -44,7 +46,7 @@ public class ItemTableUI : DataConector
                         // 인덱스 번호에 해당하는 아이템 가져오기
                         ItemData selectedItem = items[index];
                         // 아이템 효과 발동
-                        OnItemClickedEvent?.Invoke(selectedItem);
+                        ItemManager.instance.UseItem(selectedItem);
                     }
                     break;
                 }
@@ -52,8 +54,10 @@ public class ItemTableUI : DataConector
         }
     }
 
-    public void UpdateUI()
+    private void UpdateUI()
     {
+        // 셔셴 데이터에서 플레이어가 보유한 아이템 리스트 가져오기
+        List<ItemData> items = DataManager.instance.sessionData.playerItems;
         Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Count}");
         // 아이템 슬롯 UI 업데이트 로직 구현
         for (int i = 0; i < itemSlots.Length; i++)

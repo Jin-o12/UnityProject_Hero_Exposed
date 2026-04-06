@@ -1,15 +1,10 @@
-/// <summary>
-/// 상점 UI를 관리하는 스크립트입니다.
-/// 상점 UI의 요소들을 관리하고 아이템 구매 기능을 구현합니다.
-/// </summary>
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class ShopUIManager : DataConector, IPopupBase
+public class ShopUIManager : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private Button closeButton;                    // 창 닫기 버튼
@@ -28,25 +23,23 @@ public class ShopUIManager : DataConector, IPopupBase
     string energyDrinkName = "EnergyDrink";
     WaitForSeconds waitForSeconds = new WaitForSeconds(2f);
     float noticeDisplayDuration = 2f;
-    public static Action<ItemData> AddItemToInventory; // 아이템을 인벤토리에 추가하는 이벤트
 
     void Awake()
     {
-        StaticData staticData = GetStaticData();
         // 안내 텍스트 초기화
         waitForSeconds = new WaitForSeconds(noticeDisplayDuration);
 
         // 초기화 작업
-        buyCigaretteButton.GetComponentInChildren<Image>().sprite = staticData.GetItemDataByName(cigaretteName).icon;
-        buyEnergyButton.GetComponentInChildren<Image>().sprite = staticData.GetItemDataByName(energyDrinkName).icon;
+        buyCigaretteButton.GetComponentInChildren<Image>().sprite = DataManager.instance.GetItemDataByName(cigaretteName).icon;
+        buyEnergyButton.GetComponentInChildren<Image>().sprite = DataManager.instance.GetItemDataByName(energyDrinkName).icon;
 
         // 담배 텍스트 초기화
-        cigarettePriceText.text = $"${staticData.GetItemDataByName(cigaretteName).price}$";
-        cigaretteDescriptionText.text = staticData.GetItemDataByName(cigaretteName).description;
+        cigarettePriceText.text = $"${DataManager.instance.GetItemDataByName(cigaretteName).price}$";
+        cigaretteDescriptionText.text = DataManager.instance.GetItemDataByName(cigaretteName).description;
 
         // 에너지 드링크 텍스트 초기화
-        energyPriceText.text = $"${staticData.GetItemDataByName(energyDrinkName).price}$";
-        energyDescriptionText.text = staticData.GetItemDataByName(energyDrinkName).description;
+        energyPriceText.text = $"${DataManager.instance.GetItemDataByName(energyDrinkName).price}$";
+        energyDescriptionText.text = DataManager.instance.GetItemDataByName(energyDrinkName).description;
 
         UpdateMoneyText();
     }
@@ -60,21 +53,25 @@ public class ShopUIManager : DataConector, IPopupBase
 
     private void UpdateMoneyText()
     {
-        moneyText.text = $"Money: ${GetSessionData().playerMoney}";
+        moneyText.text = $"Money: ${DataManager.instance.sessionData.playerMoney}";
     }
 
     private void OnClickClose()
     {
-        ((IPopupBase)this).ClosePopup();
+        UIManager.instance.ClosePopup();
     }
 
     private void OnClickBuyCigarette()
     {
-        ItemData cigarette = GetStaticData().GetItemDataByName(cigaretteName);
 
-        if (GetSessionData().playerMoney >= cigarette.price)
+        
+        
+
+        ItemData cigarette = DataManager.instance.GetItemDataByName(cigaretteName);
+        
+        if (DataManager.instance.sessionData.playerMoney >= cigarette.price)
         {
-            AddItemToInventory?.Invoke(cigarette);
+            ItemManager.instance.AddItem(cigarette);
             UpdateMoneyText();
             ShowNotice($"{cigaretteName} 구매 완료");
         }
@@ -86,12 +83,11 @@ public class ShopUIManager : DataConector, IPopupBase
 
     private void OnClickBuyEnergy()
     {
-        ItemData energy = GetStaticData().GetItemDataByName(energyDrinkName);
+        ItemData energy = DataManager.instance.GetItemDataByName(energyDrinkName);
 
-        if (GetSessionData().playerMoney >= energy.price)
+        if (DataManager.instance.sessionData.playerMoney >= energy.price)
         {
-
-            AddItemToInventory?.Invoke(energy);
+            ItemManager.instance.AddItem(energy);
             UpdateMoneyText();
             ShowNotice($"{energyDrinkName} 구매 완료");
         }

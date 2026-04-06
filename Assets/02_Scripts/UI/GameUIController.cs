@@ -2,7 +2,6 @@
 // /// 인게임 화면의 메인 UI를 관리하는 스크립트 입니다.
 // /// 게임 화면 UI들의 동작 기능을 구현하고 특정 이벤트를 UIManager에게 전달합니다.
 // /// </summary>
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,50 +9,67 @@ using TMPro;
 using UnityEngine.UI;
 using UnityEngine.U2D;
 
-public class GameUIController : DataConector, IPanelBase
+public class GameUIController : MonoBehaviour
 {
     [Header("UI Elements")]
     [SerializeField] private TMP_Text npcNameInfo; // NPC 정보 표시하는 텍스트
     [SerializeField] private Image npcStandingImage; // NPC 스텐딩 이미지
 
-    [Header("Components")]
-    [SerializeField] private MenualPopup menualPopup;
-
-    [Header("Buttons")]
-    [SerializeField] private Button permitButton; // 출입 증명서 버튼
-    [SerializeField] private Button manualButton; // 메뉴얼 버튼
-
-    /// Event ///
-    public static Action<bool> OnDecideResult; // 감정 표현 변경 이벤트
-
     // 아틀라스 방식의 스프라이트 배열
     private SpriteAtlas loadedAtlas;
-
-    private void Start()
+    
+    private void OnEnable()
     {
-        permitButton.onClick.AddListener(((IPanelBase)this).OnPermitButton);
-        manualButton.onClick.AddListener(((IPanelBase)this).OnManualButton);
+        // 인물 업데이트 이벤트 구독
+        GameManager.instance.OnNPCChanged += UpdateNPCInfo;
+        // NPC 대화 업데이트 이벤트(현재 감정값 전달 포함) 구독
+        NPCInteraction.OnChatUpdated += ChangeExpression;
+    }
+
+    private void OnDisable()
+    {
+        // 인물 업데이트 이벤트 구독 해제
+        GameManager.instance.OnNPCChanged -= UpdateNPCInfo;
+        NPCInteraction.OnChatUpdated -= ChangeExpression;
+    }
+    
+    /* 출입 증명서 창 열기 */
+    public void OnPermitButton()
+    {
+        UIManager.instance.ShowPopup(UIType.Permit);
+    }
+
+    /* 메뉴얼 창 열기 */
+    public void OnManualButton()
+    {
+        UIManager.instance.ShowPopup(UIType.Manual);
+    }
+
+    /* 환경 설정 창 열기 */
+    public void OnSettingButton()
+    {
+        UIManager.instance.ShowPopup(UIType.Settings);
     }
 
     /* Pass 버튼을 눌렀을 시 */
     public void OnPassButton()
     {
-        OnDecideResult?.Invoke(true);
+        GameManager.instance.DecisionResult(true);
     }
 
     /* Eject 버튼을 눌렀을 시 */
     public void OnEjectButton()
     {
-        OnDecideResult?.Invoke(false);
+        GameManager.instance.DecisionResult(false);
     }
 
     /* NPC 정보 업데이트 */
     public void UpdateNPCInfo()
     {
-        CharacterData npcInfo = GetSessionData().nowNpcInfo; // 현재 NPC 정보 가져오기
+        CharacterData npcInfo = DataManager.instance.sessionData.nowNpcInfo; // 현재 NPC 정보 가져오기
         npcNameInfo.text = $"Name: {npcInfo.idCard.name}\nRace: {npcInfo.idCard.race}\nPosition: {npcInfo.idCard.position}";
 
-        loadedAtlas = Resources.Load<SpriteAtlas>(npcInfo.standingImage); // 스텐딩 이미지 업데이트
+        loadedAtlas = Resources.Load<SpriteAtlas>(DataManager.instance.sessionData.nowNpcInfo.standingImage); // 스텐딩 이미지 업데이트
 
         if (loadedAtlas == null)
         {

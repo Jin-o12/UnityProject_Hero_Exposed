@@ -2,7 +2,6 @@
 /// 채팅창의 기능을 직접적으로 제어하고 상호작용을 처리하는 스크립트입니다.
 /// 플레이어의 입력을 받아 채팅창에 띄우는 역할을 수행하며, API 연동 이후에는 AI의 답변 출력 기능이 추가 될 예정입니다.
 /// </summary>
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,20 +9,34 @@ using TMPro;
 using UnityEngine.UI;
 using System.Threading.Tasks;
 
-public class ChatUIManager : DataConector
+public class ChatUIManager : MonoBehaviour
 {
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;              // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;         // 대화를 입력하기 위한 InputField
 
-    [Header("Data")]
-    [SerializeField] private SessionData sessionData;               // 세션 데이터 (대화 기록 포함)
-    private List<string> chatHistory;                                // 채팅 기록
-    
-    /// 상태 변수 ///
     private bool isWaitingForAI;                                    // AI의 답변을 기다리는 중인지 체크
 
-    public static Action<string> OnChatUpdated; // 채팅이 업데이트 될 때마다 호출되는 이벤트 (감정 상태 전달용) 
+    void Awake()
+    {
+        isWaitingForAI = false;
+    }
+
+    private void OnEnable()
+    {
+        // 채팅창 업데이트 이벤트 구독 (OnChatUpdated 호출 시 UpdateChat 함수 실행)
+        NPCInteraction.OnChatUpdated += UpdateChat;
+        // 인물 업데이트 이벤트 구독
+        GameManager.instance.OnNPCChanged += InitAIChat;
+    }
+
+    private void OnDisable()
+    {
+        // 채팅창 업데이트 이벤트 구독 해제
+        NPCInteraction.OnChatUpdated -= UpdateChat;
+        // 인물 업데이트 이벤트 구독 해제
+        GameManager.instance.OnNPCChanged -= InitAIChat;
+    }
 
     void Start()
     {
@@ -32,27 +45,23 @@ public class ChatUIManager : DataConector
     }
 
     /* AI 채팅 시작을 위한 UI 초기화 */
-    public void InitAIChat(SessionData _sessionData)
+    public void InitAIChat()
     {
+        Debug.Log("채팅창 초기화 및 AI 대기 상태 초기화");
         // 입력 내용 모두 삭제 (채팅창 초기화)
         chatDisplayText.text = "";
         // AI 대기 상태 초기화
-        isWaitingForAI = false;
-        // 채팅 기록 초기화
-        chatHistory = new List<string>();
-        // 세션 데이터 초기화
-        this.sessionData = _sessionData;
-        // 대기 애니메이션 초기화
+        isWaitingForAI = true;
         StartCoroutine(WaitMessageAnimation());
     }
 
-    public void UpdateChat(EmotionType emotionType)
+    private void UpdateChat(EmotionType emotionType)
     {
         // 답변이 도착 했으므로 대기 상태 해제
         isWaitingForAI = false;
 
-        Message latestMessage = sessionData.chatHistory[^1]; // 대화 기록에서 가장 최근 메시지 가져오기
-        string npcName = sessionData.npcList[sessionData.nowNpcIdx].idCard.name; // 현재 NPC 이름 가져오기
+        Message latestMessage = DataManager.instance.sessionData.chatHistory[^1]; // 대화 기록에서 가장 최근 메시지 가져오기
+        string npcName = DataManager.instance.sessionData.npcList[DataManager.instance.sessionData.nowNpcIdx].idCard.name; // 현재 NPC 이름 가져오기
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
 
@@ -77,9 +86,10 @@ public class ChatUIManager : DataConector
         // 다음 입력에 대비해 포커스는 계속 유지
         chatInputField.ActivateInputField();
 
-
+        // npcInteraction 컴포넌트 찾기
+        NPCInteraction npcInteraction = FindFirstObjectByType<NPCInteraction>();
         // NPCInteraction에게 플레이어의 채팅 내용 전송 요청
-        OnChatUpdated?.Invoke(message); // 플레이어 채팅 전송 내용 업데이트
+        npcInteraction.SendPlayerMessage(message);
         
         // AI의 답변을 기다리는 상태로 전환
         isWaitingForAI = true; 

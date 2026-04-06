@@ -24,20 +24,17 @@ public class GameManager : MonoBehaviour
             return _instance;
         }
     }
-
-    [Header("Components")]
-    [SerializeField] private NPCChatManager npcChatManager;
-    [SerializeField] private ChatUIManager chatUIManager;
-    [SerializeField] private GameUIController gameUIController;
-    [SerializeField] private ItemTableUI itemTableUI;
     
     [Header("Scenes Load")]
     [SerializeField] private string gameScene;
 
-    [Header("Game Data")]
-    private SessionData sessionData;    // 세션 데이터
+    NPCInteraction npcInteraction;    // NPC와의 상호작용을 관리하는 스크립트
+    ChatUIManager chatUIManager;      // 채팅창 UI를 관리하는 스크립트
 
+    private SessionData sessionData;    // 세션 데이터
     private int addMoney;               // 정답 시 추가되는 점수 임의값
+
+    public System.Action OnNPCChanged;  // NPC가 변경될 때 호출되는 이벤트
 
     private KeyCode openShopKey = KeyCode.Tab;        // 상점 UI를 열기 위한 키
     private KeyCode openSettingKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
@@ -55,28 +52,16 @@ public class GameManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
-        npcChatManager = FindFirstObjectByType<NPCChatManager>();
-        chatUIManager = FindFirstObjectByType<ChatUIManager>();
-        gameUIController = FindFirstObjectByType<GameUIController>();
-        itemTableUI = FindFirstObjectByType<ItemTableUI>();
-
-        sessionData = FindFirstObjectByType<DataManager>().sessionData;
-        
     }
 
     private void OnEnable()
     {
-        // 유니티 내장 씬 로드 이벤트
         SceneManager.sceneLoaded += OnSceneLoaded;
-        // 게임 UI의 결과 선택(Pass, Eject) 이벤트
-        GameUIController.OnDecideResult += DecisionResult;
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
-        GameUIController.OnDecideResult -= DecisionResult;
     }
 
     private void Start()
@@ -99,6 +84,9 @@ public class GameManager : MonoBehaviour
     /* 스테이지 시작 시 초기화 작업 */
     public void initializeStage()
     {
+        // 세션 데이터 초기화
+        DataManager.instance.InitializeSessionData();
+
         this.sessionData = DataManager.instance.sessionData;
 
         // 인물 리스트 초기화
@@ -116,12 +104,6 @@ public class GameManager : MonoBehaviour
             sessionData.npcList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
             //Debug.Log($"{sessionData.npcList[i].idCard.name}의 데이터가 등록되었습니다.");
         }
-
-        // 채팅 UI 초기화 및 AI 대기 상태 초기화
-        chatUIManager.InitAIChat(sessionData); 
-        // 아이템 테이블 UI 초기화
-        itemTableUI.Initialize(sessionData.playerItems);
-
         CheckNPCHere();
     }
 
@@ -138,10 +120,7 @@ public class GameManager : MonoBehaviour
         if(sessionData.nowNpcInfo == null && sessionData.nowNpcIdx < sessionData.npcList.Count)
         {
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
-            // Npc 정보 업데이트 이벤트가 있었던 자리 //
-            gameUIController.UpdateNPCInfo();
-            chatUIManager.InitAIChat(sessionData);
-            npcChatManager.SendPrompt();
+            OnNPCChanged?.Invoke();
         }
 
         // 현재 대화하고 있는 NPC가 존재하지 않고, 목표 인원 수가 대기열 최대 인원 수보다 적다면 새로운 NPC 추가

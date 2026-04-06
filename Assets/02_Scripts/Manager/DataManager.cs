@@ -33,6 +33,7 @@ public class DataManager : MonoBehaviour
             if (_sessionData == null)
             {
                 _sessionData = new SessionData();
+                //Debug.Log("DataManager: SessionData가 생성되었습니다.");
             }
             return _sessionData;
         }
@@ -97,36 +98,17 @@ public class DataManager : MonoBehaviour
             return;
         }
 
-        sessionData = new SessionData();
-        saveData = new SaveData();
-        staticData = new StaticData();
-
-        staticData.LoadItemData();
-        staticData.LoadMemoData();
-        staticData.LoadMenualData();
-
         // OS별 저장 경로에 저장 파일 경로 설정
         saveFilePath = Path.Combine(Application.persistentDataPath, saveFileName);
+        LoadItemData();
+        LoadMemoData();
+        LoadMenualData();
     }
 
-    private void OnEnable()
+    public void InitializeSessionData()
     {
-        // 데이터 전달 이벤트
-        DataConector.GetSessionDataRequested += GetSessionData;
-        DataConector.GetStaticDataRequested += GetStaticData;
-        DataConector.GetSaveDataRequested += GetSaveData;
+        sessionData = new SessionData();
     }
-
-    private void OnDisable()
-    {
-        DataConector.GetSessionDataRequested -= GetSessionData;
-        DataConector.GetStaticDataRequested -= GetStaticData;
-        DataConector.GetSaveDataRequested -= GetSaveData;
-    }
-
-    private SessionData GetSessionData() { return sessionData; }
-    private StaticData GetStaticData() { return staticData; }
-    private SaveData GetSaveData() { return saveData; }
 
     /* 게임 데이터 저장 */
     public void SaveGame()
@@ -153,5 +135,71 @@ public class DataManager : MonoBehaviour
         }
     }
 
+    /* 아이템 데이터 로드 */
+    private void LoadItemData()
+    {
+        staticData.itemDataList.Clear();
 
+        var itemData = Resources.LoadAll<ItemData>("Data/Item");
+
+        if(itemData != null)
+        {
+            foreach (var item in itemData)
+            {
+                staticData.itemDataList.Add(item);
+                //Debug.Log($"아이템 데이터 {item.name}이(가) 로드되었습니다.");
+            }
+        }
+        else
+        {
+            //Debug.LogError("아이템 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
+        }
+    }
+
+    /* 아이템 이름으로 검색 */
+    public ItemData GetItemDataByName(string itemName)
+    {
+        return staticData.itemDataList.Find(item => item.name == itemName);
+    }
+
+    /* 메모 데이터 로드 */
+    private void LoadMemoData()
+    {
+        // 기존 데이터 초기화
+        staticData.memoDataList.Clear();
+        // Resources 폴더에서 메모 데이터 로드
+        var memoData = Resources.LoadAll<MemoData>("Data/Memo");
+
+        if(memoData != null)
+        {
+            foreach (var memo in memoData)
+            {
+                staticData.memoDataList.Add(memo);
+                //Debug.Log($"메모 데이터 {memo.name}이(가) 로드되었습니다.");
+            }
+        }
+        else
+        {
+            //Debug.LogError("메모 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
+        }
+    }
+
+    /* 메뉴얼 데이터 로드 */
+    private void LoadMenualData()
+    {
+        // 기존 데이터 초기화
+        staticData.menualData = null;
+        // Resources 폴더에서 메뉴얼 데이터 로드
+        var menualData = Resources.Load<MenualData>("Data/Menual/00_Menual");
+
+        if(menualData != null)
+        {
+            staticData.menualData = menualData;
+            //Debug.Log($"메뉴얼 데이터 {menualData.menualContent.Length}개가 로드되었습니다.");
+        }
+        else
+        {
+            //Debug.LogError("메뉴얼 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
+        }
+    }
 }

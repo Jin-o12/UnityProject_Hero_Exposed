@@ -1,15 +1,10 @@
-/// <summary>
-/// 종족별 메뉴얼 팝업을 관리하는 스크립트입니다.
-/// 종족별 메뉴얼 팝업의 UI 요소들을 관리하고 페이지 넘김 기능을 구현합니다.
-/// </summary>
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class MenualPopup : DataConector, IPopupBase
+public class MenualPopup : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private Button closeButton;            // 창 닫기 버튼
@@ -26,9 +21,11 @@ public class MenualPopup : DataConector, IPopupBase
     [SerializeField] private List<MenualPage> pages;        // 페이지들을 담을 리스트
     private int currentPageIndex = 0;                       // 현재 페이지 인덱스
 
-    [Header("Data")]
-    [SerializeField] private MenualData menualData;         // 메뉴얼 데이터
+    void Awake()
+    {
 
+    }
+    
     void Start()
     {
         // 이벤트 등록
@@ -40,11 +37,9 @@ public class MenualPopup : DataConector, IPopupBase
         InitPagesText();
     }
 
-    public void InitPagesText(MenualData menualData = null)
+    private void InitPagesText()
     {
-        if (menualData == null)
-            Debug.LogError("메뉴얼 데이터가 할당되지 않았습니다.");
-
+        MenualData menualData = DataManager.instance.staticData.menualData;
         // 모든 페이지를 내용 등록
         for (int i = 0; i < menualData.menualContent.Length ; i++)
         {
@@ -69,7 +64,7 @@ public class MenualPopup : DataConector, IPopupBase
 
     private void OnClickClose()
     {
-        ((IPopupBase)this).ClosePopup();
+        UIManager.instance.ClosePopup();
     }
 
     private void OnClickPrev()

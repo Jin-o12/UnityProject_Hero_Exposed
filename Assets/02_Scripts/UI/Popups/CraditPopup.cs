@@ -1,13 +1,9 @@
-/// <summary>
-/// 크레딧 팝업을 관리하는 스크립트입니다.
-/// </summary>
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class CraditPopup : DataConector, IPopupBase
+public class CraditPopup : MonoBehaviour
 {    
     [Header("UI Elements")]
     [SerializeField] private Button closeButton;          // 닫기 버튼
@@ -19,6 +15,6 @@ public class CraditPopup : DataConector, IPopupBase
     
     private void OnClickClose()
     {
-        ((IPopupBase)this).ClosePopup();
+        UIManager.instance.ClosePopup();
     }
 }

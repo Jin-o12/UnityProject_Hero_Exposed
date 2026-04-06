@@ -46,26 +46,6 @@ public class SceneController : MonoBehaviour
         }
     }
 
-    public void OnEnable()
-    {
-        // 메인 화면 UI 이벤트
-        MainUIController.OnStartGameRequested += IntroCutSceneLoad;
-
-        // 게임 종료 화면 UI 이벤트
-        EndUIManager.OnStartGameRequested += IntroCutSceneLoad;
-        EndUIManager.OnMainMenuRequested += MainSceneLoad;
-        EndUIManager.OnQuitRequested += QuitGame;
-    }
-
-    public void OnDisable()
-    {
-        MainUIController.OnStartGameRequested -= IntroCutSceneLoad;
-        
-        EndUIManager.OnStartGameRequested -= IntroCutSceneLoad;
-        EndUIManager.OnMainMenuRequested -= MainSceneLoad;
-        EndUIManager.OnQuitRequested -= QuitGame;
-    }
-
     // 메인화면 로드
     public void MainSceneLoad()
     {
