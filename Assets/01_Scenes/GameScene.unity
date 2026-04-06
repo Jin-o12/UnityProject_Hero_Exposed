@@ -1097,6 +1097,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chatDisplayText: {fileID: 106974305}
   chatInputField: {fileID: 955355929}
+  sessionData:
+    maxNpcNum: 0
+    nowNpcIdx: 0
+    DayState: 1
+    heroCaught: 0
+    playerItems: []
+    playerMoney: 0
+    trustPoint: 0
+    slushFund: 0
 --- !u!114 &256901444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1111,6 +1120,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   npcNameInfo: {fileID: 1055015131}
   npcStandingImage: {fileID: 1434780043}
+  menualPopup: {fileID: 0}
+  permitButton: {fileID: 1125550023}
+  manualButton: {fileID: 204936904}
 --- !u!114 &256901445
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1198,9 +1210,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e62898b0c2276141b79fbc51b0bc482, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  openAIManager: {fileID: 300026928}
+  openAIClient: {fileID: 0}
   gameUIController: {fileID: 256901444}
-  promptSO: {fileID: 0}
+  chatUIManager: {fileID: 0}
+  currentPromptType: 0
 --- !u!1 &355053851
 GameObject:
   m_ObjectHideFlags: 0
@@ -2285,8 +2298,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 30, y: -450}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 30, y: -443}
+  m_SizeDelta: {x: 130, y: 160}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &980497793
 MonoBehaviour:
@@ -3094,8 +3107,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -150, y: -450}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -150, y: -459}
+  m_SizeDelta: {x: 130, y: 160}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1419764844
 MonoBehaviour:
@@ -3301,8 +3314,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: -450}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 220, y: -447}
+  m_SizeDelta: {x: 130, y: 160}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1469581436
 MonoBehaviour:

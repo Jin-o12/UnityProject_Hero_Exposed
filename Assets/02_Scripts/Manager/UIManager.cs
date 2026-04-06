@@ -24,6 +24,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    [Header("Components")]
+    [SerializeField] private MenualPopup menualPopup;         // 메뉴얼 팝업 레퍼런스
+
     /* 각 UI를 Enum으로 구분하고 생성, 생성된 UI들을 Dictionary로 찾아 Stack에 기록하여 UI 흐름을 관리함 */
     [Header("UI Popups Setup")]
     // 모든 UI 팝업 프리팹 및 타입 저장
@@ -32,6 +35,7 @@ public class UIManager : MonoBehaviour
     private Dictionary<UIType, GameObject> UIDictionary = new Dictionary<UIType, GameObject>();
     // UI 흐름을 실질적으로 관리할 Stack
     public Stack<GameObject> UIflowStack = new Stack<GameObject>();
+
 
     private void Awake()
     {
@@ -50,12 +54,28 @@ public class UIManager : MonoBehaviour
 
     private void OnEnable()
     {
+        // 유니티 내장 씬 로드 이벤트
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+
+        // 메인 화면 UI 이벤트
+        MainUIController.OnSettingRequested += ShowPopup;
+
+        // 팝업 닫기 이벤트
+        IPopupBase.OnClosePopupRequested += ClosePopup;
     }
 
     private void OnDisable()
     {
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        
+        MainUIController.OnSettingRequested -= ShowPopup;
+
+        IPopupBase.OnClosePopupRequested -= ClosePopup;
+    }
+
+    private void Start()
+    {
+        MenualPopup menualPopup = FindObjectOfType<MenualPopup>();
     }
 
     private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
@@ -63,6 +83,12 @@ public class UIManager : MonoBehaviour
         // 씬이 다시 로드될 때 파괴된 팝업 오브젝트들에 대한 레퍼런스 초기화
         UIDictionary.Clear();
         UIflowStack.Clear();
+    }
+
+    private void IntroGameUILoad()
+    {
+        if (menualPopup != null)
+            menualPopup.InitPagesText(DataManager.instance.staticData.menualData);
     }
 
     /* 팝업 출력 */
@@ -111,22 +137,4 @@ public class UIManager : MonoBehaviour
                 UIflowStack.Peek().SetActive(true);
         }
     }
-}
-
-/* UI 팝업의 정보를 저장 */
-[System.Serializable]
-public struct UIPopupData
-{
-    public UIType uiType;           // ui 타입 지정
-    public GameObject uiObject;     // UI 혹은 UI 프리팹 할당
-}
-
-/* UI 타입을 지정하고 분류 */
-public enum UIType
-{
-    Permit,         // 출입 허가증
-    Manual,         // 종족별 메뉴얼
-    Settings,       // 환경 설정
-    Shop,           // 상점
-    Credit          // 크레딧
 }

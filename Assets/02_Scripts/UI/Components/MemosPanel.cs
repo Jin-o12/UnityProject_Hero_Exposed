@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
 
-public class MemosPanel : MonoBehaviour
+public class MemosPanel : DataConector
 {   
     [Header("UI 요소")]
     [SerializeField] private GameObject memoPanel; // 메모 패널
@@ -59,9 +59,9 @@ public class MemosPanel : MonoBehaviour
     private void SetMemoContent()
     {
         // 일차에 따라 메모지 내용 가져옴
-        List<MemoData> memoDataList = DataManager.instance.staticData.memoDataList;
+        List<MemoData> memoDataList = GetStaticData().memoDataList;
         // 오늘 일자
-        int todayDate = DataManager.instance.sessionData.DayState;
+        int todayDate = GetSessionData().DayState;
 
         Debug.Log($"메모 데이터 {memoDataList.Count}개, 오늘 일자: {todayDate}");
         // 가져온 메모지 내용을 메모 패널의 콘텐츠 영역에 띄움

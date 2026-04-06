@@ -1,0 +1,24 @@
+/// <summary>
+/// UI 팝업의 정보를 저장
+/// </summary>
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+/* UI 팝업의 정보를 저장 */
+[System.Serializable]
+public class UIPopupData
+{
+    public UIType uiType;
+    public GameObject uiObject;
+}
+
+/* UI 타입을 지정하고 분류 */
+public enum UIType
+{
+    Permit,         // 출입 허가증
+    Manual,         // 종족별 메뉴얼
+    Settings,       // 환경 설정
+    Shop,           // 상점
+    Credit          // 크레딧
+}
