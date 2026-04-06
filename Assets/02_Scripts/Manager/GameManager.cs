@@ -56,11 +56,6 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        npcChatManager = FindFirstObjectByType<NPCChatManager>();
-        chatUIManager = FindFirstObjectByType<ChatUIManager>();
-        gameUIController = FindFirstObjectByType<GameUIController>();
-        itemTableUI = FindFirstObjectByType<ItemTableUI>();
-
         sessionData = FindFirstObjectByType<DataManager>().sessionData;
         
     }
@@ -92,6 +87,13 @@ public class GameManager : MonoBehaviour
         {
             // Time.timeScale 원상복구 (게임오버 시 0으로 설정되었을 수 있음)
             Time.timeScale = 1f;
+
+            // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
+            npcChatManager = FindFirstObjectByType<NPCChatManager>();
+            chatUIManager = FindFirstObjectByType<ChatUIManager>();
+            gameUIController = FindFirstObjectByType<GameUIController>();
+            itemTableUI = FindFirstObjectByType<ItemTableUI>();
+
             initializeStage();
         }
     }
@@ -105,8 +107,8 @@ public class GameManager : MonoBehaviour
         sessionData.npcList.Clear();
 
         // 파라미터 초기화
-        sessionData.nowNpcIdx = 0;      // 현재 NPC 인덱스
-        sessionData.playerMoney = 1000;          // 현재 자금
+        sessionData.nowNpcIdx = 0;              // 현재 NPC 인덱스
+        sessionData.playerMoney = 1000;         // 현재 자금
 
         // 임의로 전체 인원 지정 (추후 변경)
         sessionData.maxNpcNum = 5;
@@ -118,7 +120,7 @@ public class GameManager : MonoBehaviour
         }
 
         // 채팅 UI 초기화 및 AI 대기 상태 초기화
-        chatUIManager.InitAIChat(sessionData); 
+        chatUIManager.InitAIChat(sessionData);
         // 아이템 테이블 UI 초기화
         itemTableUI.Initialize(sessionData.playerItems);
 

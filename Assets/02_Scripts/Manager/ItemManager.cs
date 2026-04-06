@@ -6,6 +6,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class ItemManager : MonoBehaviour
 {
@@ -27,41 +28,68 @@ public class ItemManager : MonoBehaviour
     private SessionData sessionData;
     private static Action OnInventoryChanged; // 인벤토리 변경 이벤트
 
-    private void OnEnable()
+    private void Awake()
     {
-        ItemTableUI.OnItemClickedEvent += UseItem; // 아이템 클릭 이벤트 구독
-        ShopUIManager.AddItemToInventory += AddItem; // 상점에서 아이템 구매 시 인벤토리에 추가하는 정적 이벤트 구독
+        itemTableUI = FindFirstObjectByType<ItemTableUI>();
+        
 
+        ShopUIManager.OnItemPurchased += AddItem; // 중앙 이벤트 매니저 구독
+        ItemTableUI.OnItemClickedEvent += UseItem;
     }
 
-    private void OnDisable()
+    private void OnDestroy() // OnDisable 대신 오브젝트 파괴 시 해제
     {
-        ItemTableUI.OnItemClickedEvent -= UseItem; // 아이템 클릭 이벤트 구독 해제
-        ShopUIManager.AddItemToInventory -= AddItem; // 상점에서 아이템 구매 시 인벤토리에 추가하는 정적 이벤트 구독 해제
+        ShopUIManager.OnItemPurchased -= AddItem;
+        ItemTableUI.OnItemClickedEvent -= UseItem;
     }
 
     /* 아이템 추가 */
     public void AddItem(ItemData newItem)
     {
-        // 인벤토리가 가득 찼는지 확인
-        if (DataManager.instance.sessionData.playerItems.Count >= DataManager.instance.sessionData.maxInventorySize)
-        {
-            Debug.Log("아이템 슬롯이 가득 찼습니다.");
-            return;
-        }
+        Debug.Log($"아이템 추가 시도: {newItem.itemName}");
         
         // 인벤토리에 아이템 추가
-        DataManager.instance.sessionData.playerItems.Add(newItem);
-        Debug.Log($"{newItem.itemName}이(가) 인벤토리에 추가되었습니다.");
+        for(int i=0; i<DataManager.instance.sessionData.playerItems.Length; i++)
+        {
+            if(DataManager.instance.sessionData.playerItems[i] == null)
+            {
+                DataManager.instance.sessionData.playerItems[i] = newItem;
+                Debug.Log($"{newItem.itemName}이(가) 인벤토리에 추가되었습니다.");
+
+                // 현재 씬에 따라 적절한 UI 업데이트 호출
+                string currentSceneName = SceneManager.GetActiveScene().name;
+                if (currentSceneName == "GameScene")
+                {
+                    if (itemTableUI != null) itemTableUI.UpdateUI();
+                }
+                else if (currentSceneName == "SettlementScene")
+                {
+                    shopUIManager = FindFirstObjectByType<ShopUIManager>();
+                    if (shopUIManager != null) shopUIManager.UpdateInventoryUI();
+                }
+                
+                return;
+            }
+        }
         
-        // 아이템이 변동 되었음을 알리는 이벤트 호출
-        itemTableUI.UpdateUI();
+        Debug.Log("아이템 슬롯이 가득 찼습니다.");
+        return;
     }
 
     /* 아이템 사용 */
     public void UseItem(ItemData itemToUse)
     {
-        if (!DataManager.instance.sessionData.playerItems.Contains(itemToUse))
+        ItemData item = null;
+        for (int i = 0; i < DataManager.instance.sessionData.playerItems.Length; i++)
+        {
+            if (DataManager.instance.sessionData.playerItems[i] == itemToUse)
+            {
+                item = DataManager.instance.sessionData.playerItems[i];
+                break;
+            }
+        }
+
+        if (item == null)
         {
             Debug.Log("해당 아이템이 슬롯에 없습니다.");
             return;
@@ -71,12 +99,11 @@ public class ItemManager : MonoBehaviour
         TriggerItemEffect(itemToUse);
 
         // 인벤토리에 아이템 제거
-        DataManager.instance.sessionData.playerItems.Remove(itemToUse);
+        RemoveItem(itemToUse);
         Debug.Log($"{itemToUse.itemName}을(를) 사용했습니다.");
 
         // 아이템이 변동 되었음을 알리는 이벤트 호출
-        OnInventoryChanged?.Invoke();
-
+       itemTableUI.UpdateUI();
     }
 
     /* 실질적인 아이템 발동 로직 */
@@ -104,6 +131,23 @@ public class ItemManager : MonoBehaviour
             default:
                 Debug.LogWarning("알 수 없는 아이템 효과입니다.");
                 break;
+        }
+    }
+
+    /* 아이템 제거 */
+    public void RemoveItem(ItemData itemToRemove)
+    {
+        // 인벤토리에 아이템 제거
+        for (int i = 0; i < DataManager.instance.sessionData.playerItems.Length; i++)
+        {
+            if (DataManager.instance.sessionData.playerItems[i] == itemToRemove)
+            {
+                DataManager.instance.sessionData.playerItems[i] = null;
+                // 아이템이 변동 되었음을 알리는 이벤트 호출
+                OnInventoryChanged?.Invoke();
+                Debug.Log($"{itemToRemove.itemName}이(가) 인벤토리에서 제거되었습니다.");
+                break;
+            }
         }
     }
 }

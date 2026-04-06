@@ -51,7 +51,6 @@ public class DataManager : MonoBehaviour
             if (_saveData == null)
             {
                 _saveData = new SaveData();
-                //Debug.Log("DataManager: SaveData가 생성되었습니다.");
             }
             return _saveData;
         }
@@ -67,7 +66,6 @@ public class DataManager : MonoBehaviour
             if (_staticData == null)
             {
                 _staticData = new StaticData();
-                //Debug.Log("DataManager: StaticData가 생성되었습니다.");
             }
             return _staticData;
         }
