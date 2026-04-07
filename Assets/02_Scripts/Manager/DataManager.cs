@@ -126,6 +126,12 @@ public class DataManager : MonoBehaviour
     private StaticData GetStaticData() { return staticData; }
     private SaveData GetSaveData() { return saveData; }
 
+    public void ClearSessionData()
+    {
+        sessionData = new SessionData();
+        Debug.Log("세션 데이터가 초기화되었습니다.");
+    }
+
     /* 게임 데이터 저장 */
     public void SaveGame()
     {

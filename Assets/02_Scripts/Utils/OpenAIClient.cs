@@ -57,7 +57,7 @@ public class OpenAIClient : MonoBehaviour
 
     /// 내부에서 API 소통 관련 처리를 수행 할 private 메소드들 ///
     /* 대화 기록 초기화 */
-    private void ClearChatMeassage()
+    public void ClearChatMessage()
     {
         chatMessage.Clear();
     }

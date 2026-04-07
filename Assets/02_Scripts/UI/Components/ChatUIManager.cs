@@ -13,17 +13,18 @@ using System.Threading.Tasks;
 public class ChatUIManager : DataConector
 {
     [Header("chat UI")]
-    [SerializeField] private TMP_Text chatDisplayText;              // 채팅창 텍스트
-    [SerializeField] private TMP_InputField chatInputField;         // 대화를 입력하기 위한 InputField
+    [SerializeField] private TMP_Text chatDisplayText;          // 채팅창 텍스트
+    [SerializeField] private TMP_InputField chatInputField;     // 대화를 입력하기 위한 InputField
 
-    [Header("Data")]
-    [SerializeField] private SessionData sessionData;               // 세션 데이터 (대화 기록 포함)
-    private List<string> chatHistory;                                // 채팅 기록
-    
-    /// 상태 변수 ///
-    private bool isWaitingForAI;                                    // AI의 답변을 기다리는 중인지 체크
+    [Header("Data")]  
+    [SerializeField] private SessionData sessionData;           // 세션 데이터 (대화 기록 포함)
+    private List<string> chatHistory;                           // 채팅 기록
 
-    public static Action<string> OnChatUpdated; // 채팅이 업데이트 될 때마다 호출되는 이벤트 (감정 상태 전달용) 
+    /// 상태 변수 /// 
+    private bool isWaiting;                                     // 무언가를 기다려 입력이 불가능한 상태인지 체크
+    public bool SetIsWaiting(bool value) => isWaiting = value;  // 외부에서 isWaiting 상태를 설정할 수 있는 Set 함수
+    /// 이벤트 ///
+    public static Action<string> OnChatUpdated;                 // 채팅이 업데이트 될 때마다 호출되는 이벤트 (감정 상태 전달용) 
 
     void Start()
     {
@@ -37,7 +38,7 @@ public class ChatUIManager : DataConector
         // 입력 내용 모두 삭제 (채팅창 초기화)
         chatDisplayText.text = "";
         // AI 대기 상태 초기화
-        isWaitingForAI = false;
+        isWaiting = false;
         // 채팅 기록 초기화
         chatHistory = new List<string>();
         // 세션 데이터 초기화
@@ -46,10 +47,11 @@ public class ChatUIManager : DataConector
         StartCoroutine(WaitMessageAnimation());
     }
 
+    /* AI에 대한 응답으로 변한 감정 상태를 반영한 출력 */
     public void UpdateChat(EmotionType emotionType)
     {
         // 답변이 도착 했으므로 대기 상태 해제
-        isWaitingForAI = false;
+        isWaiting = false;
 
         Message latestMessage = sessionData.chatHistory[^1]; // 대화 기록에서 가장 최근 메시지 가져오기
         string npcName = sessionData.npcList[sessionData.nowNpcIdx].idCard.name; // 현재 NPC 이름 가져오기
@@ -59,11 +61,22 @@ public class ChatUIManager : DataConector
         // 감정 상태에 따른 텍스트 연출 추가 //
     }
 
+    /* 메세지만 출력하는 경우 */
+    public void UpdateChatMessage(string npcName, string message)
+    {
+        // 새로운 메시지를 채팅창에 추가
+        chatDisplayText.text += $"{npcName}: {message}\n";
+
+        // 감정 상태에 따른 텍스트 연출 추가 //
+    }
+
     /* 엔터 키 입력시 플레이어가 입력한 채팅 내용을 받아 세션 데이터에 전송*/
     private async void OnSubmitChat(string message)
     {
+        if(isWaiting) return; // 대기 중이라면 입력 무시
+
         // 아무런 입력이 없을 경우나 공백만 있는 경우 입력을 무시
-        if(string.IsNullOrWhiteSpace(message) || isWaitingForAI)
+        if(string.IsNullOrWhiteSpace(message) || isWaiting)
         {
             // 대신 포커스는 계속 유지
             chatInputField.ActivateInputField();
@@ -82,7 +95,7 @@ public class ChatUIManager : DataConector
         OnChatUpdated?.Invoke(message); // 플레이어 채팅 전송 내용 업데이트
         
         // AI의 답변을 기다리는 상태로 전환
-        isWaitingForAI = true; 
+        isWaiting = true; 
         // 대기 애니메이션 시작
         StartCoroutine(WaitMessageAnimation());
     }
@@ -96,7 +109,7 @@ public class ChatUIManager : DataConector
         int dotCount = 0;
         
         // AI의 답변이 도착하기 전(isWaitingForAI == true)까지 계속 무한반복
-        while (isWaitingForAI)
+        while (isWaiting)
         {
             // 원본 채팅 텍스트 뒤에 색상 태그가 씌워진 "답변을 기다리는 중..." 텍스트를 붙여서 보여줍니다.
             // new string('.', dotCount)를 사용하면 '.' 문자가 dotCount 개수만큼 반복생성됩니다.
@@ -109,5 +122,10 @@ public class ChatUIManager : DataConector
         
         // AI 답변이 도착해서 while문이 종료되면, "기다리는 중" 텍스트가 붙기 전의 원본 텍스트로 되돌려짐
         chatDisplayText.text = chatDisplayText.text.Replace($"<color=#808080>답변을 기다리는 중{new string('.', dotCount)}</color>\n", "");
+    }
+
+    public void IsChatDisable(bool value)
+    {
+        chatInputField.interactable = !value;
     }
 }

@@ -16,6 +16,7 @@ public class NPCChatManager : MonoBehaviour
     [SerializeField] private OpenAIClient openAIClient;
     [SerializeField] private GameUIController gameUIController;
     [SerializeField] private ChatUIManager chatUIManager;
+    [SerializeField] private NPCWindow npcWindow;
 
     [Header("Prompt Data")]
     // 프롬프트 SO 딕셔너리: PromptType을 키로, PromptText를 값으로 저장하여 필요할 때마다 유형에 맞는 프롬프트 텍스트를 쉽게 가져올 수 있도록 함
@@ -37,6 +38,7 @@ public class NPCChatManager : MonoBehaviour
         openAIClient = FindFirstObjectByType<OpenAIClient>();
         gameUIController = FindFirstObjectByType<GameUIController>();
         chatUIManager = FindFirstObjectByType<ChatUIManager>();
+        npcWindow = FindFirstObjectByType<NPCWindow>();
     }
 
     private void OnEnable()
@@ -61,6 +63,9 @@ public class NPCChatManager : MonoBehaviour
         // 대화 내역 초기화
         if(DataManager.instance.sessionData.chatHistory != null)
             DataManager.instance.sessionData.chatHistory.Clear();
+
+        openAIClient.ClearChatMessage(); // OpenAIClient의 대화 기록도 초기화
+
         // 감정 수치 초기화
         currentEmotion = new NPCEmotionState { stressThreshold = 0 };
 
@@ -87,7 +92,7 @@ public class NPCChatManager : MonoBehaviour
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
                 
                 // 대화가 업데이트 되었기 때문에 이벤트 호출 (초기 상태엔 Normal)
-                gameUIController.ChangeExpression(EmotionType.Normal);
+                npcWindow.ChangeExpression(EmotionType.Normal);
                 chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
@@ -137,7 +142,7 @@ public class NPCChatManager : MonoBehaviour
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
 
                 // 대화가 업데이트 되었기 때문에 이벤트 호출
-                gameUIController.ChangeExpression(currentEmotion.EmotionType);
+                npcWindow.ChangeExpression(currentEmotion.EmotionType);
                 chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
