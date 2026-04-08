@@ -5,16 +5,29 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
+using System.Linq;        
 using UnityEngine;
 using System.Text;
+using UnityEngine.SceneManagement;
 
 public class NPCChatManager : MonoBehaviour
 {
+    /* 인스턴스화 */
+    private static NPCChatManager _instance;
+    public static NPCChatManager Instance
+    {
+        get
+        {
+            if (_instance == null)
+            {
+                _instance = FindFirstObjectByType<NPCChatManager>();
+            }
+            return _instance;
+        }
+    }
+
     [Header("Components")]
     [SerializeField] private OpenAIClient openAIClient;
-    [SerializeField] private GameUIController gameUIController;
     [SerializeField] private ChatUIManager chatUIManager;
     [SerializeField] private NPCWindow npcWindow;
 
@@ -28,29 +41,49 @@ public class NPCChatManager : MonoBehaviour
 
     private void Awake()
     {
+        // 인스턴스 생성
+        if(_instance==null)
+        {
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         var promptList = Resources.LoadAll<PromptText>("Data/Prompt"); // Resources 폴더에서 PromptText SO 로드\
         //Debug.Log($"[NPCInteraction] Awake: {promptList.Length}개의 PromptText SO가 로드되었습니다.");
         for(int i=0 ; i<promptList.Length; i++)
         {
             promptSO.Add(promptList[i], promptList[i].promptType);
         }
-
-        openAIClient = FindFirstObjectByType<OpenAIClient>();
-        gameUIController = FindFirstObjectByType<GameUIController>();
-        chatUIManager = FindFirstObjectByType<ChatUIManager>();
-        npcWindow = FindFirstObjectByType<NPCWindow>();
     }
 
     private void OnEnable()
     {
-        // 플레이어 메세지 전송 이벤트 구독
-        ChatUIManager.OnChatUpdated += SendPlayerMessage;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if(scene.name == "GameScene")
+        {
+            // 컴포넌트 참조 초기화
+            openAIClient = FindFirstObjectByType<OpenAIClient>();
+            chatUIManager = FindFirstObjectByType<ChatUIManager>();
+            npcWindow = FindFirstObjectByType<NPCWindow>();
+
+            // 플레이어 메세지 전송 이벤트 구독
+            ChatUIManager.OnChatUpdated -= SendPlayerMessage;
+            ChatUIManager.OnChatUpdated += SendPlayerMessage;
+        }
     }
 
     private void OnDisable()
     {
-        // 이벤트 구독 해제
-        ChatUIManager.OnChatUpdated -= SendPlayerMessage;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     /* 첫 프롬프트 생성 및 전송 */
@@ -184,10 +217,10 @@ public class NPCChatManager : MonoBehaviour
 
         // Replace()를 사용해 템플릿 안의 {태그}들을 실제 프로필 값으로 치환
         string processedInfo = rawTemplate
-            .Replace("{Name}", profile.idCard.name)
-            .Replace("{Race}", profile.idCard.race)
-            .Replace("{Position}", profile.idCard.position)
-            .Replace("{Purpose}", profile.idCard.purpose)
+            .Replace("{Name}", profile.name)
+            .Replace("{Race}", profile.race)
+            .Replace("{Position}", profile.position)
+            .Replace("{Purpose}", profile.purpose)
             .Replace("{IsFake}", profile.isFake ? "True" : "False");
 
         // 치환이 완료된 완성본 텍스트를 추가
@@ -240,14 +273,15 @@ public class NPCChatManager : MonoBehaviour
         sb.AppendLine($"<능력치>");
 
         #region 지능 상태
-        // 지능 수치에 따른 prompt 적용 (작은 수치부터 검사)
+        // 지능 수치(Enum)에 일치하는 prompt 적용 
         string intelligenceText = "지능 상태를 알 수 없음."; // 기본값
         foreach (var stat in prompt.intelligencePrompts)
         {
-            if (profile.intelligence <= stat.threshold)
+            // Enum 값이 일치하는 항목을 찾음
+            if (profile.intelligence == stat.level)
             {
                 intelligenceText = stat.promptText;
-                break; // 조건을 만족하는 첫 번째 항목을 찾으면 반복문 종료
+                break; // 조건을 만족하는 항목을 찾으면 반복문 종료
             }
         }
         sb.AppendLine($"지능:{intelligenceText}");
@@ -258,9 +292,9 @@ public class NPCChatManager : MonoBehaviour
         // 나누는 값이 0이 아닌지 확인
         if (currentEmotion.stressThreshold > 0)
             // 정수 값을 float으로 형변환하여 소수점 계산 수행
-            stressRatio = (currentEmotion.stressThreshold / (float)profile.stress) * 100; // 비율을 백분율로 변환
+            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100; // 비율을 백분율로 변환
 
-        Debug.Log($"[NPCInteraction] 현재 스트레스 수치: {profile.stress}, 스트레스 임계값: {currentEmotion.stressThreshold}, 스트레스 비율: {stressRatio}%");
+        Debug.Log($"[NPCInteraction] 현재 스트레스 수치: {profile.maxStress}, 스트레스 임계값: {currentEmotion.stressThreshold}, 스트레스 비율: {stressRatio}%");
         
         // 압박감 비율에 따른 prompt 적용 (높은 비율부터 검사)
         string stressText = "압박감 상태를 알 수 없음."; // 기본값

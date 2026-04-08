@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ce8a39723bb2ff14187a6c8871922e7b, type: 3}
-  m_Name: 00_Memo_1
+  m_Name: 06_Memo_5_1
   m_EditorClassIdentifier: 
-  memoContent: "\uD3ED\uC6B0 \uC8FC\uC758: \uBE44\uAC00 \uB9CE\uC774 \uB0B4\uB9AC\uB2C8
-    \uC548\uC804\uC5D0 \uC720\uC758\uD558\uC2DC\uAE38 \uBC14\uB78D\uB2C8\uB2E4"
-  dayObtained: 1
-  memoPrefab: {fileID: 1803472167842889833, guid: a6deedd590d14e54096d41035cf4b9fa, type: 3}
+  memoContent: "\uB9C8\uC655\uB2D8 \uD0C4\uC0DD\uC77C - \uC6D4\uAE09 10% \uAC15\uC81C
+    \uACF5\uC81C!"
+  dayObtained: 4
+  memoPrefab: {fileID: 7196626400515099911, guid: 0b7ea4e24ee02ef4894eada826975c6a, type: 3}
   isPrompt: 1

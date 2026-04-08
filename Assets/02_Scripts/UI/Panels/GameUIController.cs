@@ -14,7 +14,6 @@ public class GameUIController : DataConector, IPanelBase
 {
     [Header("UI Elements")]
     [SerializeField] private TMP_Text npcNameInfo; // NPC 정보 표시하는 텍스트
-    //[SerializeField] private Image npcStandingImage; // NPC 스텐딩 이미지
 
     [Header("Components")]
     [SerializeField] private MenualPopup menualPopup;
@@ -26,10 +25,11 @@ public class GameUIController : DataConector, IPanelBase
     /// Event ///
     public static Action<bool> OnDecideResult; // 감정 표현 변경 이벤트
 
-    
-
-    private void Start()
+    public void InitPanel()
     {
+        UpdateNPCInfo(); // NPC 정보 업데이트
+
+        // 버튼 이벤트 연결
         permitButton.onClick.AddListener(((IPanelBase)this).OnPermitButton);
         manualButton.onClick.AddListener(((IPanelBase)this).OnManualButton);
     }
@@ -50,11 +50,8 @@ public class GameUIController : DataConector, IPanelBase
     /* NPC 정보 업데이트 */
     public void UpdateNPCInfo()
     {
-        CharacterData npcInfo = GetSessionData().nowNpcInfo; // 현재 NPC 정보 가져오기
-        npcNameInfo.text = $"Name: {npcInfo.idCard.name}\nRace: {npcInfo.idCard.race}\nPosition: {npcInfo.idCard.position}";
-
-        //loadedAtlas = Resources.Load<SpriteAtlas>(npcInfo.standingImage); // 스텐딩 이미지 업데이트
-
+        CharacterData npcInfo = GetSessionData()?.nowNpcInfo; // 현재 NPC 정보 가져오기
+        npcNameInfo.text = $"Name: {npcInfo.name}\nRace: {npcInfo.race}\nPosition: {npcInfo.position}";
     
         // 출입 허가증 업데이트
     }

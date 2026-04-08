@@ -23,7 +23,6 @@ public class MemosPanel : DataConector
 
     void Start()
     {
-        InitMemoPanel();
     }
 
     private void OnEnable()
