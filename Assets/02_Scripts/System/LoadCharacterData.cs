@@ -15,6 +15,13 @@ public class NpcInfoWrapper
     public List<NpcInfoData> NpcPool;
 }
 
+// JSON 파일에서 NPC 타입 정보를 담는 래퍼 클래스
+[System.Serializable]
+public class NpcTypeWrapper
+{
+    public List<NpcTypeData> NPCTypePool;
+}
+
 // 종족별 NPC 정보 데이터 구조
 [System.Serializable]
 public class NpcInfoData
@@ -28,6 +35,15 @@ public class NpcInfoData
     public List<string> Prefix;
     public List<string> Name;
     public List<NpcPositionData> position;
+}
+
+// NPC 타입 데이터 구조
+[System.Serializable]
+public class NpcTypeData
+{
+    public string TypeID;
+    public string TypeName;
+    public bool IsPass;
 }
 
 // 직책 및 출입 목적 데이터 구조
@@ -55,7 +71,7 @@ public class LoadCharacterData : MonoBehaviour
     
     [Header("NPC Data")]
     private NpcInfoWrapper npcInfoDatabase;
-    private NpcInfoWrapper npcTypeDatabase;
+    private NpcTypeWrapper npcTypeDatabase;
 
     [Header("JSON File Paths")]
     [SerializeField] private string npcInfoPath;
@@ -92,7 +108,7 @@ public class LoadCharacterData : MonoBehaviour
         // 위 과정을 npcTypePath에 대해서도 반복
         TextAsset typeJsonFile = Resources.Load<TextAsset>(npcTypePath);
         if(typeJsonFile!=null)
-            npcTypeDatabase = JsonUtility.FromJson<NpcInfoWrapper>(typeJsonFile.text);
+            npcTypeDatabase = JsonUtility.FromJson<NpcTypeWrapper>(typeJsonFile.text);
         else
             Debug.LogError($"{npcTypePath} 경로의 데이터 파일을 찾을 수 없습니다.");
     }
@@ -112,6 +128,12 @@ public class LoadCharacterData : MonoBehaviour
         /// 1. 종족 무작위 선택 ///
         NpcInfoData selectedRace = npcInfoDatabase.NpcPool[Random.Range(0, npcInfoDatabase.NpcPool.Count)];
         newChar.race = selectedRace.RaceName;
+        // string 타입의 RaceID를 RaceTypes Enum으로 변환 (데이터 매칭용)
+        if (System.Enum.TryParse(selectedRace.RaceID, out RaceTypes parsedRace))
+            newChar.raceType = parsedRace;
+        else
+            Debug.LogWarning($"Unknown Race ID: {selectedRace.RaceID}");
+
         // 종족 이미지 할당
         newChar.standingImage = selectedRace.RaceImage;
         newChar.idCardImage = selectedRace.IdCardImage;
@@ -143,8 +165,20 @@ public class LoadCharacterData : MonoBehaviour
                 newChar.purpose = selectedPos.PurposePool[Random.Range(0, selectedPos.PurposePool.Count)];
         }
 
-        // 5. 진짜 가짜 여부에 대한 임시 속성
-        newChar.isFake = Random.Range(0f, 100f) < 30f; // 30% 확률로 가짜
+        // 6. NPC 타입 지정 (일정 확률로 네가지 타입 중 하나 선택)
+        if (npcTypeDatabase != null && npcTypeDatabase.NPCTypePool != null && npcTypeDatabase.NPCTypePool.Count > 0)
+        {
+            NpcTypeData selectedType = npcTypeDatabase.NPCTypePool[Random.Range(0, npcTypeDatabase.NPCTypePool.Count)];
+            
+            // string 타입의 TypeID를 IdentityTypes Enum으로 변환
+            if (System.Enum.TryParse(selectedType.TypeID, out IdentityTypes parsedType))
+                newChar.npcType = parsedType;
+            else
+                Debug.LogWarning($"Unknown NPC Type ID: {selectedType.TypeID}");
+
+            newChar.npcTypeId = selectedType.TypeID;
+            newChar.isPass = selectedType.IsPass;
+        }
 
         return newChar;
     }

@@ -23,6 +23,7 @@ public class MemosPanel : DataConector
 
     void Start()
     {
+        InitMemoPanel();
     }
 
     private void OnEnable()
@@ -43,11 +44,16 @@ public class MemosPanel : DataConector
 
     private void InitMemoPanel()
     {
-        // 메모 패널 초기화 (필요한 경우)
-        if(memoObjects != null)
+        // 메모 패널의 내용물(이전 일차 메모들) 전부 초기화
+        if (memoObjects != null)
         {
-            foreach(var memo in memoObjects)
+            foreach (var memo in memoObjects)
             {
+                // 생성되었던 메모 프리팹 파괴
+                foreach (Transform child in memo.transform)
+                {
+                    Destroy(child.gameObject);
+                }
                 memo.SetActive(false);
             }
         }
@@ -62,21 +68,35 @@ public class MemosPanel : DataConector
         // 오늘 일자
         int todayDate = GetSaveData().DayState;
 
-        //Debug.Log($"메모 데이터 {memoDataList.Count}개, 오늘 일자: {todayDate}");
-        // 가져온 메모지 내용을 메모 패널의 콘텐츠 영역에 띄움
+        // UI 빈 공간(memoObjects) 슬롯의 인덱스를 관리할 변수
+        int slotIndex = 0;
+
+        // 가져온 메모지 내용을 메모 패널의 콘텐츠 영역에 차례대로 띄움
         for (int i = 0; i < memoDataList.Count; i++)
         {
-            
-            // 메모 데이터가 null이 아니면서 해당 일차에 도달했을 때
-            if(memoDataList[i] != null && todayDate == memoDataList[i].dayObtained) 
+            // 메모 데이터가 null이 아니면서, 그리고 현재 일차에 해당하는 메모일 때
+            if (memoDataList[i] != null && todayDate == memoDataList[i].dayObtained)
             {
-                // 메모 내용을 UI에 설정
-                GameObject memoInstance = Instantiate(memoDataList[i].memoPrefab, memoObjects[i].transform); // 메모 프리팹을 콘텐츠 영역에 인스턴스화
-                memoInstance.GetComponentInChildren<TMP_Text>().text = memoDataList[i].memoContent; // 텍스트 설정
-                memoObjects[i].SetActive(true);
+                // UI 슬롯 공간이 부족하면 멈춤
+                if (slotIndex >= memoObjects.Length)
+                {
+                    Debug.LogWarning("[MemosPanel] 표시할 메모 개수가 UI 슬롯(memoObjects) 갯수를 초과했습니다!");
+                    break;
+                }
+
+                // 메모 내용을 해당하는 UI 슬롯에 생성 및 할당
+                GameObject memoInstance = Instantiate(memoDataList[i].memoPrefab, memoObjects[slotIndex].transform);
+                
+                // 텍스트 설정
+                TMP_Text textComponent = memoInstance.GetComponentInChildren<TMP_Text>();
+                if (textComponent != null) textComponent.text = memoDataList[i].memoContent;
+                
+                // 해당 슬롯 활성화
+                memoObjects[slotIndex].SetActive(true);
+                
+                // 다음 메모는 다음 슬롯에 넣기 위해 인덱스 증가
+                slotIndex++;
             }
         }
-
-        // 띄울 메모 패널 활성화
     }
 }

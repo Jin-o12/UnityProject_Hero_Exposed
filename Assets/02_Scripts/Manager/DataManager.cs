@@ -132,9 +132,54 @@ public class DataManager : MonoBehaviour
         //Debug.Log("세션 데이터가 초기화되었습니다.");
     }
 
+    /* 세션 데이터를 저장 데이터로 동기화 (스테이지 종료 시 호출) */
+    public void SyncSaveWithSession()
+    {
+        saveData.DayState = sessionData.DayState;
+        saveData.TotalMoney = sessionData.playerMoney;
+        saveData.trustPoint = sessionData.trustPoint;
+        saveData.TotalBribe = sessionData.slushFund;
+        saveData.TotalHeroCaught = sessionData.heroCaught;
+
+        // 아이템 이름을 리스트로 변환하여 저장
+        saveData.playerItemNames.Clear();
+        foreach (var item in sessionData.playerItems)
+        {
+            if (item != null)
+                saveData.playerItemNames.Add(item.name);
+        }
+
+        //Debug.Log("Session -> Save 데이터 동기화 완료");
+    }
+
+    /* 저장 데이터를 세션 데이터로 동기화 (스테이지 시작 시 호출) */
+    public void SyncSessionWithSave()
+    {
+        sessionData.DayState = saveData.DayState;
+        sessionData.playerMoney = saveData.TotalMoney;
+        sessionData.trustPoint = saveData.trustPoint;
+        sessionData.slushFund = saveData.TotalBribe;
+        sessionData.heroCaught = saveData.TotalHeroCaught;
+
+        // 저장된 아이템 이름을 통해 ScriptableObject 다시 매핑
+        for (int i = 0; i < saveData.playerItemNames.Count; i++)
+        {
+            if (i < sessionData.maxInventorySize)
+            {
+                ItemData item = staticData.GetItemDataByName(saveData.playerItemNames[i]);
+                sessionData.playerItems[i] = item;
+            }
+        }
+
+        //Debug.Log("Save -> Session 데이터 동기화 완료");
+    }
+
     /* 게임 데이터 저장 */
     public void SaveGame()
     {
+        // 저장 전에 최신 세션 데이터를 반영
+        SyncSaveWithSession();
+
         string jsonData = JsonUtility.ToJson(saveData);
         File.WriteAllText(saveFilePath, jsonData);
         Debug.Log($"게임이 저장되었습니다. 저장 경로: {saveFilePath}");
@@ -147,8 +192,12 @@ public class DataManager : MonoBehaviour
         {
             // 저장 파일이 존재하면 json 데이터를 로드
             string jsonData = File.ReadAllText(saveFilePath);
-            // json 데이터를 세션 데이터로 변환하여 저장
+            // json 데이터를 데이터 객체로 변환하여 저장
             saveData = JsonUtility.FromJson<SaveData>(jsonData);
+            
+            // 로드 직후 세션 데이터에 반영
+            SyncSessionWithSave();
+            
             Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
         }
         else
@@ -156,6 +205,4 @@ public class DataManager : MonoBehaviour
             Debug.LogWarning($"저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
         }
     }
-
-
 }

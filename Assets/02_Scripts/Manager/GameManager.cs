@@ -85,14 +85,15 @@ public class GameManager : MonoBehaviour
             // 게임 UI의 결과 선택(Pass, Eject) 이벤트
             GameUIController.OnDecideResult -= DecisionResult;
             GameUIController.OnDecideResult += DecisionResult;
+
+            // 씬이 로드될 때마다 스테이지 초기화 (2일차 이상 대응)
+            initializeStage();
         }
     }
 
     private void Start()
     {
-        // 게임 모드 설정 및 초기화 작업 시작
-        currentGameState = GameState.Intro;
-        initializeStage();
+
     }
 
     private void OnDisable()
@@ -107,6 +108,9 @@ public class GameManager : MonoBehaviour
 
         // 세션 데이터 초기화: 기존 데이터 초기화 후 새로 할당 
         DataManager.instance.ClearSessionData();
+        // [수정] 세션 데이터 초기화 직후 저장 데이터로부터 복구 (아이템, 자금 등 보존)
+        DataManager.instance.SyncSessionWithSave();
+        
         Debug.Log("Session Data의 npc 목록 초기화 여부: " + (DataManager.instance.sessionData.npcList.Count == 0 ? "성공" : "실패"));
         // 세션 데이터 주소 참조
         sessionData = DataManager.instance.sessionData;
@@ -123,7 +127,8 @@ public class GameManager : MonoBehaviour
 
         // 인트로 모드로 기본 설정
         currentGameState = GameState.Intro;
-        // 게임 시작: 인트로 대사 코루틴 단 1회 실행
+        // UIManager 초기화 후 상급자 대사 설정
+        UIManager.instance.InitUIManager();
         UIManager.instance.SetSuperiorDialogue();
     }
 
@@ -133,8 +138,10 @@ public class GameManager : MonoBehaviour
         if(currentGameState == GameState.Playing)
         {
             CheckNPCHere();
-            OnPressUIPopupKey();
         }
+        
+        // UI 팝업 키 입력은 언제나 체크 가능
+        OnPressUIPopupKey();
     }
 
     /* 게임 진행 상태를 계속 관리 및 체크: 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작 */
@@ -146,8 +153,6 @@ public class GameManager : MonoBehaviour
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
             // NPC UI 정보 업데이트
             UIManager.instance.UpdateNPCUI();
-            // NPC 채팅 프롬프트 전송 및 대화 시작
-            npcChatManager.SendPrompt();
         }
         AddNPCToQueue();
     }
@@ -167,6 +172,7 @@ public class GameManager : MonoBehaviour
     /* UI 팝업 키 입력 처리 */
     private void OnPressUIPopupKey()
     {
+        // 설정 팝업 (Esc)
         if (Input.GetKeyDown(openSettingKey))
         {
             UIManager.instance.ShowPopup(UIType.Settings);
@@ -179,15 +185,19 @@ public class GameManager : MonoBehaviour
         int _addMoney = DataManager.instance.staticData.addMoney; // 정답 시 추가되는 점수
         if(currentGameState != GameState.Playing) return;
 
+        StaticData staticData = DataManager.instance.staticData;
         CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
-        if((_answer && !nowChar.isFake)||(!_answer && nowChar.isFake))
+        if((_answer && !nowChar.isPass)||(!_answer && nowChar.isPass))
         {
             sessionData.playerMoney += _addMoney;
+            sessionData.heroCaught ++;
+            CalculateTrustPoint(_answer, nowChar.isPass);
             Debug.Log($"Add {_addMoney} Money, Now Money is {sessionData.playerMoney}");
         }
         else
         {
             sessionData.playerMoney -= _addMoney;
+            CalculateTrustPoint(_answer, nowChar.isPass);
             Debug.Log($"Subtract {_addMoney} Money, Now Money is {sessionData.playerMoney}");
         }
 
@@ -199,14 +209,37 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log($"The Game is Over -> Outro 대사 시작");
             currentGameState = GameState.Outro;
+            
+            // 마지막 NPC 대화 종료 후 채팅창 초기화
+            UIManager.instance.ClearChat();
             UIManager.instance.SetSuperiorDialogue();
             return;
+        }
+    }
+
+    /* 정답 여부에 따라 신회도를 계산 */
+    public void CalculateTrustPoint(bool _answer, bool _isPass)
+    {
+        if((_answer))
+        {
+            if(!_isPass)
+                sessionData.trustPoint += DataManager.instance.staticData.addTrustPoint_Demon;
+            else
+                sessionData.trustPoint -= DataManager.instance.staticData.LoseTrustPoint_Human;
+        }
+        else
+        {
+            if(!_isPass)
+                sessionData.trustPoint -= DataManager.instance.staticData.LoseTrustPoint_Demon;
+            else
+                sessionData.trustPoint -= DataManager.instance.staticData.addTrustPoint_Human;
         }
     }
 
     /* 게임 종료시 정산 */
     public void CalculateResult()
     {
+        DataManager.instance.SaveGame();
         SceneController.instance.SettlementSceneLoad();
     }
 

@@ -39,9 +39,9 @@ public class GameUIController : DataConector, IPanelBase
     {
         idCardDisplay.UpdateNPCInfo(); // NPC 정보 업데이트
         
-        // 버튼 이벤트 연결
-        permitButton.onClick.AddListener(((IPanelBase)this).OnPermitButton);
-        manualButton.onClick.AddListener(((IPanelBase)this).OnManualButton);
+        // 버튼 이벤트 연결 (유니티 이벤트 리플렉션 호출 우회를 위한 람다식 사용)
+        permitButton.onClick.AddListener(() => ((IPanelBase)this).OnPermitButton());
+        manualButton.onClick.AddListener(() => ((IPanelBase)this).OnManualButton());
     }
 
     /* Pass 버튼을 눌렀을 시 */

@@ -9,7 +9,8 @@ using UnityEngine;
 public class CharacterData
 {
     public string name;                         // 이름
-    public string race;                         // 종족
+    public string race;                         // 종족(한국어 표시 및 치환용)
+    public RaceTypes raceType;                  // 종족(데이터 매칭용)
     public string position;                     // 지위, 직책
     public string purpose;                      // 출입 목적
     public string idCardImage;                  // ID Card 초상화 이미지
@@ -17,20 +18,9 @@ public class CharacterData
     public IntelligenceLevel intelligence;      // 지능
     public int maxStress;                       // 스트레스
     public string personality;                  // 대화 시의 성격 및 규칙
-    public bool isFake;                         // 가짜인지 여부
+
+    public IdentityTypes npcType;               // NPC 유형
+    public string npcTypeId;                    // NPC 유형 ID
+    public bool isPass;                         // 통과 가능 여부
 }
 
-// identity 변수를 string으로 관리할지 enum(int)으로 관리할지에 대해 보류 중임
-public enum identityType
-{
-    Demon,
-    Human
-}
-
-// 지능 단계에 대한 enum
-public enum IntelligenceLevel
-{
-    Low = 1,
-    Medium = 2,
-    High = 3
-}

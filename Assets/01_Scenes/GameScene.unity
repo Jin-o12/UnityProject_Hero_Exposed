@@ -1365,7 +1365,15 @@ MonoBehaviour:
   openAIClient: {fileID: 0}
   chatUIManager: {fileID: 0}
   npcWindow: {fileID: 0}
-  currentPromptType: 0
+  commonPrompt: {fileID: 0}
+  npcTypePrompts:
+  - {fileID: 0}
+  racePrompts: []
+  dailyMemoPrompts: []
+  commonPromptFilePath: Data/Prompt/CommonPrompt
+  npcTypePromptFilePath: Data/Prompt/NPC
+  racePromptFilePath: Data/Prompt/Race
+  dailyMemoPromptPath: Data/Prompt/Memo
 --- !u!1 &355053851
 GameObject:
   m_ObjectHideFlags: 0

@@ -54,8 +54,24 @@ public class ChatUIManager : DataConector
     {
         // 답변이 도착 했으므로 대기 상태 해제
         SetIsWaiting(false);
+        
+        // 데이터 유효성 검사
+        if (sessionData == null || sessionData.chatHistory == null || sessionData.chatHistory.Count == 0)
+        {
+            Debug.LogWarning("[ChatUIManager] 업데이트할 채팅 기록이 없습니다.");
+            return;
+        }
+
         // 대화 기록에서 가장 최근 메시지 가져오기
         Message latestMessage = sessionData.chatHistory[^1];
+        
+        // 인덱스 범위 체크
+        if (sessionData.npcList == null || sessionData.nowNpcIdx >= sessionData.npcList.Count)
+        {
+            Debug.LogWarning("[ChatUIManager] 유효하지 않은 NPC 인덱스입니다.");
+            return;
+        }
+
         // 현재 NPC 이름 가져오기
         string npcName = sessionData.npcList[sessionData.nowNpcIdx].name;
         // 새로운 메시지를 채팅창에 추가
@@ -67,6 +83,13 @@ public class ChatUIManager : DataConector
     {
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {message}\n";
+    }
+
+    /* 채팅창 초기화 */
+    public void ClearChat()
+    {
+        if (chatDisplayText != null)
+            chatDisplayText.text = "";
     }
 
     /* 엔터 키 입력시 플레이어가 입력한 채팅 내용을 받아 세션 데이터에 전송*/

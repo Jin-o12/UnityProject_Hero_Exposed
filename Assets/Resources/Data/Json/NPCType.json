@@ -13,7 +13,7 @@
         {
             "TypeID": "T_SMUGGLER",
             "TypeName": "뇌물꾼",
-            "IsPass": true
+            "IsPass": false
         },
         {
             "TypeID": "T_INSPECTOR",

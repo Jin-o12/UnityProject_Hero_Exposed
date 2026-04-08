@@ -62,10 +62,7 @@ public class UIManager : MonoBehaviour
     {
         // 유니티 내장 씬 로드 이벤트
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
-        
     }
-
-    
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -92,16 +89,13 @@ public class UIManager : MonoBehaviour
             MainUIController.OnSettingRequested += ShowPopup;
         }
 
+        // 패널 공통 팝업 이벤트 연결
+        IPanelBase.OnPopupRequested -= ShowPopup;
+        IPanelBase.OnPopupRequested += ShowPopup;
+
         // 팝업 닫기 이벤트
         IPopupBase.OnClosePopupRequested -= ClosePopup;
-        IPopupBase.OnClosePopupRequested += ClosePopup;
-
-        
-    }
-
-    private void Start()
-    {
-        
+        IPopupBase.OnClosePopupRequested += ClosePopup;   
     }
 
     private void OnDisable()
@@ -126,9 +120,14 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    /* 상관 대사 출력 */
+    /* 상급자 대사 출력 */
     public void SetSuperiorDialogue()
     {
+        // 씬 내 컴포넌트 재참조
+        chatUIManager = FindFirstObjectByType<ChatUIManager>();
+        npcWindow = FindFirstObjectByType<NPCWindow>();
+        gameUIController = FindFirstObjectByType<GameUIController>();
+
         chatUIManager.SetIsWaiting(true);   // 대사 출력 시작 시 입력 대기 상태로 전환
         chatUIManager.IsChatDisable(true);  // 채팅창 비활성화
 
@@ -140,7 +139,7 @@ public class UIManager : MonoBehaviour
         // StaticData에서 대사 가져오기 상관 대사 로그 가져오기
         SuperiorLogData superiorLogs = LoadSuperiorLog.instance.GetSuperiorLog(today, log);
 
-        if(superiorLogs != null)
+        if(superiorLogs != null && superiorLogs.Dialogue.Count > 0)
         {
             // 상관 스텐딩 일러스트 가져와서 출력
             SpriteAtlas superiorImage = Resources.Load<SpriteAtlas>($"Data/Character/Superior");
@@ -152,61 +151,56 @@ public class UIManager : MonoBehaviour
         else
         {
             //Debug.Log("Intro 대사 없음 -> 게임 시작 (Playing State)");
-            chatUIManager.SetIsWaiting(false); // 대사 출력이 끝났으므로 입력 대기 상태 해제
-            chatUIManager.IsChatDisable(false);  // 채팅창 활성화
+            EndSuperiorDialogue();
+        }
+    }
+
+    /* 상급자 대사 종료 처리 공통 로직 */
+    private void EndSuperiorDialogue()
+    {
+        chatUIManager.SetIsWaiting(false); 
+        chatUIManager.IsChatDisable(false);  
+
+        if (GameManager.instance.currentGameState == GameState.Intro)
+        {
             GameManager.instance.ChangeGameState(GameState.Playing);
+            // 상급자 대사 종료 직후, 첫 번째 NPC 등장
+            UpdateNPCUI();
+        }
+        else if (GameManager.instance.currentGameState == GameState.Outro)
+        {
+            GameManager.instance.CalculateResult();
         }
     }
 
     /* 상관 대사 출력 코루틴 */
     IEnumerator ShowDialogueWithDelay(SuperiorLogData logs)
     {
-        //Debug.Log($"상관 대사 출력 시작, 총 {logs.Dialogue.Count}개의 대사가 있습니다.");
-        // 대사가 있는 상황에서만 대사 출력 로직 실행
-        if(logs.Dialogue != null && logs.Dialogue.Count != 0)
+        foreach (var log in logs.Dialogue)
         {
-            foreach (var log in logs.Dialogue)
-            {
-                // 대사 출력 로직 구현
-                Debug.Log($"상관 대사 출력: {log}");
-                chatUIManager.UpdateChatMessage("상관", log);
+            // 대사 출력 로직 구현
+            chatUIManager.UpdateChatMessage("상관", log);
 
-                // 무한 루프(while)로 인한 유니티 프리징 방지! 마우스 클릭 이벤트를 yield return으로 대기
-                yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Return));
-                
-                // 한 번 클릭에 여러 대사가 넘어가는 것을 막기 위해 한 프레임 쉼
-                yield return null;
-            }
+            // 마우스 클릭 또는 엔터 키 이벤트를 대기
+            yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Return));
+            
+            yield return null;
         }
         
-        // 모든 대사 출력이 끝나면 게임 상태를 변경
-        if (GameManager.instance.currentGameState == GameState.Intro)
-        {
-            Debug.Log("Intro 대사 종료 -> 게임 시작 (Playing State)");
-            chatUIManager.SetIsWaiting(false); // 대사 출력이 끝났으므로 입력 대기 상태 해제
-            chatUIManager.IsChatDisable(false);  // 채팅창 활성화
-            GameManager.instance.ChangeGameState(GameState.Playing);
-
-            // 상급자 대사 종료 직후, 첫 번째 대기 중인 NPC의 일러스트 및 프롬프트를 띄우기 위해 명시적으로 호출
-            UpdateNPCUI();
-        }
-        else if (GameManager.instance.currentGameState == GameState.Outro)
-        {
-            Debug.Log("Outro 대사 종료 -> 정산 화면으로 이동");
-            GameManager.instance.CalculateResult();
-        }
+        EndSuperiorDialogue();
     }
 
     public void UpdateNPCUI()
     {
+        if (DataManager.instance.sessionData.nowNpcInfo == null) return;
+
         // 현재 대화하고 있는 NPC의 일러스트 업데이트
         npcWindow.SetNPCImage();
         // 게임 NPC UI 초기화
         gameUIController.InitPanel();           
-        // NPC 채팅 프롬프트 전송 및 대화 시작
-        NPCChatManager.Instance.SendPrompt();            
-        // NPC 채팅 정보 업데이트 후 입력 대기 상태로 전환
+        // NPC 채팅 UI 초기화 및 대화 시작 (이곳에서 SendPrompt 호출)
         chatUIManager.InitAIChat(DataManager.instance.sessionData);
+        NPCChatManager.Instance.SendPrompt();            
     }
 
     /* 팝업 출력 */
@@ -254,5 +248,11 @@ public class UIManager : MonoBehaviour
             if (UIflowStack.Count > 0)
                 UIflowStack.Peek().SetActive(true);
         }
+    }
+    /* 채팅창 초기화 */
+    public void ClearChat()
+    {
+        if (chatUIManager != null)
+            chatUIManager.ClearChat();
     }
 }
