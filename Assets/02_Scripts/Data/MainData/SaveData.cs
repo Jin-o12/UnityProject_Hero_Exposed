@@ -19,7 +19,10 @@ public class SaveData
     public int TotalHeroCaught;         // 영웅 검거 수
     public int TotalWrongDecision;      // 오판 수
     public int GameClearCount;          // 게임 클리어 수
-    
+
+    // [추가] 플레이어 보유 데이터 (이름 형식으로 저장)
+    public List<string> playerItemNames; // 보유 아이템 이름 리스트
+
     // 세이브 기능이 없기 때문에 실행시 초기화 하는 것으로 임시 설정
     public SaveData()
     {
@@ -30,5 +33,7 @@ public class SaveData
         TotalHeroCaught = 0;
         TotalWrongDecision = 0;
         GameClearCount = 0;
+
+        playerItemNames = new List<string>();
     }
 }

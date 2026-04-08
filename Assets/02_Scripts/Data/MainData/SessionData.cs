@@ -41,10 +41,10 @@ public class SessionData
         nowNpcInfo = null;                              // 현재 NPC 정보
         chatHistory = new List<Message>();              // NPC와의 대화 기록
 
-        playerMoney = 1000;                             // 초기 자금
-        trustPoint = 0;                                 // 초기 신뢰 포인트
-        slushFund = 0;                                  // 초기 비자금
-        heroCaught = 0;                                 // 초기 영웅 검거 수
+        playerMoney = 1000;                             // 세션 자금
+        trustPoint = 0;                                 // 세션 신뢰 포인트
+        slushFund = 0;                                  // 세션 비자금
+        heroCaught = 0;                                 // 세션 영웅 검거 수
 
         maxInventorySize = 3;                           // 인벤토리 최대 크기 설정
         playerItems = new ItemData[maxInventorySize];   // 플레이어가 보유한 아이템 리스트 초기화

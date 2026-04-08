@@ -123,7 +123,7 @@ public class ItemManager : MonoBehaviour
                 npcChatManager.IncreaseStressThreshold(item.effectValue);
                 break;
             case ItemEffectType.RevealTruth:
-                Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isFake: {DataManager.instance.sessionData.nowNpcInfo.isFake}");
+                Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isPass: {DataManager.instance.sessionData.nowNpcInfo.isPass}");
                 break;
             case ItemEffectType.AddWorkTime:
                 DataManager.instance.sessionData.maxNpcNum += item.effectValue; // 아이템 효과만큼 최대 NPC 수 증가

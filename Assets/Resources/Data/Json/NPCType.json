@@ -1,0 +1,24 @@
+{
+    "NPCTypePool": [
+        {
+            "TypeID": "T_DEMON",
+            "TypeName": "마족",
+            "IsPass": true
+        },
+        {
+            "TypeID": "T_HUMAN",
+            "TypeName": "인간",
+            "IsPass": false
+        },
+        {
+            "TypeID": "T_SMUGGLER",
+            "TypeName": "뇌물꾼",
+            "IsPass": false
+        },
+        {
+            "TypeID": "T_INSPECTOR",
+            "TypeName": "감사관",
+            "IsPass": true
+        }
+    ]
+}

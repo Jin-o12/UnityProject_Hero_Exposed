@@ -46,7 +46,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cac54e4b9eaca04d9774b63d611e696, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  npcDataPath: Data/Json/PersonInfo
+  npcInfoPath: Data/Json/NPCData
+  npcTypePath: Data/Json/NPCType
 --- !u!114 &4584748773779157577
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -12,12 +12,9 @@ using UnityEngine.U2D;
 
 public class GameUIController : DataConector, IPanelBase
 {
-    [Header("UI Elements")]
-    [SerializeField] private TMP_Text npcNameInfo; // NPC 정보 표시하는 텍스트
-    //[SerializeField] private Image npcStandingImage; // NPC 스텐딩 이미지
-
     [Header("Components")]
     [SerializeField] private MenualPopup menualPopup;
+    [ SerializeField] private IDCardDisplay idCardDisplay;
 
     [Header("Buttons")]
     [SerializeField] private Button permitButton; // 출입 증명서 버튼
@@ -26,18 +23,30 @@ public class GameUIController : DataConector, IPanelBase
     /// Event ///
     public static Action<bool> OnDecideResult; // 감정 표현 변경 이벤트
 
-    
-
-    private void Start()
+    public void Awake()
     {
-        permitButton.onClick.AddListener(((IPanelBase)this).OnPermitButton);
-        manualButton.onClick.AddListener(((IPanelBase)this).OnManualButton);
+        menualPopup = FindObjectOfType<MenualPopup>();
+        idCardDisplay = FindObjectOfType<IDCardDisplay>();
+    }
+
+    public void Start()
+    {
+        
+    }
+
+    /* 인게임 UI 패널 초기화 */
+    public void InitPanel()
+    {
+        idCardDisplay.UpdateNPCInfo(); // NPC 정보 업데이트
+        
+        // 버튼 이벤트 연결 (유니티 이벤트 리플렉션 호출 우회를 위한 람다식 사용)
+        permitButton.onClick.AddListener(() => ((IPanelBase)this).OnPermitButton());
+        manualButton.onClick.AddListener(() => ((IPanelBase)this).OnManualButton());
     }
 
     /* Pass 버튼을 눌렀을 시 */
     public void OnPassButton()
     {
-        Debug.Log("Pass 버튼이 눌렸습니다.");
         OnDecideResult?.Invoke(true);
     }
 
@@ -47,15 +56,5 @@ public class GameUIController : DataConector, IPanelBase
         OnDecideResult?.Invoke(false);
     }
 
-    /* NPC 정보 업데이트 */
-    public void UpdateNPCInfo()
-    {
-        CharacterData npcInfo = GetSessionData().nowNpcInfo; // 현재 NPC 정보 가져오기
-        npcNameInfo.text = $"Name: {npcInfo.idCard.name}\nRace: {npcInfo.idCard.race}\nPosition: {npcInfo.idCard.position}";
-
-        //loadedAtlas = Resources.Load<SpriteAtlas>(npcInfo.standingImage); // 스텐딩 이미지 업데이트
-
     
-        // 출입 허가증 업데이트
-    }
 }

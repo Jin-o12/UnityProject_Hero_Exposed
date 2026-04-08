@@ -5,8 +5,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.U2D;
 
 public class UIManager : MonoBehaviour
 {
@@ -26,6 +28,10 @@ public class UIManager : MonoBehaviour
 
     [Header("Components")]
     [SerializeField] private MenualPopup menualPopup;         // 메뉴얼 팝업 레퍼런스
+    [SerializeField] private ChatUIManager chatUIManager;
+    [SerializeField] private GameUIController gameUIController;
+    [SerializeField] private ItemTableUI itemTableUI;
+    [SerializeField] private NPCWindow npcWindow;
 
     /* 각 UI를 Enum으로 구분하고 생성, 생성된 UI들을 Dictionary로 찾아 Stack에 기록하여 UI 흐름을 관리함 */
     [Header("UI Popups Setup")]
@@ -56,39 +62,145 @@ public class UIManager : MonoBehaviour
     {
         // 유니티 내장 씬 로드 이벤트
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
 
-        // 메인 화면 UI 이벤트
-        MainUIController.OnSettingRequested += ShowPopup;
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if(scene.name == "GameScene")
+        {
+            chatUIManager = FindFirstObjectByType<ChatUIManager>();
+            gameUIController = FindFirstObjectByType<GameUIController>();
+            itemTableUI = FindFirstObjectByType<ItemTableUI>();
+            npcWindow = FindFirstObjectByType<NPCWindow>();
+
+            // 게임 씬 로드 시 UI 초기화
+            InitUIManager();
+        }
+
+        // 씬이 다시 로드될 때 파괴된 팝업 오브젝트들에 대한 레퍼런스 초기화
+        UIDictionary.Clear();
+        UIflowStack.Clear();
+
+        if (scene.name == "MainScene")
+        {
+            // 게임 씬 로드 시 UI 이벤트 초기화
+            // 메인 화면 UI 이벤트
+            MainUIController.OnSettingRequested -= ShowPopup;
+            MainUIController.OnSettingRequested += ShowPopup;
+        }
+
+        // 패널 공통 팝업 이벤트 연결
+        IPanelBase.OnPopupRequested -= ShowPopup;
+        IPanelBase.OnPopupRequested += ShowPopup;
 
         // 팝업 닫기 이벤트
-        IPopupBase.OnClosePopupRequested += ClosePopup;
+        IPopupBase.OnClosePopupRequested -= ClosePopup;
+        IPopupBase.OnClosePopupRequested += ClosePopup;   
     }
 
     private void OnDisable()
     {
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    /* 씬 로드 시 UI 초기화 */
+    public void InitUIManager()
+    {
+        if(SceneManager.GetActiveScene().name == "MainScene")
+        {
+            // 메인 화면 UI 초기화
+            MainUIController mainUI = FindObjectOfType<MainUIController>();
+        }
+        else if (SceneManager.GetActiveScene().name == "GameScene")
+        {
+            // 채팅 UI 초기화 및 AI 대기 상태 초기화
+            chatUIManager.InitAIChat(DataManager.instance.sessionData);
+            // 아이템 테이블 UI 초기화
+            itemTableUI.Initialize(DataManager.instance.sessionData.playerItems);
+        }
+    }
+
+    /* 상급자 대사 출력 */
+    public void SetSuperiorDialogue()
+    {
+        // 씬 내 컴포넌트 재참조
+        chatUIManager = FindFirstObjectByType<ChatUIManager>();
+        npcWindow = FindFirstObjectByType<NPCWindow>();
+        gameUIController = FindFirstObjectByType<GameUIController>();
+
+        chatUIManager.SetIsWaiting(true);   // 대사 출력 시작 시 입력 대기 상태로 전환
+        chatUIManager.IsChatDisable(true);  // 채팅창 비활성화
+
+        // 오늘 날짜 가져오기
+        int today = DataManager.instance.saveData.DayState;
+        // Intro면 시작 대사, Outro면 종료 대사
+        int log = GameManager.instance.currentGameState == GameState.Intro ? 1 : 2;
         
-        MainUIController.OnSettingRequested -= ShowPopup;
+        // StaticData에서 대사 가져오기 상관 대사 로그 가져오기
+        SuperiorLogData superiorLogs = LoadSuperiorLog.instance.GetSuperiorLog(today, log);
 
-        IPopupBase.OnClosePopupRequested -= ClosePopup;
+        if(superiorLogs != null && superiorLogs.Dialogue.Count > 0)
+        {
+            // 상관 스텐딩 일러스트 가져와서 출력
+            SpriteAtlas superiorImage = Resources.Load<SpriteAtlas>($"Data/Character/Superior");
+            npcWindow.SetNPCImage(superiorImage);
+
+            // 상관 대사 리스트를 코루틴으로 넘겨줌
+            StartCoroutine(ShowDialogueWithDelay(superiorLogs));
+        }
+        else
+        {
+            //Debug.Log("Intro 대사 없음 -> 게임 시작 (Playing State)");
+            EndSuperiorDialogue();
+        }
     }
 
-    private void Start()
+    /* 상급자 대사 종료 처리 공통 로직 */
+    private void EndSuperiorDialogue()
     {
-        MenualPopup menualPopup = FindObjectOfType<MenualPopup>();
+        chatUIManager.SetIsWaiting(false); 
+        chatUIManager.IsChatDisable(false);  
+
+        if (GameManager.instance.currentGameState == GameState.Intro)
+        {
+            GameManager.instance.ChangeGameState(GameState.Playing);
+            // 상급자 대사 종료 직후, 첫 번째 NPC 등장
+            UpdateNPCUI();
+        }
+        else if (GameManager.instance.currentGameState == GameState.Outro)
+        {
+            GameManager.instance.CalculateResult();
+        }
     }
 
-    private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    /* 상관 대사 출력 코루틴 */
+    IEnumerator ShowDialogueWithDelay(SuperiorLogData logs)
     {
-        // 씬이 다시 로드될 때 파괴된 팝업 오브젝트들에 대한 레퍼런스 초기화
-        UIDictionary.Clear();
-        UIflowStack.Clear();
+        foreach (var log in logs.Dialogue)
+        {
+            // 대사 출력 로직 구현
+            chatUIManager.UpdateChatMessage("상관", log);
+
+            // 마우스 클릭 또는 엔터 키 이벤트를 대기
+            yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Return));
+            
+            yield return null;
+        }
+        
+        EndSuperiorDialogue();
     }
 
-    private void IntroGameUILoad()
+    public void UpdateNPCUI()
     {
-        if (menualPopup != null)
-            menualPopup.InitPagesText(DataManager.instance.staticData.menualData);
+        if (DataManager.instance.sessionData.nowNpcInfo == null) return;
+
+        // 현재 대화하고 있는 NPC의 일러스트 업데이트
+        npcWindow.SetNPCImage();
+        // 게임 NPC UI 초기화
+        gameUIController.InitPanel();           
+        // NPC 채팅 UI 초기화 및 대화 시작 (이곳에서 SendPrompt 호출)
+        chatUIManager.InitAIChat(DataManager.instance.sessionData);
+        NPCChatManager.Instance.SendPrompt();            
     }
 
     /* 팝업 출력 */
@@ -136,5 +248,11 @@ public class UIManager : MonoBehaviour
             if (UIflowStack.Count > 0)
                 UIflowStack.Peek().SetActive(true);
         }
+    }
+    /* 채팅창 초기화 */
+    public void ClearChat()
+    {
+        if (chatUIManager != null)
+            chatUIManager.ClearChat();
     }
 }

@@ -9,7 +9,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PromptText", menuName = "AIPrompt/PromptText", order = 1)]
 public class PromptText : ScriptableObject
 {
-    public PromptType promptType; // 프롬프트 유형 (악마 또는 인간)
+    public IdentityTypes promptType; // 프롬프트 유형 (악마 또는 인간)
 
     [TextArea(5, 20)]
     public string chatRulePrompt; // 고정 대화 규칙 프롬프트
@@ -25,17 +25,49 @@ public class PromptText : ScriptableObject
     public string npcInfoFormat; // NPC 정보 양식 프롬프트
 
     [Header("감정/능력치 프롬프트 설정")]
-    [Tooltip("지능 수치에 따른 대사 (수치가 낮은 것부터 오름차순으로 입력하세요. 예: 30, 50, 70, 999)")]
-    public List<StatConditionPrompt> intelligencePrompts;
+    [Tooltip("지능 수치에 따른 대사")]
+    public List<StatIntelligencePrompt> intelligencePrompts = new List<StatIntelligencePrompt>();
+
     [Tooltip("압박감 비율에 따른 대사 (비율이 높은 것부터 내림차순으로 입력하세요. 예: 0.8, 0.5, 0.3, 0)")]
-    public List<StatConditionPrompt> stressPrompts;
+    public List<StatStressPrompt> stressPrompts;
+
+    /* IntelligenceLevel Enum의 갯수만큼 리스트를 자동 생성/유지 */
+    private void OnValidate()
+    {
+        System.Array enumValues = System.Enum.GetValues(typeof(IntelligenceLevel));
+        if (intelligencePrompts.Count != enumValues.Length)
+        {
+            List<StatIntelligencePrompt> oldList = new List<StatIntelligencePrompt>(intelligencePrompts);
+            intelligencePrompts.Clear();
+            
+            foreach (IntelligenceLevel level in enumValues)
+            {
+                int index = oldList.FindIndex(x => x.level == level);
+                if (index >= 0)
+                    intelligencePrompts.Add(oldList[index]); // 기존 데이터가 있다면 유지
+                else
+                    intelligencePrompts.Add(new StatIntelligencePrompt { level = level, promptText = "" }); // 없다면 새로 추가
+            }
+        }
+    }
+}
+
+// 지능 조건에 대한 프롬프트 구조체
+[System.Serializable]
+public struct StatIntelligencePrompt
+{
+    [Tooltip("지능 수치 기준")]
+    public IntelligenceLevel level;
+     
+    [TextArea(2, 4)]
+    public string promptText;
 }
 
 // 수치 조건과 프롬프트 텍스트를 묶어줄 구조체 선언
 [System.Serializable]
-public struct StatConditionPrompt
+public struct StatStressPrompt
 {
-    [Tooltip("기준 수치 (지능은 이 수치 이하일 때, 압박감은 이 비율 이상일 때)")]
+    [Tooltip("압박감 기준 수치 (해당 비율 이상일 때)")]
     public float threshold;
     public EmotionType emotionType; // 현재 상태에 대한 감정 유형
     [TextArea(2, 4)]

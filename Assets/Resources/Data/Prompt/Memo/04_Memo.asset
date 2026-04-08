@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 054a401eefdd7d444964aadd6098305b, type: 3}
+  m_Name: 04_Memo
+  m_EditorClassIdentifier: 
+  memoDescription: 
+  realMemoContent: "[\uB9C8\uC655\uB2D8 \uD0C4\uC0DD\uC77C \uAE30\uB150 \uAC15\uC81C
+    \uBAA8\uAE08] \uB9C8\uC655 \uD68C\uC7A5\uB2D8 \uC0DD\uC2E0 \uC120\uBB3C \uB9C8\uB828\uC744
+    \uC704\uD55C \uC6D4\uAE09 10% \uAC15\uC81C \uACF5\uC81C. \uBD88\uB9CC \uD45C\uCD9C
+    \uC2DC \uC778\uC0AC \uBD88\uC774\uC775."
+  fakeMemoContent: "\uB9C8\uC655, \uB3C8, \uC0DD\uC77C"
