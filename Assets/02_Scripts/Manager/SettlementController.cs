@@ -207,6 +207,7 @@ public class SettlementController : MonoBehaviour
         Debug.Log("퇴근을 선택했습니다. 다음 일자로 넘어갑니다...");
         DataManager.instance.sessionData.playerMoney += calculatedTotal;
 
+        // 다음 일자 넘어가기 전에 이전 일차 정보 자동 세이브
         SaveData saveData = DataManager.instance.saveData;
         SessionData session = DataManager.instance.sessionData;
 
@@ -221,7 +222,6 @@ public class SettlementController : MonoBehaviour
         saveData.trustPoint += session.trustPoint;
         saveData.TotalHeroCaught += session.heroCaught;
         saveData.DayState++;
-        DataManager.instance.sessionData.DayState++; 
 
         DataManager.instance.SaveGame();
         SceneManager.LoadScene(nextSceneName); 

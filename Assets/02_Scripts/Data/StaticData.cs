@@ -1,22 +1,27 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class StaticData
 {
     public int normalModeDate;
+    public int addMoney;                            // 자금 추가량
 
     public List<ItemData> itemDataList;             // 아이템 데이터 리스트
     public List<MemoData> memoDataList;             // 메모 데이터 리스트
     public MenualData menualData;                   // 매뉴얼 데이터
+    public List<SuperiorLogData> superiorLogs;      // 상관 대사 로그 리스트
 
     /* 생성자 */
     public StaticData()
     {
-        normalModeDate = 2;
+        normalModeDate = 5;
+        addMoney = 100;
 
         itemDataList = new List<ItemData>();
         memoDataList = new List<MemoData>();
+        superiorLogs = new List<SuperiorLogData>();
     }
 
     /* 아이템 이름으로 검색 */

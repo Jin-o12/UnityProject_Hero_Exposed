@@ -34,7 +34,8 @@ public class SessionData
 
     public SessionData()
     {
-        maxNpcNum = 0;                                  // 스테이지 당 게임 내 등장하는 인물 수
+        npcList = new List<CharacterData>();            // 현재 게임에 존재하는 npc 목록 초기화
+        maxNpcNum = 5;                                  // 스테이지 당 게임 내 등장하는 인물 수
 
         nowNpcIdx = 0;                                  // 현재 NPC 인덱스
         nowNpcInfo = null;                              // 현재 NPC 정보
@@ -43,7 +44,6 @@ public class SessionData
         playerMoney = 1000;                             // 초기 자금
         trustPoint = 0;                                 // 초기 신뢰 포인트
         slushFund = 0;                                  // 초기 비자금
-        DayState = 1;                                   // 초기 일자
         heroCaught = 0;                                 // 초기 영웅 검거 수
 
         maxInventorySize = 3;                           // 인벤토리 최대 크기 설정
