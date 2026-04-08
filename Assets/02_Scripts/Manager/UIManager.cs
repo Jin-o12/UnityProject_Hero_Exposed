@@ -75,6 +75,9 @@ public class UIManager : MonoBehaviour
             gameUIController = FindFirstObjectByType<GameUIController>();
             itemTableUI = FindFirstObjectByType<ItemTableUI>();
             npcWindow = FindFirstObjectByType<NPCWindow>();
+
+            // 게임 씬 로드 시 UI 초기화
+            InitUIManager();
         }
 
         // 씬이 다시 로드될 때 파괴된 팝업 오브젝트들에 대한 레퍼런스 초기화
@@ -93,8 +96,7 @@ public class UIManager : MonoBehaviour
         IPopupBase.OnClosePopupRequested -= ClosePopup;
         IPopupBase.OnClosePopupRequested += ClosePopup;
 
-        // 게임 씬 로드 시 UI 초기화
-        InitUIManager();
+        
     }
 
     private void Start()
@@ -149,7 +151,7 @@ public class UIManager : MonoBehaviour
         }
         else
         {
-            Debug.Log("Intro 대사 없음 -> 게임 시작 (Playing State)");
+            //Debug.Log("Intro 대사 없음 -> 게임 시작 (Playing State)");
             chatUIManager.SetIsWaiting(false); // 대사 출력이 끝났으므로 입력 대기 상태 해제
             chatUIManager.IsChatDisable(false);  // 채팅창 활성화
             GameManager.instance.ChangeGameState(GameState.Playing);
@@ -199,9 +201,7 @@ public class UIManager : MonoBehaviour
     {
         // 현재 대화하고 있는 NPC의 일러스트 업데이트
         npcWindow.SetNPCImage();
-        // NPC UI 정보 업데이트
-        gameUIController.UpdateNPCInfo();
-        // 게임 NPC UI 초기화  
+        // 게임 NPC UI 초기화
         gameUIController.InitPanel();           
         // NPC 채팅 프롬프트 전송 및 대화 시작
         NPCChatManager.Instance.SendPrompt();            

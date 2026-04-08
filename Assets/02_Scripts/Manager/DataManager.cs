@@ -129,7 +129,7 @@ public class DataManager : MonoBehaviour
     public void ClearSessionData()
     {
         sessionData = new SessionData();
-        Debug.Log("세션 데이터가 초기화되었습니다.");
+        //Debug.Log("세션 데이터가 초기화되었습니다.");
     }
 
     /* 게임 데이터 저장 */

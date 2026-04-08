@@ -13,6 +13,13 @@ public class PermitPopup : DataConector, IPopupBase
     [Header("UI References")]
     [SerializeField] private Button closeButton;        // 창 닫기 버튼
 
+    [Header("Components")]
+    [SerializeField] private Image npcIdCardImage;      // NPC ID 카드 이미지
+    [SerializeField] private Text npcNameText;         // NPC 이름 텍스트
+    [SerializeField] private Text npcRaceText;         // NPC 종족 텍스트
+    [SerializeField] private Text npcPositionText;     // NPC 직책 텍스트
+    [SerializeField] private Text npcPurposeText;      // NPC 출입 목적 텍스트
+
     void Start()
     {
         closeButton.onClick.AddListener(OnClickClose);

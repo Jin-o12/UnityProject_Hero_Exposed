@@ -76,7 +76,6 @@ public class GameManager : MonoBehaviour
 
             // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
             npcChatManager = FindFirstObjectByType<NPCChatManager>();
-            
             npcWindow = FindFirstObjectByType<NPCWindow>();
 
             // 세션 데이터 주소 참조
@@ -104,8 +103,11 @@ public class GameManager : MonoBehaviour
     /* 스테이지 시작 시 초기화 작업 */
     public void initializeStage()
     {
+        //Debug.Log("Stage Initialization Started");
+
         // 세션 데이터 초기화: 기존 데이터 초기화 후 새로 할당 
         DataManager.instance.ClearSessionData();
+        Debug.Log("Session Data의 npc 목록 초기화 여부: " + (DataManager.instance.sessionData.npcList.Count == 0 ? "성공" : "실패"));
         // 세션 데이터 주소 참조
         sessionData = DataManager.instance.sessionData;
 

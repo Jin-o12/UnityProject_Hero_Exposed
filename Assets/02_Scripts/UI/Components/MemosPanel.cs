@@ -62,7 +62,7 @@ public class MemosPanel : DataConector
         // 오늘 일자
         int todayDate = GetSaveData().DayState;
 
-        Debug.Log($"메모 데이터 {memoDataList.Count}개, 오늘 일자: {todayDate}");
+        //Debug.Log($"메모 데이터 {memoDataList.Count}개, 오늘 일자: {todayDate}");
         // 가져온 메모지 내용을 메모 패널의 콘텐츠 영역에 띄움
         for (int i = 0; i < memoDataList.Count; i++)
         {

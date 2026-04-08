@@ -12,11 +12,9 @@ using UnityEngine.U2D;
 
 public class GameUIController : DataConector, IPanelBase
 {
-    [Header("UI Elements")]
-    [SerializeField] private TMP_Text npcNameInfo; // NPC 정보 표시하는 텍스트
-
     [Header("Components")]
     [SerializeField] private MenualPopup menualPopup;
+    [ SerializeField] private IDCardDisplay idCardDisplay;
 
     [Header("Buttons")]
     [SerializeField] private Button permitButton; // 출입 증명서 버튼
@@ -25,10 +23,22 @@ public class GameUIController : DataConector, IPanelBase
     /// Event ///
     public static Action<bool> OnDecideResult; // 감정 표현 변경 이벤트
 
+    public void Awake()
+    {
+        menualPopup = FindObjectOfType<MenualPopup>();
+        idCardDisplay = FindObjectOfType<IDCardDisplay>();
+    }
+
+    public void Start()
+    {
+        
+    }
+
+    /* 인게임 UI 패널 초기화 */
     public void InitPanel()
     {
-        UpdateNPCInfo(); // NPC 정보 업데이트
-
+        idCardDisplay.UpdateNPCInfo(); // NPC 정보 업데이트
+        
         // 버튼 이벤트 연결
         permitButton.onClick.AddListener(((IPanelBase)this).OnPermitButton);
         manualButton.onClick.AddListener(((IPanelBase)this).OnManualButton);
@@ -37,7 +47,6 @@ public class GameUIController : DataConector, IPanelBase
     /* Pass 버튼을 눌렀을 시 */
     public void OnPassButton()
     {
-        Debug.Log("Pass 버튼이 눌렸습니다.");
         OnDecideResult?.Invoke(true);
     }
 
@@ -47,12 +56,5 @@ public class GameUIController : DataConector, IPanelBase
         OnDecideResult?.Invoke(false);
     }
 
-    /* NPC 정보 업데이트 */
-    public void UpdateNPCInfo()
-    {
-        CharacterData npcInfo = GetSessionData()?.nowNpcInfo; // 현재 NPC 정보 가져오기
-        npcNameInfo.text = $"Name: {npcInfo.name}\nRace: {npcInfo.race}\nPosition: {npcInfo.position}";
     
-        // 출입 허가증 업데이트
-    }
 }
