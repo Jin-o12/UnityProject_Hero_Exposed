@@ -18,7 +18,6 @@ public class SaveData
     public int TotalBribe;              // 비자금
     public int TotalHeroCaught;         // 영웅 검거 수
     public int TotalWrongDecision;      // 오판 수
-    public int GameClearCount;          // 게임 클리어 수
 
     // [추가] 플레이어 보유 데이터 (이름 형식으로 저장)
     public List<string> playerItemNames; // 보유 아이템 이름 리스트
@@ -32,7 +31,6 @@ public class SaveData
         TotalBribe = 0;
         TotalHeroCaught = 0;
         TotalWrongDecision = 0;
-        GameClearCount = 0;
 
         playerItemNames = new List<string>();
     }

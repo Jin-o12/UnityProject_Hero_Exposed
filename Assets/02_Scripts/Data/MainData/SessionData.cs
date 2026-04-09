@@ -24,16 +24,20 @@ public class SessionData
     [Header("게임 진행에 필요한 정보: 한 세션에서만 사용 되는 데이터")]
     [SerializeField] public int DayState;                       // 현재 스테이지
     [SerializeField] public int heroCaught;                     // 영웅 검거 수
+    [SerializeField] public int wrongDecision;                  // 오판 수
 
     [Header("플레이어 데이터: 게임 전체에 걸쳐 유지되는 데이터")]
-    [SerializeField] public ItemData[] playerItems;         // 플레이어가 보유한 아이템 리스트
+    [SerializeField] public ItemData[] playerItems;             // 플레이어가 보유한 아이템 리스트
     [SerializeField] public readonly int maxInventorySize;      // 인벤토리 최대 크기
     [SerializeField] public int playerMoney;                    // 보유 자금
     [SerializeField] public int trustPoint;                     // 현재 신뢰 포인트
     [SerializeField] public int slushFund;                      // 현재 비자금
+    
 
     public SessionData()
     {
+        DayState = 1;
+
         npcList = new List<CharacterData>();            // 현재 게임에 존재하는 npc 목록 초기화
         maxNpcNum = 5;                                  // 스테이지 당 게임 내 등장하는 인물 수
 
@@ -41,7 +45,7 @@ public class SessionData
         nowNpcInfo = null;                              // 현재 NPC 정보
         chatHistory = new List<Message>();              // NPC와의 대화 기록
 
-        playerMoney = 1000;                             // 세션 자금
+        playerMoney = 0;                                // 세션 자금
         trustPoint = 0;                                 // 세션 신뢰 포인트
         slushFund = 0;                                  // 세션 비자금
         heroCaught = 0;                                 // 세션 영웅 검거 수
