@@ -217,11 +217,15 @@ public class SettlementController : MonoBehaviour
             return;
         }
 
+        // 세이브 데이터에 이번 일차 결과 누적
         saveData.TotalMoney += session.playerMoney;
         saveData.TotalBribe += session.slushFund;
         saveData.trustPoint += session.trustPoint;
         saveData.TotalHeroCaught += session.heroCaught;
+
+        // 일자 넘기기
         saveData.DayState++;
+        session.DayState = saveData.DayState;
 
         DataManager.instance.SaveGame();
         SceneManager.LoadScene(nextSceneName); 

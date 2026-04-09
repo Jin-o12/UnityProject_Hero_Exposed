@@ -54,7 +54,7 @@ public class ItemTableUI : DataConector
 
     public void UpdateUI()
     {
-        Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Length}");
+        //Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Length}");
         // 아이템 슬롯 UI 업데이트 로직 구현
         for (int i = 0; i < itemSlots.Length; i++)
         {

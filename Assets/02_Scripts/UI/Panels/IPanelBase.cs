@@ -2,25 +2,23 @@ using System;
 
 public interface IPanelBase
 {
-    public static Action<UIType> permitButton;
-    public static Action<UIType> manualButton;
-    public static Action<UIType> settingButton;
+    public static Action<UIType> OnPopupRequested;
 
     /* 출입 증명서 창 열기 */
     public void OnPermitButton()
     {
-        permitButton?.Invoke(UIType.Permit);
+        OnPopupRequested?.Invoke(UIType.Permit);
     }
 
     /* 메뉴얼 창 열기 */
     public void OnManualButton()
     {
-        manualButton?.Invoke(UIType.Manual);
+        OnPopupRequested?.Invoke(UIType.Manual);
     }
 
     /* 환경 설정 창 열기 */
     public void OnSettingButton()
     {
-        settingButton?.Invoke(UIType.Settings);
+        OnPopupRequested?.Invoke(UIType.Settings);
     }
 }

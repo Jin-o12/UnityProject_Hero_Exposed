@@ -8,6 +8,15 @@ public class StaticData
     public int normalModeDate;
     public int addMoney;                            // 자금 추가량
 
+    // 신뢰도 포인트 변화량
+    public int addTrustPoint_Demon;                 // 마족 통과의 경우 신뢰 포인트 추가량
+    public int addTrustPoint_Human;                 // 인간 검거의 경우 신뢰 포인트 추가량
+    public int LoseTrustPoint_Human;                // 인간 통과의 경우 신뢰 포인트 감소량
+    public int LoseTrustPoint_Demon;                // 마족 검거의 경우 신뢰 포인트 감소량
+    public int addTrustPoint_Inspector;            // 감사관 검거 상공의 경우 신뢰 포인트 추가량
+    public int LoseTrustPoint_Inspector;            // 감사관 검거 실패의 경우 신뢰 포인트 감소량
+
+
     public List<ItemData> itemDataList;             // 아이템 데이터 리스트
     public List<MemoData> memoDataList;             // 메모 데이터 리스트
     public MenualData menualData;                   // 매뉴얼 데이터
@@ -19,6 +28,14 @@ public class StaticData
         normalModeDate = 5;
         addMoney = 100;
 
+        // 신뢰도 포인트 변화량 초기화
+        addTrustPoint_Human = 30;
+        addTrustPoint_Demon = 5;
+        LoseTrustPoint_Human = 50;
+        LoseTrustPoint_Demon = 5;
+        addTrustPoint_Inspector = 50;
+        LoseTrustPoint_Inspector = 50;
+
         itemDataList = new List<ItemData>();
         memoDataList = new List<MemoData>();
         superiorLogs = new List<SuperiorLogData>();
@@ -27,7 +44,15 @@ public class StaticData
     /* 아이템 이름으로 검색 */
     public ItemData GetItemDataByName(string itemName)
     {
-        return itemDataList.Find(item => item.name == itemName);
+        if (string.IsNullOrEmpty(itemName)) return null;
+        return itemDataList.FirstOrDefault(item => item.name == itemName);
+    }
+
+    /* 메모 이름으로 검색 */
+    public MemoData GetMemoDataByName(string memoName)
+    {
+        if (string.IsNullOrEmpty(memoName)) return null;
+        return memoDataList.FirstOrDefault(memo => memo.name == memoName);
     }
 
     /* 아이템 데이터 로드 */
@@ -41,54 +66,31 @@ public class StaticData
         {
             foreach (var item in itemData)
             {
-                itemDataList.Add(item);
-                //Debug.Log($"아이템 데이터 {item.name}이(가) 로드되었습니다.");
+                if (!itemDataList.Contains(item))
+                    itemDataList.Add(item);
             }
-        }
-        else
-        {
-            //Debug.LogError("아이템 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
         }
     }
 
     /* 메모 데이터 로드 */
     public void LoadMemoData()
     {
-        // 기존 데이터 초기화
         memoDataList.Clear();
-        // Resources 폴더에서 메모 데이터 로드
         var memoData = Resources.LoadAll<MemoData>("Data/Memo");
 
         if(memoData != null)
         {
             foreach (var memo in memoData)
             {
-                memoDataList.Add(memo);
-                //Debug.Log($"메모 데이터 {memo.name}이(가) 로드되었습니다.");
+                if (!memoDataList.Contains(memo))
+                    memoDataList.Add(memo);
             }
-        }
-        else
-        {
-            //Debug.LogError("메모 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
         }
     }
 
     /* 메뉴얼 데이터 로드 */
     public void LoadMenualData()
     {
-        // 기존 데이터 초기화
-        menualData = null;
-        // Resources 폴더에서 메뉴얼 데이터 로드
         menualData = Resources.Load<MenualData>("Data/Menual/00_Menual");
-
-        if(menualData != null)
-        {
-            menualData = menualData;
-            //Debug.Log($"메뉴얼 데이터 {menualData.menualContent.Length}개가 로드되었습니다.");
-        }
-        else
-        {
-            //Debug.LogError("메뉴얼 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
-        }
     }
 }

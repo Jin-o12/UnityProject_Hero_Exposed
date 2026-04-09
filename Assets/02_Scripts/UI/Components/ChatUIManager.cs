@@ -38,11 +38,13 @@ public class ChatUIManager : DataConector
         // 입력 내용 모두 삭제 (채팅창 초기화)
         chatDisplayText.text = "";
         // AI 대기 상태 초기화
-        isWaiting = false;
+        SetIsWaiting(false);
         // 채팅 기록 초기화
         chatHistory = new List<string>();
         // 세션 데이터 초기화
         this.sessionData = _sessionData;
+        // 채팅창 활성화
+        chatInputField.interactable = true;
         // 대기 애니메이션 초기화
         StartCoroutine(WaitMessageAnimation());
     }
@@ -51,14 +53,29 @@ public class ChatUIManager : DataConector
     public void UpdateChat(EmotionType emotionType)
     {
         // 답변이 도착 했으므로 대기 상태 해제
-        isWaiting = false;
+        SetIsWaiting(false);
+        
+        // 데이터 유효성 검사
+        if (sessionData == null || sessionData.chatHistory == null || sessionData.chatHistory.Count == 0)
+        {
+            Debug.LogWarning("[ChatUIManager] 업데이트할 채팅 기록이 없습니다.");
+            return;
+        }
 
-        Message latestMessage = sessionData.chatHistory[^1]; // 대화 기록에서 가장 최근 메시지 가져오기
-        string npcName = sessionData.npcList[sessionData.nowNpcIdx].idCard.name; // 현재 NPC 이름 가져오기
+        // 대화 기록에서 가장 최근 메시지 가져오기
+        Message latestMessage = sessionData.chatHistory[^1];
+        
+        // 인덱스 범위 체크
+        if (sessionData.npcList == null || sessionData.nowNpcIdx >= sessionData.npcList.Count)
+        {
+            Debug.LogWarning("[ChatUIManager] 유효하지 않은 NPC 인덱스입니다.");
+            return;
+        }
+
+        // 현재 NPC 이름 가져오기
+        string npcName = sessionData.npcList[sessionData.nowNpcIdx].name;
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
-
-        // 감정 상태에 따른 텍스트 연출 추가 //
     }
 
     /* 메세지만 출력하는 경우 */
@@ -66,8 +83,13 @@ public class ChatUIManager : DataConector
     {
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {message}\n";
+    }
 
-        // 감정 상태에 따른 텍스트 연출 추가 //
+    /* 채팅창 초기화 */
+    public void ClearChat()
+    {
+        if (chatDisplayText != null)
+            chatDisplayText.text = "";
     }
 
     /* 엔터 키 입력시 플레이어가 입력한 채팅 내용을 받아 세션 데이터에 전송*/
