@@ -3,15 +3,13 @@ using UnityEngine.Audio;
 
 public class AudioManager : MonoBehaviour
 {
-    // 어디서든 AudioManager.instance 로 접근할 수 있게 싱글톤 처리
     public static AudioManager instance;
 
     [Header("Audio Mixer")]
-    public AudioMixer mainMixer; // 아까 만든 MainMixer를 여기 넣습니다.
+    public AudioMixer mainMixer;
 
     void Awake()
     {
-        // 씬이 넘어가도 오디오 매니저가 파괴되지 않도록 유지
         if (instance == null)
         {
             instance = this;
@@ -23,20 +21,35 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // --- 볼륨 조절 함수 (UI 슬라이더의 0.0 ~ 1.0 값을 받습니다) ---
+    private void OnEnable()
+    {
+        // 이벤트 구독: 신호가 오면 내 함수를 실행해라!
+        AudioEvents.OnBGMVolumeChanged += SetBGMVolume;
+        AudioEvents.OnSFXVolumeChanged += SetSFXVolume;
+    }
 
+    private void OnDisable()
+    {
+        // 구독 해제: 오브젝트가 파괴될 때 연결을 끊어줍니다 (메모리 누수 방지)
+        AudioEvents.OnBGMVolumeChanged -= SetBGMVolume;
+        AudioEvents.OnSFXVolumeChanged -= SetSFXVolume;
+    }
     public void SetBGMVolume(float sliderValue)
     {
-        // 슬라이더 값이 0이면 소리를 완전히 끄기 위해 최소값을 0.0001f로 제한
         float volume = Mathf.Clamp(sliderValue, 0.0001f, 1f);
-        
-        // 오디오 믹서는 데시벨(dB) 단위이므로 Log10을 씌워 사람이 듣기 자연스러운 곡선으로 변환합니다.
-        mainMixer.SetFloat("BGMVolume", Mathf.Log10(volume) * 20f);
+        float db = Mathf.Log10(volume) * 20f;
+    
+        // 이 줄을 추가해서 콘솔창에 값이 찍히는지 보세요!
+        Debug.Log($"BGM 볼륨 신호 받음: {sliderValue} -> {db}dB"); 
+
+        mainMixer.SetFloat("BGMVolume", db);
     }
 
     public void SetSFXVolume(float sliderValue)
     {
         float volume = Mathf.Clamp(sliderValue, 0.0001f, 1f);
+        // "SFXVolume" 이라는 이름 확인!
         mainMixer.SetFloat("SFXVolume", Mathf.Log10(volume) * 20f);
     }
+    
 }
