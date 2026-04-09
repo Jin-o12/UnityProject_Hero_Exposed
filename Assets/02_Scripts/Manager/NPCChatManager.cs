@@ -225,7 +225,7 @@ public class NPCChatManager : MonoBehaviour
         string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보 (Daily Rule)
         string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보 (Intelligence + Stress)
 
-        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
+        //Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
 
         return informationPrompt + "\n" + basicInfoPrompt + "\n" + raceInfoPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
     }

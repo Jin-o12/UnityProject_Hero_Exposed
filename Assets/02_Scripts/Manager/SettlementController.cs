@@ -205,29 +205,21 @@ public class SettlementController : MonoBehaviour
     private void LeaveWork()
     {
         Debug.Log("퇴근을 선택했습니다. 다음 일자로 넘어갑니다...");
+        /// 세션 데이터 업데이트 ///
+        // 전체 금액 반영
         DataManager.instance.sessionData.playerMoney += calculatedTotal;
+        // 현재 세션의 일차를 업데이트 (다음 날로)
+        DataManager.instance.sessionData.DayState++;
 
-        // 다음 일자 넘어가기 전에 이전 일차 정보 자동 세이브
-        SaveData saveData = DataManager.instance.saveData;
-        SessionData session = DataManager.instance.sessionData;
-
-        if(saveData.DayState >= DataManager.instance.staticData.normalModeDate) 
+        if (DataManager.instance.sessionData.DayState >= DataManager.instance.staticData.normalModeDate) 
         {
             SceneController.instance.EndCutSceneLoad();
             return;
         }
 
-        // 세이브 데이터에 이번 일차 결과 누적
-        saveData.TotalMoney += session.playerMoney;
-        saveData.TotalBribe += session.slushFund;
-        saveData.trustPoint += session.trustPoint;
-        saveData.TotalHeroCaught += session.heroCaught;
-
-        // 일자 넘기기
-        saveData.DayState++;
-        session.DayState = saveData.DayState;
-
-        DataManager.instance.SaveGame();
+        Debug.Log($"다음 일자로 넘어갑니다. 현재 일차: {DataManager.instance.saveData.DayState}");
+        // 변경된 세션 데이터를 기반으로 자동 저장 수행
+        DataManager.instance.SaveData();
         SceneManager.LoadScene(nextSceneName); 
     }
 }

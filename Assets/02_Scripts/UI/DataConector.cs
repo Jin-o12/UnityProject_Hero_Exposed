@@ -8,6 +8,18 @@ public class DataConector : MonoBehaviour
     public static event Func<SessionData> GetSessionDataRequested;  // 세션 데이터 요청
     public static event Func<StaticData> GetStaticDataRequested;    // 고정 데이터 요청
     public static event Func<SaveData> GetSaveDataRequested;        // 세이브 데이터 요청
+    public static event Func<bool> HasSaveDataRequested;            // 세이브 데이터 존재 여부 요청
+    public static event Action OnResetGameRequested;                // 게임 초기화 이벤트
+
+    public static event Action OnStartGameRequested;        // 게임 시작 이벤트
+    public static event Action OnLoadGameRequested;         // 이어하기 이벤트
+    public static event Action OnQuitRequested;             // 게임 종료 이벤트 (추가)
+
+    public static void RequestResetGame() => OnResetGameRequested?.Invoke();
+    public static void RequestStartGame() => OnStartGameRequested?.Invoke();
+    public static void RequestLoadGame() => OnLoadGameRequested?.Invoke();
+    public static void RequestQuit() => OnQuitRequested?.Invoke();
+
 
     /* 세션 데이터 가져오기 */
     public SessionData GetSessionData()
@@ -34,5 +46,19 @@ public class DataConector : MonoBehaviour
             return GetStaticDataRequested.Invoke();
         else
             return null;
+    }
+
+    /* 세이브 데이터 존재 여부 확인 */
+    public bool IsSaveDataExisting()
+    {
+        if (HasSaveDataRequested != null)
+            return HasSaveDataRequested.Invoke();
+        else
+            return false;
+    }
+    
+    public void ResetGame()
+    {
+        OnResetGameRequested?.Invoke();
     }
 }

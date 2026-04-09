@@ -32,6 +32,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameUIController gameUIController;
     [SerializeField] private ItemTableUI itemTableUI;
     [SerializeField] private NPCWindow npcWindow;
+    [SerializeField] private MainUIController mainUIController;
 
     /* 각 UI를 Enum으로 구분하고 생성, 생성된 UI들을 Dictionary로 찾아 Stack에 기록하여 UI 흐름을 관리함 */
     [Header("UI Popups Setup")]
@@ -83,10 +84,9 @@ public class UIManager : MonoBehaviour
 
         if (scene.name == "MainScene")
         {
-            // 게임 씬 로드 시 UI 이벤트 초기화
-            // 메인 화면 UI 이벤트
-            MainUIController.OnSettingRequested -= ShowPopup;
-            MainUIController.OnSettingRequested += ShowPopup;
+            // 게임 씬 로드 시 UI 초기화
+            // 메인 화면 UI 초기화
+            MainUIController mainUI = FindObjectOfType<MainUIController>();
         }
 
         // 패널 공통 팝업 이벤트 연결
@@ -127,6 +127,7 @@ public class UIManager : MonoBehaviour
         chatUIManager = FindFirstObjectByType<ChatUIManager>();
         npcWindow = FindFirstObjectByType<NPCWindow>();
         gameUIController = FindFirstObjectByType<GameUIController>();
+        mainUIController = FindFirstObjectByType<MainUIController>();
 
         chatUIManager.SetIsWaiting(true);   // 대사 출력 시작 시 입력 대기 상태로 전환
         chatUIManager.IsChatDisable(true);  // 채팅창 비활성화
@@ -215,6 +216,10 @@ public class UIManager : MonoBehaviour
                 targetUI.SetActive(true);
                 UIflowStack.Push(targetUI);
             }
+            if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit)
+            {
+                targetUI.GetComponent<NoticePopup>().InitNoticeText(_type);
+            }
             return;
         }
 
@@ -225,6 +230,11 @@ public class UIManager : MonoBehaviour
             GameObject newPopup = Instantiate(data.uiObject);
             UIDictionary.Add(_type, newPopup);
             UIflowStack.Push(newPopup);
+
+            if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit)
+            {
+                newPopup.GetComponent<NoticePopup>().InitNoticeText(_type);
+            }
         }
         else
         {

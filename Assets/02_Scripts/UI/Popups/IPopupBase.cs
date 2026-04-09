@@ -7,6 +7,9 @@ public interface IPopupBase
 {
     /// Event ///
     public static event Action OnClosePopupRequested;               // 팝업 종료
+    public static event Action OnResetGameRequested;                // 게임 데이터 초기화 요청
+
+    public static void RequestResetGame() => OnResetGameRequested?.Invoke();
 
     /* 팝업 닫기 */
     public void ClosePopup()

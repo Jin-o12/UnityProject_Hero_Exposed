@@ -71,9 +71,6 @@ public class GameManager : MonoBehaviour
     {
         if (scene.name == gameScene)
         {
-            // Time.timeScale 원상복구
-            Time.timeScale = 1f;
-
             // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
             npcChatManager = FindFirstObjectByType<NPCChatManager>();
             npcWindow = FindFirstObjectByType<NPCWindow>();
@@ -86,14 +83,9 @@ public class GameManager : MonoBehaviour
             GameUIController.OnDecideResult -= DecisionResult;
             GameUIController.OnDecideResult += DecisionResult;
 
-            // 씬이 로드될 때마다 스테이지 초기화 (2일차 이상 대응)
+            // 씬이 로드될 때마다 스테이지 초기화
             initializeStage();
         }
-    }
-
-    private void Start()
-    {
-
     }
 
     private void OnDisable()
@@ -104,14 +96,15 @@ public class GameManager : MonoBehaviour
     /* 스테이지 시작 시 초기화 작업 */
     public void initializeStage()
     {
-        //Debug.Log("Stage Initialization Started");
-
         // 세션 데이터 초기화: 기존 데이터 초기화 후 새로 할당 
         DataManager.instance.ClearSessionData();
-        // [수정] 세션 데이터 초기화 직후 저장 데이터로부터 복구 (아이템, 자금 등 보존)
-        DataManager.instance.SyncSessionWithSave();
+        // 세션 데이터 초기화 직후 저장 데이터로부터 불러오기 (아이템, 자금 등 보존)
+        if (DataManager.instance.HasSaveData())
+        {
+            DataManager.instance.LoadData();
+        }
         
-        Debug.Log("Session Data의 npc 목록 초기화 여부: " + (DataManager.instance.sessionData.npcList.Count == 0 ? "성공" : "실패"));
+        //Debug.Log("Session Data의 npc 목록 초기화 여부: " + (DataManager.instance.sessionData.npcList.Count == 0 ? "성공" : "실패"));
         // 세션 데이터 주소 참조
         sessionData = DataManager.instance.sessionData;
 
@@ -239,7 +232,7 @@ public class GameManager : MonoBehaviour
     /* 게임 종료시 정산 */
     public void CalculateResult()
     {
-        DataManager.instance.SaveGame();
+        DataManager.instance.SaveData();
         SceneController.instance.SettlementSceneLoad();
     }
 

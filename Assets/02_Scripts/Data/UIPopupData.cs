@@ -20,5 +20,7 @@ public enum UIType
     Manual,         // 종족별 메뉴얼
     Settings,       // 환경 설정
     Shop,           // 상점
-    Credit          // 크레딧
+    Credit,         // 크레딧
+    NoticeNewGame,  // 새 게임 확인
+    NoticeQuit      // 게임 종료 확인
 }

@@ -6,35 +6,39 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MainUIController : DataConector, IPanelBase
 {
-    public static event Action OnStartGameRequested;
-    public static event Action<UIType> OnSettingRequested;
-    public static event Action<UIType> OnCreditRequested;
-    public static event Action OnQuitRequested;
+    [Header("Buttons")]
+    [SerializeField] private Button startButton;
+    [SerializeField] private Button loadButton;
+    [SerializeField] private Button settingButton;
+    [SerializeField] private Button creditButton;
+    [SerializeField] private Button quitButton;
 
-    /* 게임 시작 버튼 */
-    public void OnStartButton()
+    public void Start()
     {
-        OnStartGameRequested?.Invoke();
-    }
+        // 세이브 데이터가 없으면 이어하기 버튼 비활성화
+        if (loadButton != null)
+        {
+            loadButton.interactable = IsSaveDataExisting();
+        }
 
-    /* 환경 설정 팝업 버튼 */
-    public void OnSettingButton()
-    {
-        OnSettingRequested?.Invoke(UIType.Settings);
-    }
-
-    /* 크레딧 팝업 버튼 */
-    public void OnCreditButton()
-    {
-        OnCreditRequested?.Invoke(UIType.Credit);
-    }
-
-    /* 게임 종료 버튼 */
-    public void OnQuitButton()
-    {
-        OnQuitRequested?.Invoke();
+        // 게임 시작 버튼: 저장 데이터가 있으면 확인 팝업, 없으면 바로 시작
+        startButton.onClick.AddListener(() => 
+        {
+            if (IsSaveDataExisting())
+                IPanelBase.OnPopupRequested?.Invoke(UIType.NoticeNewGame);
+            else
+            {
+                IPopupBase.RequestResetGame(); // 데이터 초기화 요청
+                DataConector.RequestStartGame();
+            }
+        });
+        loadButton.onClick.AddListener(() => DataConector.RequestLoadGame());
+        settingButton.onClick.AddListener(() => IPanelBase.OnPopupRequested?.Invoke(UIType.Settings));
+        creditButton.onClick.AddListener(() => IPanelBase.OnPopupRequested?.Invoke(UIType.Credit));
+        quitButton.onClick.AddListener(() => IPanelBase.OnPopupRequested?.Invoke(UIType.NoticeQuit));
     }
 }

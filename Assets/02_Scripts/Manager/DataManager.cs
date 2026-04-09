@@ -9,7 +9,7 @@ using System.IO;
 
 public class DataManager : MonoBehaviour
 {
-    #region Singleton
+    #region Singleton & Objects
     /* 인스턴스화 */
     private static DataManager _instance;
     public static DataManager instance
@@ -95,10 +95,12 @@ public class DataManager : MonoBehaviour
             return;
         }
 
+        // 모든 데이터 객체 초기화
         sessionData = new SessionData();
         saveData = new SaveData();
         staticData = new StaticData();
 
+        // 정적 데이터 초기화
         staticData.LoadItemData();
         staticData.LoadMemoData();
         staticData.LoadMenualData();
@@ -107,12 +109,16 @@ public class DataManager : MonoBehaviour
         saveFilePath = Path.Combine(Application.persistentDataPath, saveFileName);
     }
 
+    #region Data Events
     private void OnEnable()
     {
         // 데이터 전달 이벤트
-        DataConector.GetSessionDataRequested += GetSessionData;
-        DataConector.GetStaticDataRequested += GetStaticData;
-        DataConector.GetSaveDataRequested += GetSaveData;
+        DataConector.GetSessionDataRequested += GetSessionData; // 세션 데이터 요청 이벤트
+        DataConector.GetStaticDataRequested += GetStaticData;   // 고정 데이터 요청 이벤트
+        DataConector.GetSaveDataRequested += GetSaveData;       // 세이브 데이터 요청 이벤트
+        DataConector.HasSaveDataRequested += HasSaveData;       // 세이브 데이터 존재 여부 요청 이벤트
+        DataConector.OnResetGameRequested += ClearSaveData;     // 게임 데이터 초기화 이벤트
+        IPopupBase.OnResetGameRequested += StartNewGame;        // 팝업을 통한 게임 리셋 요청
     }
 
     private void OnDisable()
@@ -120,62 +126,63 @@ public class DataManager : MonoBehaviour
         DataConector.GetSessionDataRequested -= GetSessionData;
         DataConector.GetStaticDataRequested -= GetStaticData;
         DataConector.GetSaveDataRequested -= GetSaveData;
+        DataConector.HasSaveDataRequested -= HasSaveData;
+        DataConector.OnResetGameRequested -= ClearSaveData;
+        IPopupBase.OnResetGameRequested -= StartNewGame;
     }
-
+    
     private SessionData GetSessionData() { return sessionData; }
     private StaticData GetStaticData() { return staticData; }
     private SaveData GetSaveData() { return saveData; }
+    #endregion
 
+    /* 세이브 데이터 초기화*/
+    private void ClearSaveData()
+    {   
+        // 생성과 함께 초기화 됨 (생성자)
+        saveData = new SaveData();
+    }
+
+    /* 세션 데이터 초기화 */
     public void ClearSessionData()
     {
+        // 생성과 함께 초기화 됨 (생성자)
         sessionData = new SessionData();
-        //Debug.Log("세션 데이터가 초기화되었습니다.");
     }
 
-    /* 세션 데이터를 저장 데이터로 동기화 (스테이지 종료 시 호출) */
-    public void SyncSaveWithSession()
+    /* 세이브 파일 존재 여부 확인 */
+    public bool HasSaveData()
     {
-        saveData.DayState = sessionData.DayState;
-        saveData.TotalMoney = sessionData.playerMoney;
-        saveData.trustPoint = sessionData.trustPoint;
-        saveData.TotalBribe = sessionData.slushFund;
-        saveData.TotalHeroCaught = sessionData.heroCaught;
-
-        // 아이템 이름을 리스트로 변환하여 저장
-        saveData.playerItemNames.Clear();
-        foreach (var item in sessionData.playerItems)
-        {
-            if (item != null)
-                saveData.playerItemNames.Add(item.name);
-        }
-
-        //Debug.Log("Session -> Save 데이터 동기화 완료");
+        return File.Exists(saveFilePath);
     }
 
-    /* 저장 데이터를 세션 데이터로 동기화 (스테이지 시작 시 호출) */
-    public void SyncSessionWithSave()
+    /* 저장 파일 삭제 */
+    public void ClearSaveFile()
     {
-        sessionData.DayState = saveData.DayState;
-        sessionData.playerMoney = saveData.TotalMoney;
-        sessionData.trustPoint = saveData.trustPoint;
-        sessionData.slushFund = saveData.TotalBribe;
-        sessionData.heroCaught = saveData.TotalHeroCaught;
-
-        // 저장된 아이템 이름을 통해 ScriptableObject 다시 매핑
-        for (int i = 0; i < saveData.playerItemNames.Count; i++)
+        if (HasSaveData())
         {
-            if (i < sessionData.maxInventorySize)
-            {
-                ItemData item = staticData.GetItemDataByName(saveData.playerItemNames[i]);
-                sessionData.playerItems[i] = item;
-            }
+            File.Delete(saveFilePath);
+            Debug.Log($"저장 파일이 삭제되었습니다. 저장 경로: {saveFilePath}");
         }
-
-        //Debug.Log("Save -> Session 데이터 동기화 완료");
+        else
+        {
+            Debug.LogWarning($"삭제할 저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
+        }
     }
 
-    /* 게임 데이터 저장 */
-    public void SaveGame()
+    /* 새로운 게임 시작: 저장 파일과 세이브 데이터 객체를 초기화 하고 새로운 세이브 데이터 생성 */
+    public void StartNewGame()
+    {
+        ClearSaveFile();            // 저장 파일 삭제
+        ClearSaveData();            // 메모리 상의 저장 데이터 초기화
+        ClearSessionData();         // 메모리 상의 세션 데이터 초기화
+
+        SaveData();                 // 초기화된 세이브 데이터를 파일로 저장
+        Debug.Log("새로운 게임이 시작되었습니다. 저장 데이터와 세션 데이터가 초기화되었습니다.");
+    }
+
+    /* 게임 데이터 저장: 현재 세션 데이터를 세움 데이터에 반영 후 파일로 저장 */
+    public void SaveData()
     {
         // 저장 전에 최신 세션 데이터를 반영
         SyncSaveWithSession();
@@ -185,10 +192,10 @@ public class DataManager : MonoBehaviour
         Debug.Log($"게임이 저장되었습니다. 저장 경로: {saveFilePath}");
     }
 
-    /* 게임 데이터 로드 */
-    public void LoadGame()
+    /* 게임 데이터 로드: 파일에서 데이터를 읽어와 세션 데이터에 즉시 반영 */
+    public bool LoadData()
     {
-        if (File.Exists(saveFilePath))
+        if (HasSaveData())
         {
             // 저장 파일이 존재하면 json 데이터를 로드
             string jsonData = File.ReadAllText(saveFilePath);
@@ -199,10 +206,60 @@ public class DataManager : MonoBehaviour
             SyncSessionWithSave();
             
             Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
+            return true;
         }
         else
         {
             Debug.LogWarning($"저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
+            return false;
         }
+    }
+
+    /* 저장 데이터를 세션 데이터로 동기화 (스테이지 시작 시 호출) */
+    private void SyncSessionWithSave()
+    {
+        // 일자
+        sessionData.DayState = saveData.DayState;
+        // 금액과 행동 수치
+        sessionData.playerMoney = saveData.TotalMoney;
+        sessionData.trustPoint = saveData.trustPoint;
+        sessionData.slushFund = saveData.TotalBribe;
+        // 결과값
+        sessionData.heroCaught = saveData.TotalHeroCaught;
+        sessionData.wrongDecision = saveData.TotalWrongDecision;
+
+        // 아이템 이름을 통해 ScriptableObject 다시 매핑
+        for (int i = 0; i < saveData.playerItemNames.Count; i++)
+        {
+            if (i < sessionData.maxInventorySize)
+            {
+                ItemData item = staticData.GetItemDataByName(saveData.playerItemNames[i]);
+                sessionData.playerItems[i] = item;
+            }
+        }
+        Debug.Log("Save -> Session 데이터 동기화 완료");
+    }
+
+    /* 세션 데이터를 저장 데이터로 동기화 */
+    private void SyncSaveWithSession()
+    {
+        // 일자
+        saveData.DayState = sessionData.DayState;
+        // 금액과 행동 수치
+        saveData.TotalMoney = sessionData.playerMoney;
+        saveData.trustPoint = sessionData.trustPoint;
+        saveData.TotalBribe = sessionData.slushFund;
+        // 결과값
+        saveData.TotalHeroCaught = sessionData.heroCaught;
+        saveData.TotalWrongDecision = sessionData.wrongDecision;
+
+        // 아이템 이름을 리스트로 변환하여 저장
+        saveData.playerItemNames.Clear();
+        foreach (var item in sessionData.playerItems)
+        {
+            if (item != null)
+                saveData.playerItemNames.Add(item.name);
+        }
+        Debug.Log("Session -> Save 데이터 동기화 완료");
     }
 }

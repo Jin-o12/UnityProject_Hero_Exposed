@@ -48,8 +48,10 @@ public class SceneController : MonoBehaviour
 
     public void OnEnable()
     {
-        // 메인 화면 UI 이벤트
-        MainUIController.OnStartGameRequested += IntroCutSceneLoad;
+        // 공통 UI 이벤트 연결 (DataConector 경유)
+        DataConector.OnStartGameRequested += IntroCutSceneLoad;
+        DataConector.OnLoadGameRequested += GameSceneLoad;
+        DataConector.OnQuitRequested += QuitGame;
 
         // 게임 종료 화면 UI 이벤트
         EndUIManager.OnStartGameRequested += IntroCutSceneLoad;
@@ -59,8 +61,11 @@ public class SceneController : MonoBehaviour
 
     public void OnDisable()
     {
-        MainUIController.OnStartGameRequested -= IntroCutSceneLoad;
-        
+        // 공통 UI 이벤트 연결 해제
+        DataConector.OnStartGameRequested -= IntroCutSceneLoad;
+        DataConector.OnLoadGameRequested -= GameSceneLoad;
+        DataConector.OnQuitRequested -= QuitGame;
+
         EndUIManager.OnStartGameRequested -= IntroCutSceneLoad;
         EndUIManager.OnMainMenuRequested -= MainSceneLoad;
         EndUIManager.OnQuitRequested -= QuitGame;
@@ -81,6 +86,12 @@ public class SceneController : MonoBehaviour
     // 스테이지 로드
     public void GameSceneLoad()
     {
+        if (!DataManager.instance.LoadData())
+        {
+            Debug.LogWarning("저장된 게임이 없습니다.");
+            return;
+        }
+        Debug.Log("저장된 게임을 불러왔습니다.");
         // 기존 씬을 모두 없에고 새로운 씬 시작
         SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
     }
