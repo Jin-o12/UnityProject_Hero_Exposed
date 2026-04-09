@@ -157,7 +157,7 @@ public class SettlementController : MonoBehaviour
     private void GenerateSettlementLog()
     {
         int basePay = 1000; 
-        int bribe = DataManager.instance.sessionData.slushFund; 
+        int bribe = DataManager.instance.sessionData.slushFund;
         int currentTrust = DataManager.instance.sessionData.trustPoint;
         int fine = currentTrust < 0 ? currentTrust * 50 : 0; 
 

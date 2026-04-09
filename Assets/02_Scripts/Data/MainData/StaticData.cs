@@ -29,12 +29,12 @@ public class StaticData
         addMoney = 100;
 
         // 신뢰도 포인트 변화량 초기화
-        addTrustPoint_Human = 30;
         addTrustPoint_Demon = 5;
-        LoseTrustPoint_Human = 50;
+        addTrustPoint_Human = 5;
         LoseTrustPoint_Demon = 5;
-        addTrustPoint_Inspector = 50;
-        LoseTrustPoint_Inspector = 50;
+        LoseTrustPoint_Human = 5;
+        addTrustPoint_Inspector = 20;
+        LoseTrustPoint_Inspector = 20;
 
         itemDataList = new List<ItemData>();
         memoDataList = new List<MemoData>();
