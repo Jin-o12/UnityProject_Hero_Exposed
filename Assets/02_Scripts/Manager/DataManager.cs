@@ -162,7 +162,7 @@ public class DataManager : MonoBehaviour
         if (HasSaveData())
         {
             File.Delete(saveFilePath);
-            Debug.Log($"저장 파일이 삭제되었습니다. 저장 경로: {saveFilePath}");
+            //Debug.Log($"저장 파일이 삭제되었습니다. 저장 경로: {saveFilePath}");
         }
         else
         {
@@ -178,7 +178,7 @@ public class DataManager : MonoBehaviour
         ClearSessionData();         // 메모리 상의 세션 데이터 초기화
 
         SaveData();                 // 초기화된 세이브 데이터를 파일로 저장
-        Debug.Log("새로운 게임이 시작되었습니다. 저장 데이터와 세션 데이터가 초기화되었습니다.");
+        //Debug.Log("새로운 게임이 시작되었습니다. 저장 데이터와 세션 데이터가 초기화되었습니다.");
     }
 
     /* 게임 데이터 저장: 현재 세션 데이터를 세움 데이터에 반영 후 파일로 저장 */
@@ -189,7 +189,7 @@ public class DataManager : MonoBehaviour
 
         string jsonData = JsonUtility.ToJson(saveData);
         File.WriteAllText(saveFilePath, jsonData);
-        Debug.Log($"게임이 저장되었습니다. 저장 경로: {saveFilePath}");
+        //Debug.Log($"게임이 저장되었습니다. 저장 경로: {saveFilePath}");
     }
 
     /* 게임 데이터 로드: 파일에서 데이터를 읽어와 세션 데이터에 즉시 반영 */
@@ -205,7 +205,7 @@ public class DataManager : MonoBehaviour
             // 로드 직후 세션 데이터에 반영
             SyncSessionWithSave();
             
-            Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
+            //Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
             return true;
         }
         else

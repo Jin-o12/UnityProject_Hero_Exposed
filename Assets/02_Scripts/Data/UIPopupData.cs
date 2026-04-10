@@ -22,5 +22,6 @@ public enum UIType
     Shop,           // 상점
     Credit,         // 크레딧
     NoticeNewGame,  // 새 게임 확인
-    NoticeQuit      // 게임 종료 확인
+    NoticeQuit,     // 게임 종료 확인
+    Pause           // 일시 정지
 }

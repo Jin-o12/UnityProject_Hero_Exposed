@@ -62,6 +62,7 @@ public class ItemTableUI : DataConector
             {
                 // 아이템이 존재하는 경우 슬롯에 아이템 정보 표시
                 itemSlots[i].GetComponent<Image>().sprite = items[i].image;
+                itemSlots[i].GetComponent<Image>().SetNativeSize();
                 itemSlots[i].gameObject.SetActive(true);
             }
             else

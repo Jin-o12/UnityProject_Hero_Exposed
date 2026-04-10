@@ -15,8 +15,8 @@ MonoBehaviour:
   itemName: "\uB2F4\uBC30"
   description: "\uC0AC\uC6A9 \uC2DC \uBA74\uB2F4\uC790\uC758 \uC2A4\uD2B8\uB808\uC2A4\uAC00
     \uC99D\uAC00\uD55C\uB2E4"
-  icon: {fileID: 21300000, guid: 7e1f7e5f9ddd2b84dba55b21f14690df, type: 3}
-  image: {fileID: 21300000, guid: 7e1f7e5f9ddd2b84dba55b21f14690df, type: 3}
+  icon: {fileID: 21300000, guid: 667766aba20bc344dbf39441a513dabc, type: 3}
+  image: {fileID: 21300000, guid: 4e4b63cb0266d444994899e5c7b3cfec, type: 3}
   price: 200
   effectValue: 50
   effects: 0

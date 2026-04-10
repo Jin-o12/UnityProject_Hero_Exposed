@@ -2535,42 +2535,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: GlobalUIManager
       objectReference: {fileID: 0}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.size
-      value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[4].uiType
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[5].uiType
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[6].uiType
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[7].uiType
-      value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[4].uiObject
-      value: 
-      objectReference: {fileID: 559154042906024975, guid: 3dc000c0b7308204281fafa6b4211ad1, type: 3}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[5].uiObject
-      value: 
-      objectReference: {fileID: 5559579204456025106, guid: e3cba42155edab045941a86184d950f3, type: 3}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[6].uiObject
-      value: 
-      objectReference: {fileID: 5559579204456025106, guid: e3cba42155edab045941a86184d950f3, type: 3}
-    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
-      propertyPath: popupData.Array.data[7].uiObject
-      value: 
-      objectReference: {fileID: 5559579204456025106, guid: e3cba42155edab045941a86184d950f3, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

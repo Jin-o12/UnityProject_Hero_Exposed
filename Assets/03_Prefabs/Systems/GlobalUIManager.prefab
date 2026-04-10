@@ -44,6 +44,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac8a0c46c84e16c41b42b734e95fb6e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  menualPopup: {fileID: 0}
+  chatUIManager: {fileID: 0}
+  gameUIController: {fileID: 0}
+  itemTableUI: {fileID: 0}
+  npcWindow: {fileID: 0}
+  mainUIController: {fileID: 0}
   popupData:
   - uiType: 0
     uiObject: {fileID: 891516672451613292, guid: a4611a0f4418a5e48bf3547b7bdb28af, type: 3}
@@ -53,3 +59,11 @@ MonoBehaviour:
     uiObject: {fileID: 1266431405289488472, guid: bf9468a3fe1aba747b7c5beda43c200c, type: 3}
   - uiType: 3
     uiObject: {fileID: 5578101375533815016, guid: 1fd7e9cb6bb05fb4887164bbb3f1c253, type: 3}
+  - uiType: 4
+    uiObject: {fileID: 559154042906024975, guid: 3dc000c0b7308204281fafa6b4211ad1, type: 3}
+  - uiType: 5
+    uiObject: {fileID: 5559579204456025106, guid: e3cba42155edab045941a86184d950f3, type: 3}
+  - uiType: 6
+    uiObject: {fileID: 5559579204456025106, guid: e3cba42155edab045941a86184d950f3, type: 3}
+  - uiType: 7
+    uiObject: {fileID: 9003449968673516619, guid: 956eb64e2931b0e49b810931488a1f68, type: 3}
