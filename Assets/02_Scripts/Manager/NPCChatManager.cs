@@ -66,13 +66,13 @@ public class NPCChatManager : MonoBehaviour
         racePromptFilePath = racePromptFilePath?.Trim();
         dailyMemoPromptPath = dailyMemoPromptPath?.Trim();
 
-        // 새로운 방식의 프롬프트 로드
+        // 프롬프트 로드
         commonPrompt = Resources.Load<CommonPrompt>(commonPromptFilePath);
         npcTypePrompts = Resources.LoadAll<NpcTypePrompt>(npcTypePromptFilePath).ToList();
         racePrompts = Resources.LoadAll<RacePrompt>(racePromptFilePath).ToList();
         dailyMemoPrompts = Resources.LoadAll<DailyMemoPrompt>(dailyMemoPromptPath).ToList();
 
-        Debug.Log($"[NPCChatManager] 프롬프트 로드 완료: Common({commonPrompt != null}), Type({npcTypePrompts.Count}), Race({racePrompts.Count})");
+        //Debug.Log($"[NPCChatManager] 프롬프트 로드 완료: Common({commonPrompt != null}), Type({npcTypePrompts.Count}), Race({racePrompts.Count})");
     }
 
     private void OnEnable()

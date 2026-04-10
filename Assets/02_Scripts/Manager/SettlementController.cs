@@ -164,6 +164,7 @@ public class SettlementController : MonoBehaviour
         calculatedTotal = basePay + bribe + fine; 
 
         fullLogText = $"[ 일 일  정 산 ]\n\n기본급 : {basePay:N0} G\n뇌물 수수 : {bribe:N0} G\n벌금 : {fine:N0} G\n--------------------\n최종 잔액 : {calculatedTotal:N0} G";
+        DataManager.instance.sessionData.playerMoney = calculatedTotal;
     }
 
     private IEnumerator TypeSettlementLog()
@@ -211,7 +212,7 @@ public class SettlementController : MonoBehaviour
         // 현재 세션의 일차를 업데이트 (다음 날로)
         DataManager.instance.sessionData.DayState++;
 
-        if (DataManager.instance.sessionData.DayState >= DataManager.instance.staticData.normalModeDate) 
+        if (DataManager.instance.sessionData.DayState > DataManager.instance.staticData.normalModeDate) 
         {
             SceneController.instance.EndCutSceneLoad();
             return;
