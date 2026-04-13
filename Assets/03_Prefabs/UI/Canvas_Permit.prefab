@@ -163,6 +163,7 @@ GameObject:
   - component: {fileID: 1198841063183460470}
   - component: {fileID: 4689214986141615941}
   - component: {fileID: -5944784526859746690}
+  - component: {fileID: 7277977801928383997}
   m_Layer: 5
   m_Name: Canvas_Permit
   m_TagString: Untagged
@@ -270,6 +271,18 @@ MonoBehaviour:
   idCardDisplayPos: {fileID: 281514048899082131}
   idCardDisplay: {fileID: 3633802515956983712, guid: bea1e82d7c979264d87f04ebe91885b3, type: 3}
   npcPurposeText: {fileID: 2842460642683046705}
+--- !u!225 &7277977801928383997
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891516672451613292}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2104107769742626721
 GameObject:
   m_ObjectHideFlags: 0

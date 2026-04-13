@@ -1,0 +1,18 @@
+using UnityEngine;
+using DG.Tweening;
+using DG.Tweening.Core;
+using DG.Tweening.Plugins.Options;
+
+/// <summary>
+/// DOTween의 UI 모듈이 ASMDEF 구조 내에서 정상 참조되지 않을 때를 대비한 백업용 확장 메서드
+/// VFXManager_Scene 등에서 CanvasGroup.DOFade()를 직관적으로 사용할 수 있게 함
+/// </summary>
+public static class DOTweenUIExtensions
+{
+    public static TweenerCore<float, float, FloatOptions> DOFade(this CanvasGroup target, float endValue, float duration)
+    {
+        TweenerCore<float, float, FloatOptions> t = DOTween.To(() => target.alpha, x => target.alpha = x, endValue, duration);
+        t.SetTarget(target);
+        return t;
+    }
+}

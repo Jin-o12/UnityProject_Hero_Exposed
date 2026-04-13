@@ -147,6 +147,7 @@ GameObject:
   - component: {fileID: 3214760391500089407}
   - component: {fileID: 6768102612702420260}
   - component: {fileID: -1388379502990687094}
+  - component: {fileID: 5042141749317953196}
   m_Layer: 5
   m_Name: Canvas_Menual
   m_TagString: Untagged
@@ -259,6 +260,18 @@ MonoBehaviour:
   rightPageText: {fileID: 6401631816645284890}
   pages: []
   menualData: {fileID: 0}
+--- !u!225 &5042141749317953196
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738320629321179709}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &3992121061543103227
 GameObject:
   m_ObjectHideFlags: 0

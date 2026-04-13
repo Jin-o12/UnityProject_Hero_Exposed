@@ -42,6 +42,9 @@ public class UIManager : MonoBehaviour
     private Dictionary<UIType, GameObject> UIDictionary = new Dictionary<UIType, GameObject>();
     // UI 흐름을 실질적으로 관리할 Stack
     public Stack<GameObject> UIflowStack = new Stack<GameObject>();
+    
+    // 연출이 진행 중인지 여부 (중복 조작 방지)
+    private bool isAnimating = false;
 
 
     private void Awake()
@@ -207,6 +210,9 @@ public class UIManager : MonoBehaviour
     /* 팝업 출력 */
     public void ShowPopup(UIType _type)
     {
+        // 연출 중이면 조작 무시
+        if (isAnimating) return;
+
         // 이미 존재하는(생성된) UI면 해당 UI를 활성화하고 Stack에 적재
         if(UIDictionary.TryGetValue(_type, out GameObject targetUI))
         {
@@ -215,6 +221,9 @@ public class UIManager : MonoBehaviour
             {
                 targetUI.SetActive(true);
                 UIflowStack.Push(targetUI);
+                
+                // [VFX 추가] 창이 열릴 때 뿅 하고 나타나는 연출 신호 발생
+                TriggerPopUpVFX(targetUI);
             }
             if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit)
             {
@@ -231,6 +240,9 @@ public class UIManager : MonoBehaviour
             UIDictionary.Add(_type, newPopup);
             UIflowStack.Push(newPopup);
 
+            // [VFX 추가] 프리팹이 생성되어 띄워질 때 연출 신호 발생
+            TriggerPopUpVFX(newPopup);
+
             if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit)
             {
                 newPopup.GetComponent<NoticePopup>().InitNoticeText(_type);
@@ -239,6 +251,45 @@ public class UIManager : MonoBehaviour
         else
         {
             Debug.Log($"{data.uiType} 타입의 UI가 현재 UI 목록에 없습니다..");
+        }
+    }
+
+    /* 전역 VFX 매니저에게 팝업 연출 신호를 보냄 */
+    private void TriggerPopUpVFX(GameObject _popup)
+    {
+        CanvasGroup cg = _popup.GetComponent<CanvasGroup>();
+        
+        // [중요 수정] CanvasScaler가 붙은 최상위 Canvas 대신, 실제 UI 내용이 있는 패널을 타겟으로 잡습니다.
+        // 첫 번째 자식이 Dim(배경 까만화면)일 수 있으므로 "Panel"이름이 들어간 자식을 우선 탐색합니다.
+        RectTransform targetPanelRect = null;
+        for (int i = 0; i < _popup.transform.childCount; i++)
+        {
+            Transform child = _popup.transform.GetChild(i);
+            if (child.name.IndexOf("Panel", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                targetPanelRect = child.GetComponent<RectTransform>();
+                break;
+            }
+        }
+
+        // 패널을 못 찾았다면 화면 맨 앞에 렌더링되는 가장 마지막 자식을 타겟으로 시도
+        if (targetPanelRect == null && _popup.transform.childCount > 0)
+            targetPanelRect = _popup.transform.GetChild(_popup.transform.childCount - 1).GetComponent<RectTransform>();
+        
+        // 자식이 아예 없다면 자기 자신
+        if (targetPanelRect == null)
+            targetPanelRect = _popup.GetComponent<RectTransform>(); 
+        
+        // 이벤트를 받아줄 매니저가 있고, 연출 대상 UI가 정상적일 때만 플래그를 세웁니다.
+        if (cg != null && targetPanelRect != null && VFXEvents.OnPlayPopUp != null)
+        {
+            isAnimating = true; // 연출 시작
+            VFXEvents.OnPlayPopUp.Invoke(cg, targetPanelRect, () => isAnimating = false); // 연출 종료 시 해제
+        }
+        else
+        {
+            // 연출이 불가능한 상황이면 즉시 조작 가능 상태로 둡니다.
+            isAnimating = false;
         }
     }
 
@@ -251,10 +302,50 @@ public class UIManager : MonoBehaviour
     /* UI 스텍 가장 위의 값을 제거하고 이전 UI 존재 시 활성화 */
     public void ClosePopup()
     {
+        if (isAnimating) return; // 연출 중이면 조작 무시
+
         if (UIflowStack.Count > 0)
         {
             GameObject currentPopup = UIflowStack.Pop();
-            currentPopup.SetActive(false);
+            
+            // [VFX 추가] 닫히는 연출 신호 발생
+            CanvasGroup cg = currentPopup.GetComponent<CanvasGroup>();
+            RectTransform targetPanelRect = null;
+            
+            for (int i = 0; i < currentPopup.transform.childCount; i++)
+            {
+                Transform child = currentPopup.transform.GetChild(i);
+                if (child.name.IndexOf("Panel", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    targetPanelRect = child.GetComponent<RectTransform>();
+                    break;
+                }
+            }
+
+            if (targetPanelRect == null && currentPopup.transform.childCount > 0)
+                targetPanelRect = currentPopup.transform.GetChild(currentPopup.transform.childCount - 1).GetComponent<RectTransform>();
+
+            if (targetPanelRect == null)
+                targetPanelRect = currentPopup.GetComponent<RectTransform>();
+
+            if (cg != null && targetPanelRect != null && VFXEvents.OnPlayPopUpClose != null)
+            {
+                isAnimating = true; // 연출 시작
+                // 연출이 끝난 후 비활성화 하도록 콜백 전달
+                VFXEvents.OnPlayPopUpClose.Invoke(cg, targetPanelRect, () => 
+                {
+                    currentPopup.SetActive(false);
+                    isAnimating = false; // 연출 종료 시 해제
+                });
+            }
+            else
+            {
+                // 연출 요소가 없거나 매니저가 없으면 즉시 비활성화 및 플래그 해제
+                currentPopup.SetActive(false);
+                isAnimating = false;
+            }
+
+            // 다음 팝업이 있다면 즉시 활성화
             if (UIflowStack.Count > 0)
                 UIflowStack.Peek().SetActive(true);
         }
