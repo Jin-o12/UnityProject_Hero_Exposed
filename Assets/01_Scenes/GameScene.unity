@@ -197,6 +197,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 75424546}
   m_CullTransparentMesh: 1
+--- !u!1001 &81856073
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 530.8617
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 317.22476
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.3017132
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6813016728898638743, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: m_Name
+      value: VFX_Managers
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
 --- !u!1 &96158321
 GameObject:
   m_ObjectHideFlags: 0
@@ -209,6 +266,7 @@ GameObject:
   - component: {fileID: 96158325}
   - component: {fileID: 96158324}
   - component: {fileID: 96158323}
+  - component: {fileID: 96158326}
   m_Layer: 5
   m_Name: Btn_PASS
   m_TagString: Untagged
@@ -231,11 +289,11 @@ RectTransform:
   - {fileID: 823059377}
   m_Father: {fileID: 1601603235}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 498.9831, y: -335}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 543, y: -405}
   m_SizeDelta: {x: 258, y: 237}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &96158323
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -330,6 +388,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 96158321}
   m_CullTransparentMesh: 1
+--- !u!114 &96158326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96158321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonHover
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 96158322}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonExit
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 96158322}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonClick
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 96158322}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &106974301
 GameObject:
   m_ObjectHideFlags: 0
@@ -646,11 +765,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1982707256}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 235, y: -57}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 78, y: 13}
   m_SizeDelta: {x: 181, y: 265}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &204936904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -900,6 +1019,7 @@ GameObject:
   - component: {fileID: 239299449}
   - component: {fileID: 239299448}
   - component: {fileID: 239299447}
+  - component: {fileID: 239299450}
   m_Layer: 5
   m_Name: Btn_EJECT
   m_TagString: Untagged
@@ -922,11 +1042,11 @@ RectTransform:
   - {fileID: 155872184}
   m_Father: {fileID: 1601603235}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 767, y: -345}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 800, y: -408}
   m_SizeDelta: {x: 232, y: 248}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &239299447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1021,6 +1141,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 239299445}
   m_CullTransparentMesh: 1
+--- !u!114 &239299450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 239299445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonHover
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 239299446}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonExit
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 239299446}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonClick
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 239299446}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &245587499
 GameObject:
   m_ObjectHideFlags: 0
@@ -2284,6 +2465,7 @@ GameObject:
   - component: {fileID: 980497795}
   - component: {fileID: 980497794}
   - component: {fileID: 980497793}
+  - component: {fileID: 980497796}
   m_Layer: 5
   m_Name: ItemSlot_2
   m_TagString: Untagged
@@ -2404,6 +2586,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 980497791}
   m_CullTransparentMesh: 1
+--- !u!114 &980497796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980497791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonHover
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 980497792}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonExit
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 980497792}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonClick
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 980497792}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!114 &1055015131 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 379760360254853626, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
@@ -2463,10 +2706,21 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8728935589759076110, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
   m_PrefabInstance: {fileID: 8222023498099494145}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2009483367}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1148486745 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+  m_PrefabInstance: {fileID: 81856073}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eced871173259f146a3c90a377f9ed66, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &1189047538
@@ -2784,6 +3038,7 @@ GameObject:
   - component: {fileID: 1419764846}
   - component: {fileID: 1419764845}
   - component: {fileID: 1419764844}
+  - component: {fileID: 1419764847}
   m_Layer: 5
   m_Name: ItemSlot_1
   m_TagString: Untagged
@@ -2904,6 +3159,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1419764842}
   m_CullTransparentMesh: 1
+--- !u!114 &1419764847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419764842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonHover
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1419764843}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonExit
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1419764843}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonClick
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1419764843}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1434780041
 GameObject:
   m_ObjectHideFlags: 0
@@ -3004,6 +3320,7 @@ GameObject:
   - component: {fileID: 1469581438}
   - component: {fileID: 1469581437}
   - component: {fileID: 1469581436}
+  - component: {fileID: 1469581439}
   m_Layer: 5
   m_Name: ItemSlot_3
   m_TagString: Untagged
@@ -3124,6 +3441,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1469581434}
   m_CullTransparentMesh: 1
+--- !u!114 &1469581439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469581434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonHover
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1469581435}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonExit
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1469581435}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonClick
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1469581435}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1532942060
 GameObject:
   m_ObjectHideFlags: 0
@@ -3705,6 +4083,7 @@ GameObject:
   - component: {fileID: 1982707256}
   - component: {fileID: 1982707258}
   - component: {fileID: 1982707257}
+  - component: {fileID: 1982707259}
   m_Layer: 5
   m_Name: Panel_Menual
   m_TagString: Untagged
@@ -3770,6 +4149,133 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1982707255}
   m_CullTransparentMesh: 1
+--- !u!114 &1982707259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982707255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonHover
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 204936903}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonExit
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 204936903}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonClick
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 204936903}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+--- !u!1 &2009483367 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3633802515956983712, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
+  m_PrefabInstance: {fileID: 8222023498099494145}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2009483370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2009483367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonHover
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1125550022}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonExit
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1125550022}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 4
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1148486745}
+          m_TargetAssemblyTypeName: VFXManager_UI, _UtilsAD
+          m_MethodName: OnButtonClick
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 1125550022}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.RectTransform, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &2029709141
 GameObject:
   m_ObjectHideFlags: 0
@@ -4095,19 +4601,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_SizeDelta.x
@@ -4147,11 +4653,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 305
+      value: 24
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -242
+      value: 28
       objectReference: {fileID: 0}
     - target: {fileID: 1316347521519929044, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -4176,7 +4682,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3633802515956983712, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2009483370}
   m_SourcePrefab: {fileID: 100100000, guid: 61a0fe0e0b4387d4a9218f68688abe99, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
@@ -4187,6 +4696,7 @@ SceneRoots:
   - {fileID: 3190458187713884015}
   - {fileID: 5189004901369988008}
   - {fileID: 1796670964}
+  - {fileID: 81856073}
   - {fileID: 355053852}
   - {fileID: 822148537}
   - {fileID: 709925217}

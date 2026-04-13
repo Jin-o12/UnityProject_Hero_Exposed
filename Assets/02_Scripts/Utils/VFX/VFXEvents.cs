@@ -1,0 +1,24 @@
+using System;
+
+/// <summary>
+/// 전역 VFX 이벤트를 관리하는 정적 클래스입니다.
+/// 어느 스크립트에서든 VFXEvents.이벤트명?.Invoke(...) 형태로 호출할 수 있습니다.
+/// </summary>
+public static class VFXEvents
+{
+    // 페이드 인/아웃 (duration, delay, onComplete)
+    public static Action<float, float, Action> OnFadeIn;
+    public static Action<float, float, Action> OnFadeOut;
+
+    // 날짜 텍스트 연출 (currentDay, onComplete)
+    public static Action<int, Action> OnShowDayText;
+
+    // 도장 연출 (isPass, onComplete)
+    public static Action<bool, Action> OnPlayStamp;
+
+    // UI 팝업 등장 연출 (canvasGroup, targetRect, onComplete)
+    public static Action<UnityEngine.CanvasGroup, UnityEngine.RectTransform, Action> OnPlayPopUp;
+
+    // UI 팝업 닫기 연출 (canvasGroup, targetRect, onComplete)
+    public static Action<UnityEngine.CanvasGroup, UnityEngine.RectTransform, Action> OnPlayPopUpClose;
+}
