@@ -7,6 +7,7 @@ public class StaticData
 {
     public int normalModeDate;
     public int addMoney;                            // 자금 추가량
+    public int dayTax;                              // 일차 세금
 
     // 신뢰도 포인트 변화량
     public int addTrustPoint_Demon;                 // 마족 통과의 경우 신뢰 포인트 추가량
@@ -27,6 +28,7 @@ public class StaticData
     {
         normalModeDate = 5;
         addMoney = 100;
+        dayTax = -200;
 
         // 신뢰도 포인트 변화량 초기화
         addTrustPoint_Demon = 5;

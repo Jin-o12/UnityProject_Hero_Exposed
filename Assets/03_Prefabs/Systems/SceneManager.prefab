@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7ec007f5bb63f34fb9358996e3c5c28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  loadingScene: LoadingScene
   mainScene: MainScene
   introCutScene: IntroCutScene
   gameScene: GameScene

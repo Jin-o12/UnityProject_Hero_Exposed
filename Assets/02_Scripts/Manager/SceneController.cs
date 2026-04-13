@@ -24,6 +24,7 @@ public class SceneController : MonoBehaviour
     }
 
     [Header("Scenes")]
+    [SerializeField] private string loadingScene;       // 로딩 씬 (추가됨)
     [SerializeField] private string mainScene;          // 메인 씬
     [SerializeField] private string introCutScene;      // 인트로 컷씬
     [SerializeField] private string gameScene;          // 게임 씬
@@ -71,6 +72,15 @@ public class SceneController : MonoBehaviour
         EndUIManager.OnQuitRequested -= QuitGame;
     }
 
+    // 공용 비동기 로딩 호출 함수 (특정 씬으로 넘어가기 전 LoadingScene 경유)
+    public void LoadSceneWithLoading(string targetSceneName)
+    {
+        // 1. LoadingManager에 목적지 씬 이름 전달
+        LoadingManager.nextScene = targetSceneName;
+        // 2. LoadingScene으로 즉시 이동 (여기서부터는 LoadingManager가 제어)
+        SceneManager.LoadScene(loadingScene, LoadSceneMode.Single);
+    }
+
     // 메인화면 로드
     public void MainSceneLoad()
     {
@@ -92,8 +102,9 @@ public class SceneController : MonoBehaviour
             return;
         }
         Debug.Log("저장된 게임을 불러왔습니다.");
-        // 기존 씬을 모두 없에고 새로운 씬 시작
-        SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
+        
+        // 기존 씬 전환 방식을 비동기 로딩 방식으로 교체 (LoadingScene 경유)
+        LoadSceneWithLoading(gameScene);
     }
 
     // 엔딩 컷씬 로드

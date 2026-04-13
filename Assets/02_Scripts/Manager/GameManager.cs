@@ -82,9 +82,6 @@ public class GameManager : MonoBehaviour
             // 게임 UI의 결과 선택(Pass, Eject) 이벤트
             GameUIController.OnDecideResult -= DecisionResult;
             GameUIController.OnDecideResult += DecisionResult;
-
-            // 씬이 로드될 때마다 스테이지 초기화
-            initializeStage();
         }
     }
 
@@ -189,9 +186,7 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            sessionData.playerMoney -= _addMoney;
             CalculateTrustPoint(_answer, nowChar.isPass);
-            Debug.Log($"Subtract {_addMoney} Money, Now Money is {sessionData.playerMoney}");
         }
 
         sessionData.nowNpcInfo = null;
@@ -210,7 +205,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    /* 정답 여부에 따라 신회도를 계산 */
+    /* 정답 여부에 따라 신뢰도를 계산 */
     public void CalculateTrustPoint(bool _answer, bool _isPass)
     {
         if((_answer))
