@@ -70,7 +70,12 @@ public class UIManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        
+        if(SceneManager.GetActiveScene().name == "MainScene")
+        {
+            InitUIManager();
+             // 메인 화면 UI 초기화
+            MainUIController mainUI = FindObjectOfType<MainUIController>();
+        }
     }
 
     private void OnDisable()
@@ -92,28 +97,25 @@ public class UIManager : MonoBehaviour
         // 팝업 닫기 이벤트
         IPopupBase.OnClosePopupRequested -= ClosePopup;
         IPopupBase.OnClosePopupRequested += ClosePopup;   
+    }
 
-        if(SceneManager.GetActiveScene().name == "MainScene")
-        {
-            // 메인 화면 UI 초기화
-            MainUIController mainUI = FindObjectOfType<MainUIController>();
-        }
-        else if (SceneManager.GetActiveScene().name == "GameScene")
-        {
-            // 씬 내 컴포넌트 재참조
-            chatUIManager = FindFirstObjectByType<ChatUIManager>();
-            npcWindow = FindFirstObjectByType<NPCWindow>();
-            gameUIController = FindFirstObjectByType<GameUIController>();
-            mainUIController = FindFirstObjectByType<MainUIController>();
-            itemTableUI = FindFirstObjectByType<ItemTableUI>();
+    public void InitGameUIManager()
+    {
+        InitUIManager();
 
-            // 채팅 UI 초기화 및 AI 대기 상태 초기화
-            chatUIManager.InitAIChat(DataManager.instance.sessionData);
-            // 아이템 테이블 UI 초기화
-            itemTableUI.Initialize(DataManager.instance.sessionData.playerItems);
-            // UIManager 초기화 후 상급자 대사 설정
-            UIManager.instance.SetSuperiorDialogue();
-        }
+        // 씬 내 컴포넌트 재참조
+        chatUIManager = FindFirstObjectByType<ChatUIManager>();
+        npcWindow = FindFirstObjectByType<NPCWindow>();
+        gameUIController = FindFirstObjectByType<GameUIController>();
+        mainUIController = FindFirstObjectByType<MainUIController>();
+        itemTableUI = FindFirstObjectByType<ItemTableUI>();
+
+        // 채팅 UI 초기화 및 AI 대기 상태 초기화
+        chatUIManager.InitAIChat(DataManager.instance.sessionData);
+        // 아이템 테이블 UI 초기화
+        itemTableUI.Initialize(DataManager.instance.sessionData.playerItems);
+        // UIManager 초기화 후 상급자 대사 설정
+        UIManager.instance.SetSuperiorDialogue();
     }
 
     /* 상급자 대사 출력 */
@@ -288,7 +290,6 @@ public class UIManager : MonoBehaviour
     /* UI 스텍 가장 위의 값을 제거하고 이전 UI 존재 시 활성화 */
     public void ClosePopup()
     {
-        Debug.Log("ClosePopup called. Current stack count: " + UIflowStack.Count);
         if (isAnimating) return; // 연출 중이면 조작 무시
 
         if (UIflowStack.Count > 0)

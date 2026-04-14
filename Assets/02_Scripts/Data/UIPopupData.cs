@@ -25,3 +25,13 @@ public enum UIType
     NoticeQuit,     // 게임 종료 확인
     Pause           // 일시 정지
 }
+
+/* 현재 게임 상태를 지정 */
+public enum GameState
+{
+    Intro,
+    Playing,
+    GameOver,
+    Outro,
+    Finishing
+}
