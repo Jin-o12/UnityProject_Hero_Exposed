@@ -1,16 +1,12 @@
 using UnityEngine;
 using DG.Tweening; // DOTween을 쓰기 위해 필수!
+using UnityEngine.UI;
 
 public class VFXManager_UI : MonoBehaviour
 {
     public static VFXManager_UI Instance { get; private set; }
 
-    [Header("Global UI References (Optional)")]
-    [SerializeField] private RectTransform globalPassStamp;
-    [SerializeField] private RectTransform globalEjectStamp;
-
-    [SerializeField] private GameObject passStampPrefab;
-    [SerializeField] private GameObject ejectStampPrefab;
+    // 순수 Utility 역할을 위해 게임 내 특정 프리팹이나 객체의 참조는 지니지 않습니다.
 
 
     private void Awake()
@@ -25,25 +21,7 @@ public class VFXManager_UI : MonoBehaviour
         }
     }
 
-    private void OnEnable()
-    {
-        VFXEvents.OnPlayStamp += HandlePlayStamp;
-        VFXEvents.OnPlayPopUp += PlayPopUpEffect;
-        VFXEvents.OnPlayPopUpClose += PlayPopUpCloseEffect;
-    }
 
-    private void OnDisable()
-    {
-        VFXEvents.OnPlayStamp -= HandlePlayStamp;
-        VFXEvents.OnPlayPopUp -= PlayPopUpEffect;
-        VFXEvents.OnPlayPopUpClose -= PlayPopUpCloseEffect;
-    }
-
-    private void HandlePlayStamp(bool isPass, System.Action onComplete)
-    {
-        RectTransform stamp = isPass ? globalPassStamp : globalEjectStamp;
-        if (stamp != null) PlayStampEffect(stamp, onComplete);
-    }
 
     // 1. 버튼 호버 연출 (피그마 수치 적용)
     public void OnButtonHover(RectTransform target)
@@ -62,17 +40,34 @@ public class VFXManager_UI : MonoBehaviour
         target.DOScale(0.95f, 0.1f).SetLoops(2, LoopType.Yoyo);
     }
 
-    // 3. 도장 쾅! 연출
-    public void PlayStampEffect(RectTransform stamp, System.Action onComplete = null)
+    // 화면 흔들림 연출 (UI 캔버스 패널 흔들기)
+    public void ShakeScreen(RectTransform target, float duration = 0.5f, float strength = 1f)
     {
-        stamp.gameObject.SetActive(true);
-        stamp.localScale = Vector3.one * 3f;
+        if (target != null)
+        {
+            target.DOShakePosition(duration, strength);
+        }
+    }
+
+    // 3. 도장 쾅! 연출
+    public void PlayStampEffect(RectTransform _stamp, RectTransform _uiPanel)
+    {
+        _stamp.gameObject.SetActive(true);
+        _stamp.localScale = Vector3.one * 3f;
         
+        // 기존에 실행중인 시퀀스가 있다면 강제 종료 및 위치 원상복구
+        if (_uiPanel != null) _uiPanel.DOKill(true);
+        _stamp.DOKill(true);
+
         // 시퀀스로 여러 연출 묶기
         Sequence seq = DOTween.Sequence();
-        seq.Append(stamp.DOScale(1f, 0.15f).SetEase(Ease.InExpo))
-           .Join(Camera.main.transform.DOShakePosition(0.2f, 0.5f))
-           .OnComplete(() => onComplete?.Invoke());
+        seq.Append(_stamp.DOScale(1f, 0.15f).SetEase(Ease.InExpo))
+           .Join(_uiPanel.DOShakePosition(0.2f, 20f))
+           .AppendInterval(1f) // 1초 대기
+           .AppendCallback(() => 
+           {
+            _stamp.gameObject.SetActive(false);
+            });
     }
 
     // 4. UI 팝업 등장 및 부유 루프 연출

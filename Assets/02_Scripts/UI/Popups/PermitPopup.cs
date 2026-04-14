@@ -19,20 +19,31 @@ public class PermitPopup : DataConector, IPopupBase
     [SerializeField] private GameObject idCardDisplay; // NPC ID 카드 디스플레이
     [SerializeField] private TMP_Text npcPurposeText;      // NPC 출입 목적 텍스트
 
-    void Start()
+    void OnEnable()
     {
-        closeButton.onClick.AddListener(OnClickClose);
+        // 팝업이 열릴 때마다 NPC 정보를 업데이트합니다.
+        UpdateNPCInfo();
+
+        // Finishing 상태(도장 연출 중)이면 닫기 버튼을 비활성화
+        // → 플레이어가 연출 중 실수로 팝업을 닫지 않도록 방지
+        GameState gameState = GetGameState();
+        bool isAnimationMode = (gameState == GameState.Finishing);
+
+        closeButton.gameObject.SetActive(!isAnimationMode);
+
+        if (!isAnimationMode)
+            closeButton.onClick.AddListener(OnClickClose);
+    }
+
+    void OnDisable()
+    {
+        // 팝업이 닫힐 때 리스너를 제거해 중복 등록 방지
+        closeButton.onClick.RemoveListener(OnClickClose);
     }
 
     private void OnClickClose()
     {
         ((IPopupBase)this).ClosePopup();
-    }
-
-    void OnEnable()
-    {
-        // 팝업이 열릴 때마다 NPC 정보를 업데이트합니다.
-        UpdateNPCInfo();
     }
 
     private void UpdateNPCInfo()
@@ -43,13 +54,9 @@ public class PermitPopup : DataConector, IPopupBase
         {
             // ID card 인스턴스 생성
             var idCardInstance = Instantiate(idCardDisplay, idCardDisplayPos.transform);
-
-
-            //npcIdCardImage.sprite = npcInfo.idCardImage;
-            //npcNameText.text = $"Name: {npcInfo.name}";
-            //npcRaceText.text = $"Race: {npcInfo.race}";
-            //npcPositionText.text = $"Position: {npcInfo.position}"; 
+            // 출입 목적 출력
             npcPurposeText.text = $"출입 목적: {npcInfo.purpose}";
         }
     }
 }
+
