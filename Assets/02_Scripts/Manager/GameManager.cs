@@ -9,14 +9,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.U2D;
 
-public enum GameState
-{
-    Intro,
-    Playing,
-    GameOver,
-    Outro,
-    Finishing
-}
+
 
 public class GameManager : MonoBehaviour
 {
@@ -66,6 +59,7 @@ public class GameManager : MonoBehaviour
     {
         // 유니티 내장 씬 로드 이벤트
         SceneManager.sceneLoaded += OnSceneLoaded;
+        DataConector.OnGameStateRequested += GetGameState;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -75,7 +69,10 @@ public class GameManager : MonoBehaviour
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        DataConector.OnGameStateRequested -= GetGameState;
     }
+
+    private GameState GetGameState() { return currentGameState; }
 
     private void Start()
     {
@@ -92,7 +89,6 @@ public class GameManager : MonoBehaviour
 
             // GameManager 초기화 및 UI 매니저 초기화
             initializeStage();
-            UIManager.instance.InitUIManager();
             UIManager.instance.InitGameUIManager();
         }
 #endif
@@ -223,11 +219,17 @@ public class GameManager : MonoBehaviour
         UIManager.instance.ShowPopup(UIType.Permit);
         yield return new WaitForSeconds(1.0f);
         // 도장을 찍음
-        VFXEvents.OnPlayStamp?.Invoke(_answer, () => { });
+        VFXEvents.OnPlayStamp?.Invoke(_answer, (deactivateStamp) => 
+        { 
+            deactivateStamp?.Invoke(); 
+        });
         yield return new WaitForSeconds(1.0f);
         // 팝업을 닫음
         UIManager.instance.ClosePopup();
         yield return new WaitForSeconds(0.5f);
+        if(!_answer)
+            VFXEvents.OnShakeScreen?.Invoke(0.3f, 1f);
+        yield return new WaitForSeconds(1.0f);
     }
 
     private IEnumerator NpcReplaceAnimation()

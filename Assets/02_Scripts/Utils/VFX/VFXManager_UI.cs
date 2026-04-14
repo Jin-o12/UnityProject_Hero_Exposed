@@ -1,16 +1,16 @@
 using UnityEngine;
 using DG.Tweening; // DOTween을 쓰기 위해 필수!
+using UnityEngine.UI;
 
 public class VFXManager_UI : MonoBehaviour
 {
     public static VFXManager_UI Instance { get; private set; }
 
     [Header("Global UI References (Optional)")]
-    [SerializeField] private RectTransform globalPassStamp;
-    [SerializeField] private RectTransform globalEjectStamp;
+    [SerializeField] private RectTransform nowStampRect;    // 현재 도장 오브젝트 참조
+    [SerializeField] private Text stampText;            // 도장 텍스트
 
-    [SerializeField] private GameObject passStampPrefab;
-    [SerializeField] private GameObject ejectStampPrefab;
+    [SerializeField] private GameObject stampPrefab;        // 도장 프리팹
 
 
     private void Awake()
@@ -30,6 +30,7 @@ public class VFXManager_UI : MonoBehaviour
         VFXEvents.OnPlayStamp += HandlePlayStamp;
         VFXEvents.OnPlayPopUp += PlayPopUpEffect;
         VFXEvents.OnPlayPopUpClose += PlayPopUpCloseEffect;
+        VFXEvents.OnShakeScreen += ShakeScreen;
     }
 
     private void OnDisable()
@@ -37,12 +38,24 @@ public class VFXManager_UI : MonoBehaviour
         VFXEvents.OnPlayStamp -= HandlePlayStamp;
         VFXEvents.OnPlayPopUp -= PlayPopUpEffect;
         VFXEvents.OnPlayPopUpClose -= PlayPopUpCloseEffect;
+        VFXEvents.OnShakeScreen -= ShakeScreen;
     }
 
-    private void HandlePlayStamp(bool isPass, System.Action onComplete)
+    private void HandlePlayStamp(bool isPass, System.Action<System.Action> onComplete)
     {
-        RectTransform stamp = isPass ? globalPassStamp : globalEjectStamp;
-        if (stamp != null) PlayStampEffect(stamp, onComplete);
+        if(nowStampRect == null)
+        {
+            // 도장 오브젝트가 아직 없다면, 새로 생성
+            GameObject newStamp = Instantiate(stampPrefab);
+            nowStampRect = newStamp.GetComponentsInChildren<RectTransform>()[1];
+            stampText = nowStampRect.GetComponentInChildren<Text>();
+        }
+        // 오브젝트의 텍스트를 업데이트
+        if (stampText != null)
+        {
+            stampText.text = isPass ? "PASS" : "EJECT";
+        }
+        if (nowStampRect != null) PlayStampEffect(nowStampRect, onComplete);
     }
 
     // 1. 버튼 호버 연출 (피그마 수치 적용)
@@ -62,8 +75,17 @@ public class VFXManager_UI : MonoBehaviour
         target.DOScale(0.95f, 0.1f).SetLoops(2, LoopType.Yoyo);
     }
 
+    // 화면 흔들림 연출 (카메라 흔들기)
+    public void ShakeScreen(float duration = 0.5f, float strength = 1f)
+    {
+        if (Camera.main != null)
+        {
+            Camera.main.transform.DOShakePosition(duration, strength);
+        }
+    }
+
     // 3. 도장 쾅! 연출
-    public void PlayStampEffect(RectTransform stamp, System.Action onComplete = null)
+    public void PlayStampEffect(RectTransform stamp, System.Action<System.Action> onComplete = null)
     {
         stamp.gameObject.SetActive(true);
         stamp.localScale = Vector3.one * 3f;
@@ -72,7 +94,11 @@ public class VFXManager_UI : MonoBehaviour
         Sequence seq = DOTween.Sequence();
         seq.Append(stamp.DOScale(1f, 0.15f).SetEase(Ease.InExpo))
            .Join(Camera.main.transform.DOShakePosition(0.2f, 0.5f))
-           .OnComplete(() => onComplete?.Invoke());
+           .AppendInterval(1f) // 1초 대기
+           .AppendCallback(() => 
+           {
+               stamp.gameObject.SetActive(false);
+           });
     }
 
     // 4. UI 팝업 등장 및 부유 루프 연출

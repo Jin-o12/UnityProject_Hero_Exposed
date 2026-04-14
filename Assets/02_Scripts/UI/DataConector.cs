@@ -10,6 +10,7 @@ public class DataConector : MonoBehaviour
     public static event Func<SaveData> GetSaveDataRequested;        // 세이브 데이터 요청
     public static event Func<bool> HasSaveDataRequested;            // 세이브 데이터 존재 여부 요청
     public static event Action OnResetGameRequested;                // 게임 초기화 이벤트
+    public static event Func<GameState> OnGameStateRequested;                // 현재 게임 상태 정보 요청
 
     public static event Action OnStartGameRequested;        // 게임 시작 이벤트
     public static event Action OnLoadGameRequested;         // 이어하기 이벤트
@@ -55,6 +56,14 @@ public class DataConector : MonoBehaviour
             return HasSaveDataRequested.Invoke();
         else
             return false;
+    }
+
+    public GameState GetGameState()
+    {
+        if (OnGameStateRequested != null)
+            return OnGameStateRequested.Invoke();
+        else
+            return GameState.Intro; // 기본값으로 Intro 상태 반환
     }
     
     public void ResetGame()
