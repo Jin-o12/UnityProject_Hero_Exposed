@@ -219,17 +219,14 @@ public class GameManager : MonoBehaviour
         UIManager.instance.ShowPopup(UIType.Permit);
         yield return new WaitForSeconds(1.0f);
         // 도장을 찍음
-        VFXEvents.OnPlayStamp?.Invoke(_answer, (deactivateStamp) => 
-        { 
-            deactivateStamp?.Invoke(); 
-        });
+        VFXEvents.OnPlayStamp?.Invoke(_answer);
         yield return new WaitForSeconds(1.0f);
         // 팝업을 닫음
         UIManager.instance.ClosePopup();
         yield return new WaitForSeconds(0.5f);
         if(!_answer)
-            VFXEvents.OnShakeScreen?.Invoke(0.3f, 1f);
-        yield return new WaitForSeconds(1.0f);
+            VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
+        yield return new WaitForSeconds(2.0f);
     }
 
     private IEnumerator NpcReplaceAnimation()

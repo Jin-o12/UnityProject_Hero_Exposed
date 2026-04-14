@@ -44,14 +44,14 @@ public class TestSceneController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.P))
         {
             Debug.Log("VFX Event: PASS Stamp");
-            VFXEvents.OnPlayStamp?.Invoke(true, null);
+            VFXEvents.OnPlayStamp?.Invoke(true);
         }
 
         // E 키: 전역 이벤트를 통한 EJECT 도장 연출
         if (Input.GetKeyDown(KeyCode.E))
         {
             Debug.Log("VFX Event: EJECT Stamp");
-            VFXEvents.OnPlayStamp?.Invoke(false, null);
+            VFXEvents.OnPlayStamp?.Invoke(false);
         }
 
         // T 키: 팝업 등장 및 부유 연출 테스트

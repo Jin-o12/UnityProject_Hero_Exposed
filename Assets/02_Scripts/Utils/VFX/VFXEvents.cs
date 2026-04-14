@@ -1,4 +1,6 @@
 using System;
+using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// 전역 VFX 이벤트를 관리하는 정적 클래스입니다.
@@ -13,8 +15,8 @@ public static class VFXEvents
     // 날짜 텍스트 연출 (currentDay, onComplete)
     public static Action<int, Action> OnShowDayText;
 
-    // 도장 연출 (isPass, onComplete(콜백))
-    public static Action<bool, Action<Action>> OnPlayStamp;
+    // 도장 연출 (isPass)
+    public static Action<bool> OnPlayStamp;
 
     // UI 팝업 등장 연출 (canvasGroup, targetRect, onComplete)
     public static Action<UnityEngine.CanvasGroup, UnityEngine.RectTransform, Action> OnPlayPopUp;
@@ -22,6 +24,6 @@ public static class VFXEvents
     // UI 팝업 닫기 연출 (canvasGroup, targetRect, onComplete)
     public static Action<UnityEngine.CanvasGroup, UnityEngine.RectTransform, Action> OnPlayPopUpClose;
 
-    // 화면 흔들림 연출 (duration, strength)
+    // 화면 흔들림 연출 (target, duration, strength)
     public static Action<float, float> OnShakeScreen;
 }
