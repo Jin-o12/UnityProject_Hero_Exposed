@@ -93,6 +93,7 @@ public class GameManager : MonoBehaviour
             // GameManager 초기화 및 UI 매니저 초기화
             initializeStage();
             UIManager.instance.InitUIManager();
+            UIManager.instance.InitGameUIManager();
         }
 #endif
     }

@@ -73,6 +73,7 @@ public class LoadingManager : MonoBehaviour
             DataManager.instance.ClearSessionData();
             GameManager.instance.initializeStage();
             UIManager.instance.InitUIManager();
+            UIManager.instance.InitGameUIManager();
 
             // 정상 플로우 완료 플래그 설정
             InitializedViaManager = true;

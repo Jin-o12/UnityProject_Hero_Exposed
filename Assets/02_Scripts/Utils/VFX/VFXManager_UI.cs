@@ -9,6 +9,10 @@ public class VFXManager_UI : MonoBehaviour
     [SerializeField] private RectTransform globalPassStamp;
     [SerializeField] private RectTransform globalEjectStamp;
 
+    [SerializeField] private GameObject passStampPrefab;
+    [SerializeField] private GameObject ejectStampPrefab;
+
+
     private void Awake()
     {
         if (Instance == null)
