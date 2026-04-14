@@ -14,7 +14,8 @@ public enum GameState
     Intro,
     Playing,
     GameOver,
-    Outro
+    Outro,
+    Finishing
 }
 
 public class GameManager : MonoBehaviour
@@ -134,8 +135,9 @@ public class GameManager : MonoBehaviour
         if(currentGameState == GameState.Playing)
             CheckNPCHere();
         
-        // UI 팝업 키 입력은 언제나 체크 가능
-        OnPressUIPopupKey();
+        // UI 팝업 키 입력은 연출 재생 시를 제외하면 언제나 체크 가능
+        if(currentGameState != GameState.Finishing)
+            OnPressUIPopupKey();
     }
 
     /* 게임 진행 상태를 계속 관리 및 체크: 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작 */
@@ -175,15 +177,27 @@ public class GameManager : MonoBehaviour
     /* 결과 선택에 대해 pass는 true, eject는 false로 받아 정답 유무를 계산 */
     public void DecisionResult(bool _answer)
     {
-        int _addMoney = DataManager.instance.staticData.addMoney; // 정답 시 추가되는 점수
-        if(currentGameState != GameState.Playing) return;
+        // 연출 중 중복 입력 방지
+        currentGameState = GameState.Finishing;
+        StartCoroutine(DecisionResultProcess(_answer));
+    }
 
-        StaticData staticData = DataManager.instance.staticData;
+    /* 결과 처리 전체 흐름을 순서대로 실행하는 코루틴 */
+    private IEnumerator DecisionResultProcess(bool _answer)
+    {
+        // 1. 도장 애니메이션 완료까지 대기
+        yield return StartCoroutine(StampAnimation(_answer));
+
+        // 2. 추가 연출 (필요 시 이 자리에 추가)
+        yield return StartCoroutine(NpcReplaceAnimation());
+
+        // 3. 모든 연출 완료 후 데이터 처리
+        int _addMoney = DataManager.instance.staticData.addMoney;
         CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
-        if((_answer && !nowChar.isPass)||(!_answer && nowChar.isPass))
+        if ((_answer && !nowChar.isPass) || (!_answer && nowChar.isPass))
         {
             sessionData.playerMoney += _addMoney;
-            sessionData.heroCaught ++;
+            sessionData.heroCaught++;
             CalculateTrustPoint(_answer, nowChar.isPass);
             Debug.Log($"Add {_addMoney} Money, Now Money is {sessionData.playerMoney}");
         }
@@ -191,10 +205,34 @@ public class GameManager : MonoBehaviour
         {
             CalculateTrustPoint(_answer, nowChar.isPass);
         }
+
+        // 다음 NPC로 이동 준비
         sessionData.nowNpcInfo = null;
         sessionData.nowNpcIdx++;
 
+        // 게임 상태 복구 후 종료 여부 확인
+        currentGameState = GameState.Playing;
         CheckNpcExist();
+    }
+
+    /* 결과 선택 시 도장 애니메이션 코루틴 */
+    private IEnumerator StampAnimation(bool _answer)
+    {
+        // UI를 더미 상태로 띄움
+        UIManager.instance.ShowPopup(UIType.Permit);
+        yield return new WaitForSeconds(1.0f);
+        // 도장을 찍음
+        VFXEvents.OnPlayStamp?.Invoke(_answer, () => { });
+        yield return new WaitForSeconds(1.0f);
+        // 팝업을 닫음
+        UIManager.instance.ClosePopup();
+        yield return new WaitForSeconds(0.5f);
+    }
+
+    private IEnumerator NpcReplaceAnimation()
+    {
+        Debug.Log("NpcReplaceAnimation");
+        yield return new WaitForSeconds(2.0f);
     }
 
     /* 모든 NPC가 처리 되었는지 검사 */
