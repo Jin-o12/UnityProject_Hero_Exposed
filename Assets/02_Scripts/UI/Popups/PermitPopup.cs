@@ -17,10 +17,6 @@ public class PermitPopup : DataConector, IPopupBase
     [Header("Components")]
     [SerializeField] private GameObject idCardDisplayPos; // NPC ID 카드 디스플레이 오브젝트 위치
     [SerializeField] private GameObject idCardDisplay; // NPC ID 카드 디스플레이
-    //[SerializeField] private Image npcIdCardImage;      // NPC ID 카드 이미지
-    //[SerializeField] private Text npcNameText;         // NPC 이름 텍스트
-    //[SerializeField] private Text npcRaceText;         // NPC 종족 텍스트
-    //[SerializeField] private TMP_Text npcPositionText;     // NPC 직책 텍스트
     [SerializeField] private TMP_Text npcPurposeText;      // NPC 출입 목적 텍스트
 
     void Start()

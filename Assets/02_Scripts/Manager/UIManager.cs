@@ -288,6 +288,7 @@ public class UIManager : MonoBehaviour
     /* UI 스텍 가장 위의 값을 제거하고 이전 UI 존재 시 활성화 */
     public void ClosePopup()
     {
+        Debug.Log("ClosePopup called. Current stack count: " + UIflowStack.Count);
         if (isAnimating) return; // 연출 중이면 조작 무시
 
         if (UIflowStack.Count > 0)
