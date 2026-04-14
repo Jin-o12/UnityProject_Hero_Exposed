@@ -5,38 +5,77 @@ using UnityEngine.SceneManagement;
 
 public class LoadingManager : MonoBehaviour
 {
-    public static string nextScene = "GameScene";   // 목적지 씬의 이름
-
-    private void Start()
+    /* 싱글톤 인스턴스 */
+    private static LoadingManager _instance;
+    public static LoadingManager instance
     {
-        // 씬 로딩 시작
-        StartCoroutine(LoadSceneProcess());
+        get
+        {
+            if (_instance == null)
+            {
+                _instance = FindFirstObjectByType<LoadingManager>();
+            }
+            return _instance;
+        }
     }
 
-    private IEnumerator LoadSceneProcess()
-    {
-        // 1. 비동기 씬 로드 시작 (목적지 씬 데이터를 메모리에 올리기 시작)
-        AsyncOperation op = SceneManager.LoadSceneAsync(nextScene);
-        op.allowSceneActivation = false; // 로딩이 완료되어도 (90%) 바로 씬 전환되지 않도록 보류
+    // LoadingManager를 통한 정상 로딩 플로우가 완료되었는지 여부. 중복 초기화를 방지합니다.
+    public static bool InitializedViaManager { get; private set; } = false;
 
-        // 2. 씬 데이터가 최소 90% 호출 완료될 때까지 대기
+    private void Awake()
+    {
+        if (_instance == null)
+        {
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else if (_instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        // 새 플레이 세션 시작 시 플래그 초기화
+        InitializedViaManager = false;
+    }
+
+    // 외부에서 호출하는 로딩 함수
+    public void LoadScene(string sceneName)
+    {
+        StartCoroutine(LoadSceneProcess(sceneName));
+    }
+
+    private IEnumerator LoadSceneProcess(string nextScene)
+    {
+        // 비동기 씬 로드 시작
+        AsyncOperation op = SceneManager.LoadSceneAsync(nextScene);
+        op.allowSceneActivation = false; 
+
+        // 씬 로드 대기 (90% 진행 시점까지)
         while (op.progress < 0.9f)
         {
             yield return null;
         }
 
-        // 3. 게임 씬으로 넘어가는 경우 비동기로 무거운 초기화 로직 수행
-        if (nextScene == "GameScene")
+        // 씬 전환 허가
+        op.allowSceneActivation = true;
+
+        // 완전히 씬 전환이 끝날 때까지 대기 (이 시점에서 새 씬의 Awake/Start 모두 완료됨)
+        while (!op.isDone)
         {
-            if (GameManager.instance != null)
-            {
-                // GameManager 초기화 로직
-                GameManager.instance.initializeStage();
-                yield return null; // 연산 이후 한 프레임 대기하여 과부하 완충
-            }
+            yield return null;
         }
 
-        // 4. 모든 데이터 처리 및 초기화 로직이 안전하게 끝난 뒤, 모아둔 데이터를 들고 대상 씬으로 완전 진입
-        op.allowSceneActivation = true;
+        // 씬이 완전히 활성화된 이후 초기화 수행 (FindFirstObjectByType 등 안전하게 사용 가능)
+        if (nextScene == "GameScene")
+        {
+            // 게임 시작 전 초기화 로직
+            DataManager.instance.ClearSessionData();
+            GameManager.instance.initializeStage();
+            UIManager.instance.InitUIManager();
+
+            // 정상 플로우 완료 플래그 설정
+            InitializedViaManager = true;
+        }
     }
 }

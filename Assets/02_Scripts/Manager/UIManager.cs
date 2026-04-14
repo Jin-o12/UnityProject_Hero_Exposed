@@ -70,35 +70,7 @@ public class UIManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if(scene.name == "GameScene")
-        {
-            chatUIManager = FindFirstObjectByType<ChatUIManager>();
-            gameUIController = FindFirstObjectByType<GameUIController>();
-            itemTableUI = FindFirstObjectByType<ItemTableUI>();
-            npcWindow = FindFirstObjectByType<NPCWindow>();
-
-            // 게임 씬 로드 시 UI 초기화
-            InitUIManager();
-        }
-
-        // 씬이 다시 로드될 때 파괴된 팝업 오브젝트들에 대한 레퍼런스 초기화
-        UIDictionary.Clear();
-        UIflowStack.Clear();
-
-        if (scene.name == "MainScene")
-        {
-            // 게임 씬 로드 시 UI 초기화
-            // 메인 화면 UI 초기화
-            MainUIController mainUI = FindObjectOfType<MainUIController>();
-        }
-
-        // 패널 공통 팝업 이벤트 연결
-        IPanelBase.OnPopupRequested -= ShowPopup;
-        IPanelBase.OnPopupRequested += ShowPopup;
-
-        // 팝업 닫기 이벤트
-        IPopupBase.OnClosePopupRequested -= ClosePopup;
-        IPopupBase.OnClosePopupRequested += ClosePopup;   
+        
     }
 
     private void OnDisable()
@@ -109,6 +81,18 @@ public class UIManager : MonoBehaviour
     /* 씬 로드 시 UI 초기화 */
     public void InitUIManager()
     {
+        // 씬이 다시 로드될 때 파괴된 팝업 오브젝트들에 대한 레퍼런스 초기화
+        UIDictionary.Clear();
+        UIflowStack.Clear();
+
+        // 패널 공통 팝업 이벤트 연결
+        IPanelBase.OnPopupRequested -= ShowPopup;
+        IPanelBase.OnPopupRequested += ShowPopup;
+
+        // 팝업 닫기 이벤트
+        IPopupBase.OnClosePopupRequested -= ClosePopup;
+        IPopupBase.OnClosePopupRequested += ClosePopup;   
+
         if(SceneManager.GetActiveScene().name == "MainScene")
         {
             // 메인 화면 UI 초기화
@@ -116,22 +100,25 @@ public class UIManager : MonoBehaviour
         }
         else if (SceneManager.GetActiveScene().name == "GameScene")
         {
+            // 씬 내 컴포넌트 재참조
+            chatUIManager = FindFirstObjectByType<ChatUIManager>();
+            npcWindow = FindFirstObjectByType<NPCWindow>();
+            gameUIController = FindFirstObjectByType<GameUIController>();
+            mainUIController = FindFirstObjectByType<MainUIController>();
+            itemTableUI = FindFirstObjectByType<ItemTableUI>();
+
             // 채팅 UI 초기화 및 AI 대기 상태 초기화
             chatUIManager.InitAIChat(DataManager.instance.sessionData);
             // 아이템 테이블 UI 초기화
             itemTableUI.Initialize(DataManager.instance.sessionData.playerItems);
+            // UIManager 초기화 후 상급자 대사 설정
+            UIManager.instance.SetSuperiorDialogue();
         }
     }
 
     /* 상급자 대사 출력 */
     public void SetSuperiorDialogue()
     {
-        // 씬 내 컴포넌트 재참조
-        chatUIManager = FindFirstObjectByType<ChatUIManager>();
-        npcWindow = FindFirstObjectByType<NPCWindow>();
-        gameUIController = FindFirstObjectByType<GameUIController>();
-        mainUIController = FindFirstObjectByType<MainUIController>();
-
         chatUIManager.SetIsWaiting(true);   // 대사 출력 시작 시 입력 대기 상태로 전환
         chatUIManager.IsChatDisable(true);  // 채팅창 비활성화
 
@@ -154,13 +141,12 @@ public class UIManager : MonoBehaviour
         }
         else
         {
-            //Debug.Log("Intro 대사 없음 -> 게임 시작 (Playing State)");
-            EndSuperiorDialogue();
+            StartNpcChat();
         }
     }
 
     /* 상급자 대사 종료 처리 공통 로직 */
-    private void EndSuperiorDialogue()
+    private void StartNpcChat()
     {
         chatUIManager.SetIsWaiting(false); 
         chatUIManager.IsChatDisable(false);  
@@ -191,7 +177,7 @@ public class UIManager : MonoBehaviour
             yield return null;
         }
         
-        EndSuperiorDialogue();
+        StartNpcChat();
     }
 
     public void UpdateNPCUI()
