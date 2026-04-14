@@ -69,23 +69,6 @@ public class GameManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == gameScene)
-        {
-            // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
-            npcChatManager = FindFirstObjectByType<NPCChatManager>();
-            npcWindow = FindFirstObjectByType<NPCWindow>();
-
-            // 세션 데이터 주소 참조
-            sessionData = FindFirstObjectByType<DataManager>().sessionData;
-
-            // 씬 로드시 이벤트 다시 연결
-            // 게임 UI의 결과 선택(Pass, Eject) 이벤트
-            GameUIController.OnDecideResult -= DecisionResult;
-            GameUIController.OnDecideResult += DecisionResult;
-
-            // 씬이 로드될 때마다 스테이지 초기화
-            initializeStage();
-        }
     }
 
     private void OnDisable()
@@ -93,26 +76,49 @@ public class GameManager : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
+    private void Start()
+    {
+#if UNITY_EDITOR
+        // [에디터 전용] GameScene을 직접 실행했을 때 자체 초기화 수행
+        // LoadingManager를 통한 정상 플로우가 완료된 경우에는 스킵
+        if (SceneManager.GetActiveScene().name == "GameScene" && !LoadingManager.InitializedViaManager)
+        {
+            // GameScene이 직접 실행된 경우, 세션 데이터 초기화 및 스테이지 초기화 수행
+            DataManager.instance.ClearSessionData();
+            // 저장된 데이터가 있을 경우 저장된 데이터 불러오기
+            if (DataManager.instance.HasSaveData())
+                DataManager.instance.LoadData();
+
+            // GameManager 초기화 및 UI 매니저 초기화
+            initializeStage();
+            UIManager.instance.InitUIManager();
+        }
+#endif
+    }
+
     /* 스테이지 시작 시 초기화 작업 */
     public void initializeStage()
     {
+        // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
+        npcChatManager = FindFirstObjectByType<NPCChatManager>();
+        npcWindow = FindFirstObjectByType<NPCWindow>();
+
+        // 씬 로드시 이벤트 다시 연결
+        // 게임 UI의 결과 선택(Pass, Eject) 이벤트
+        GameUIController.OnDecideResult -= DecisionResult;
+        GameUIController.OnDecideResult += DecisionResult;
+
         // 세션 데이터 초기화: 기존 데이터 초기화 후 새로 할당 
         DataManager.instance.ClearSessionData();
         // 세션 데이터 초기화 직후 저장 데이터로부터 불러오기 (아이템, 자금 등 보존)
         if (DataManager.instance.HasSaveData())
-        {
             DataManager.instance.LoadData();
-        }
-        
-        //Debug.Log("Session Data의 npc 목록 초기화 여부: " + (DataManager.instance.sessionData.npcList.Count == 0 ? "성공" : "실패"));
         // 세션 데이터 주소 참조
         sessionData = DataManager.instance.sessionData;
 
         // 이번 스테이지의 등장 NPC 수만큼 미리 생성
         for (int i = 0; i < sessionData.maxNpcNum; i++)
-        {
             sessionData.npcList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
-        }
 
         // 현재 NPC 할당 정보
         sessionData.nowNpcIdx = 0;
@@ -120,18 +126,13 @@ public class GameManager : MonoBehaviour
 
         // 인트로 모드로 기본 설정
         currentGameState = GameState.Intro;
-        // UIManager 초기화 후 상급자 대사 설정
-        UIManager.instance.InitUIManager();
-        UIManager.instance.SetSuperiorDialogue();
     }
 
     public void Update()
     {
         // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
         if(currentGameState == GameState.Playing)
-        {
             CheckNPCHere();
-        }
         
         // UI 팝업 키 입력은 언제나 체크 가능
         OnPressUIPopupKey();
@@ -158,7 +159,6 @@ public class GameManager : MonoBehaviour
         {
             CharacterData newChar = LoadCharacterData.instance.GenerateRandomCharacter();
             sessionData.npcList.Add(newChar);
-            Debug.Log($"{newChar.name}의 데이터가 등록되었습니다.");
         }
     }
 
@@ -189,18 +189,21 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            sessionData.playerMoney -= _addMoney;
             CalculateTrustPoint(_answer, nowChar.isPass);
-            Debug.Log($"Subtract {_addMoney} Money, Now Money is {sessionData.playerMoney}");
         }
-
         sessionData.nowNpcInfo = null;
         sessionData.nowNpcIdx++;
 
+        CheckNpcExist();
+    }
+
+    /* 모든 NPC가 처리 되었는지 검사 */
+    public void CheckNpcExist()
+    {
         // 게임 종료 시 (모든 NPC 검사 완료)
         if (sessionData.nowNpcIdx >= sessionData.maxNpcNum)
         {
-            Debug.Log($"The Game is Over -> Outro 대사 시작");
+            // 아웃트로 상태로 변경
             currentGameState = GameState.Outro;
             
             // 마지막 NPC 대화 종료 후 채팅창 초기화
@@ -210,7 +213,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    /* 정답 여부에 따라 신회도를 계산 */
+    /* 정답 여부에 따라 신뢰도를 계산 */
     public void CalculateTrustPoint(bool _answer, bool _isPass)
     {
         if((_answer))

@@ -22,16 +22,16 @@ public class SessionData
 
 
     [Header("게임 진행에 필요한 정보: 한 세션에서만 사용 되는 데이터")]
-    [SerializeField] public int DayState;                       // 현재 스테이지
-    [SerializeField] public int heroCaught;                     // 영웅 검거 수
-    [SerializeField] public int wrongDecision;                  // 오판 수
+    [SerializeField] [DataSync("DayState", accumulateOnSave: false, loadToSession: true)] public int DayState;                  // 현재 스테이지
+    [SerializeField] [DataSync("TotalHeroCaught", accumulateOnSave: true, loadToSession: false)] public int heroCaught;         // 영웅 검거 수
+    [SerializeField] [DataSync("TotalWrongDecision", accumulateOnSave: true, loadToSession: false)] public int wrongDecision;   // 오판 수
 
     [Header("플레이어 데이터: 게임 전체에 걸쳐 유지되는 데이터")]
     [SerializeField] public ItemData[] playerItems;             // 플레이어가 보유한 아이템 리스트
     [SerializeField] public readonly int maxInventorySize;      // 인벤토리 최대 크기
-    [SerializeField] public int playerMoney;                    // 보유 자금
-    [SerializeField] public int trustPoint;                     // 현재 신뢰 포인트
-    [SerializeField] public int slushFund;                      // 현재 비자금
+    [SerializeField] [DataSync("TotalMoney", accumulateOnSave: false, loadToSession: true)] public int playerMoney;              // 보유 자금
+    [SerializeField] [DataSync("trustPoint", accumulateOnSave: true, loadToSession: false)] public int trustPoint;               // 현재 신뢰 포인트
+    [SerializeField] [DataSync("TotalBribe", accumulateOnSave: true, loadToSession: false)] public int slushFund;                // 현재 비자금
     
 
     public SessionData()

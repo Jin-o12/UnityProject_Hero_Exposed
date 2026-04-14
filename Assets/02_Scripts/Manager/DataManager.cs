@@ -166,7 +166,7 @@ public class DataManager : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"삭제할 저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
+            //Debug.LogWarning($"삭제할 저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
         }
     }
 
@@ -189,7 +189,6 @@ public class DataManager : MonoBehaviour
 
         string jsonData = JsonUtility.ToJson(saveData);
         File.WriteAllText(saveFilePath, jsonData);
-        //Debug.Log($"게임이 저장되었습니다. 저장 경로: {saveFilePath}");
     }
 
     /* 게임 데이터 로드: 파일에서 데이터를 읽어와 세션 데이터에 즉시 반영 */
@@ -204,8 +203,6 @@ public class DataManager : MonoBehaviour
             
             // 로드 직후 세션 데이터에 반영
             SyncSessionWithSave();
-            
-            //Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
             return true;
         }
         else
@@ -215,18 +212,11 @@ public class DataManager : MonoBehaviour
         }
     }
 
-    /* 저장 데이터를 세션 데이터로 동기화 (스테이지 시작 시 호출) */
+    /* 저장 데이터를 세션 데이터로 동기화 */
     private void SyncSessionWithSave()
     {
-        // 일자
-        sessionData.DayState = saveData.DayState;
-        // 금액과 행동 수치
-        sessionData.playerMoney = saveData.TotalMoney;
-        sessionData.trustPoint = saveData.trustPoint;
-        sessionData.slushFund = saveData.TotalBribe;
-        // 결과값
-        sessionData.heroCaught = saveData.TotalHeroCaught;
-        sessionData.wrongDecision = saveData.TotalWrongDecision;
+        // 어트리뷰트 기반 매핑 자동화
+        AutoSyncData(saveData, sessionData, false);
 
         // 아이템 이름을 통해 ScriptableObject 다시 매핑
         for (int i = 0; i < saveData.playerItemNames.Count; i++)
@@ -243,15 +233,8 @@ public class DataManager : MonoBehaviour
     /* 세션 데이터를 저장 데이터로 동기화 */
     private void SyncSaveWithSession()
     {
-        // 일자
-        saveData.DayState = sessionData.DayState;
-        // 금액과 행동 수치
-        saveData.TotalMoney = sessionData.playerMoney;
-        saveData.trustPoint = sessionData.trustPoint;
-        saveData.TotalBribe = sessionData.slushFund;
-        // 결과값
-        saveData.TotalHeroCaught = sessionData.heroCaught;
-        saveData.TotalWrongDecision = sessionData.wrongDecision;
+        // 어트리뷰트 기반 매핑 자동화
+        AutoSyncData(sessionData, saveData, true);
 
         // 아이템 이름을 리스트로 변환하여 저장
         saveData.playerItemNames.Clear();
@@ -261,5 +244,42 @@ public class DataManager : MonoBehaviour
                 saveData.playerItemNames.Add(item.name);
         }
         Debug.Log("Session -> Save 데이터 동기화 완료");
+    }
+
+    /* DataSyncAttribute가 부여된 필드들을 자동으로 동기화하는 헬퍼 함수 */
+    private void AutoSyncData<T1, T2>(T1 source, T2 target, bool isSaving)
+    {
+        var sessionType = isSaving ? typeof(T1) : typeof(T2);
+        var saveType = isSaving ? typeof(T2) : typeof(T1);
+
+        foreach (var sessionField in sessionType.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            var attribute = (DataSyncAttribute)System.Attribute.GetCustomAttribute(sessionField, typeof(DataSyncAttribute));
+            if (attribute != null)
+            {
+                var saveField = saveType.GetField(attribute.TargetFieldName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                if (saveField != null)
+                {
+                    if (isSaving) // Session -> Save
+                    {
+                        var sessionValue = sessionField.GetValue(source);
+                        if (attribute.AccumulateOnSave && saveField.FieldType == typeof(int) && sessionField.FieldType == typeof(int))
+                        {
+                            int saveValue = (int)saveField.GetValue(target);
+                            saveField.SetValue(target, saveValue + (int)sessionValue);
+                        }
+                        else
+                        {
+                            saveField.SetValue(target, sessionValue);
+                        }
+                    }
+                    else // Save -> Session
+                    {
+                        if (attribute.LoadToSession)
+                            sessionField.SetValue(target, saveField.GetValue(source));
+                    }
+                }
+            }
+        }
     }
 }

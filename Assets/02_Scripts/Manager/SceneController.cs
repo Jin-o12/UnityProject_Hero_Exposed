@@ -6,6 +6,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DG.Tweening;
 
 public class SceneController : MonoBehaviour
 {
@@ -71,6 +72,12 @@ public class SceneController : MonoBehaviour
         EndUIManager.OnQuitRequested -= QuitGame;
     }
 
+    // 공용 비동기 로딩 호출 함수 (LoadingManager 캔버스 오버레이 활용)
+    public void LoadSceneWithLoading(string targetSceneName)
+    {
+        LoadingManager.instance.LoadScene(targetSceneName);
+    }
+
     // 메인화면 로드
     public void MainSceneLoad()
     {
@@ -92,8 +99,33 @@ public class SceneController : MonoBehaviour
             return;
         }
         Debug.Log("저장된 게임을 불러왔습니다.");
-        // 기존 씬을 모두 없에고 새로운 씬 시작
-        SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
+        
+        // 1. 페이드 아웃 (화면 어두워짐)
+        VFXEvents.OnFadeOut?.Invoke(1f, 0f, () => 
+        {
+            // 2. 페이드 아웃이 완료되면 텍스트 출력 (현재 Day 값을 넘겨줌)
+            int currentDay = DataManager.instance.sessionData.DayState;
+            VFXEvents.OnShowDayText?.Invoke(currentDay, () => 
+            {
+                // 3. 텍스트 연출까지 완료된 뒤에,
+                //    씬 로딩이 완전히 끝난 시점(sceneLoaded 이벤트)에 페이드 인을 실행하도록 예약
+                void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+                {
+                    // 일회성 구독 해제
+                    SceneManager.sceneLoaded -= OnSceneLoaded;
+
+                    // 4. 씬 로딩 완료 후 화면 페이드 인 (밝아짐)
+                    VFXEvents.OnFadeIn?.Invoke(1f, 0f, null);
+                }
+                // LoadingManager를 통해 씬 로드
+                LoadingManager.instance.LoadScene(gameScene);
+            });
+        });
+    }
+
+    public void GameSceneLoadWithoutFade()
+    {
+        SceneManager.LoadScene(gameScene);
     }
 
     // 엔딩 컷씬 로드
