@@ -2913,28 +2913,7 @@ PrefabInstance:
       propertyPath: m_Name
       value: VFX_Managers
       objectReference: {fileID: 0}
-    - target: {fileID: 8996212685179161716, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalFadeGroup
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8996212685179161716, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalDayTextRect
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8996212685179161716, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalDayTextGroup
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8996212685179161716, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalFadeGroupPrefab
-      value: 
-      objectReference: {fileID: 2065263850643186512, guid: b286f8f491bada640b8f2ce27d120561, type: 3}
-    - target: {fileID: 8996212685179161716, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalDayTextGroupPrefab
-      value: 
-      objectReference: {fileID: 7580039046478253573, guid: 44ffe5c39f7eef24baea5e9a57fd6cef, type: 3}
-    m_RemovedComponents:
-    - {fileID: 3837756009594870833, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

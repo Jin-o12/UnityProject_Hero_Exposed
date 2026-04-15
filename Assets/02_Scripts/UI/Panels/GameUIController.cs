@@ -19,6 +19,9 @@ public class GameUIController : DataConector, IPanelBase
     [Header("Buttons")]
     [SerializeField] private Button permitButton; // 출입 증명서 버튼
     [SerializeField] private Button manualButton; // 메뉴얼 버튼
+
+    [Header("Content")]
+    [SerializeField] public RectTransform npcWindow;   // NPC 스프라이트 이미지
     
     /// Event ///
     public static Action<bool> OnDecideResult; // 감정 표현 변경 이벤트

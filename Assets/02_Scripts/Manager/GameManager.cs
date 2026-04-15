@@ -27,7 +27,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Components")]
     [SerializeField] private NPCChatManager npcChatManager;
-    [SerializeField] private NPCWindow npcWindow;
+    [SerializeField] private GameUIController gameUIController;
     
     [Header("Scenes Load")]
     [SerializeField] private string gameScene;
@@ -91,7 +91,7 @@ public class GameManager : MonoBehaviour
     {
         // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
         npcChatManager = FindFirstObjectByType<NPCChatManager>();
-        npcWindow = FindFirstObjectByType<NPCWindow>();
+        gameUIController = FindFirstObjectByType<GameUIController>();
 
         // 씬 로드시 이벤트 다시 연결
         // 게임 UI의 결과 선택(Pass, Eject) 이벤트
@@ -141,6 +141,8 @@ public class GameManager : MonoBehaviour
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
             // NPC UI 정보 업데이트
             UIManager.instance.UpdateNPCUI();
+            // 다음 NPC 업데이트 연출
+            StartCoroutine(NpcWalkInAnimation());
         }
         AddNPCToQueue();
     }
@@ -236,7 +238,19 @@ public class GameManager : MonoBehaviour
         UIManager.instance.ClosePopup();
         yield return new WaitForSeconds(0.5f);
         if(!_answer)
+        {
             VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
+            yield return new WaitForSeconds(1.0f);
+        }
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
+        yield return new WaitForSeconds(1.0f);
+        
+    }
+
+    private IEnumerator NpcWalkInAnimation()
+    {
+        //Debug.Log("NpcWalkInAnimation");
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
         yield return new WaitForSeconds(2.0f);
     }
 

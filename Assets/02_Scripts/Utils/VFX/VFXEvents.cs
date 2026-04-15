@@ -26,4 +26,7 @@ public static class VFXEvents
 
     // 화면 흔들림 연출 (target, duration, strength)
     public static Action<float, float> OnShakeScreen;
+
+    // NPC 걷기 연출 (npcRect)
+    public static Action<RectTransform, float> OnNpcWalkOut;
 }

@@ -58,8 +58,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6b1a853388be59409f9fe1de52f2a35, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  globalFadeGroupPrefab: {fileID: 0}
-  globalDayTextGroupPrefab: {fileID: 0}
+  globalFadeGroupPrefab: {fileID: 2065263850643186512, guid: b286f8f491bada640b8f2ce27d120561, type: 3}
+  globalDayTextGroupPrefab: {fileID: 7580039046478253573, guid: 44ffe5c39f7eef24baea5e9a57fd6cef, type: 3}
   globalFadeGroup: {fileID: 0}
   globalDayTextGroup: {fileID: 0}
   globalDayTextRect: {fileID: 0}
