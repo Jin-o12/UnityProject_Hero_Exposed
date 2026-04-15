@@ -53,6 +53,7 @@ public class SceneController : MonoBehaviour
         DataConector.OnStartGameRequested += IntroCutSceneLoad;
         DataConector.OnLoadGameRequested += GameSceneLoad;
         DataConector.OnQuitRequested += QuitGame;
+        DataConector.OnReturnToMainMenuRequested += MainSceneLoad;
 
         // 게임 종료 화면 UI 이벤트
         EndUIManager.OnStartGameRequested += IntroCutSceneLoad;
@@ -66,6 +67,7 @@ public class SceneController : MonoBehaviour
         DataConector.OnStartGameRequested -= IntroCutSceneLoad;
         DataConector.OnLoadGameRequested -= GameSceneLoad;
         DataConector.OnQuitRequested -= QuitGame;
+        DataConector.OnReturnToMainMenuRequested -= MainSceneLoad;
 
         EndUIManager.OnStartGameRequested -= IntroCutSceneLoad;
         EndUIManager.OnMainMenuRequested -= MainSceneLoad;

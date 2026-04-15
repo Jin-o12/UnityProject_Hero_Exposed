@@ -27,7 +27,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Components")]
     [SerializeField] private NPCChatManager npcChatManager;
-    [SerializeField] private NPCWindow npcWindow;
+    [SerializeField] private GameUIController gameUIController;
     
     [Header("Scenes Load")]
     [SerializeField] private string gameScene;
@@ -37,7 +37,7 @@ public class GameManager : MonoBehaviour
     private StaticData staticData;      // 정적 데이터 주소 참조
     public GameState currentGameState;   // 현재 게임 상태
 
-    private KeyCode openSettingKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
+    private KeyCode openPauseKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
 
     private void Awake()
     {
@@ -91,7 +91,7 @@ public class GameManager : MonoBehaviour
     {
         // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
         npcChatManager = FindFirstObjectByType<NPCChatManager>();
-        npcWindow = FindFirstObjectByType<NPCWindow>();
+        gameUIController = FindFirstObjectByType<GameUIController>();
 
         // 씬 로드시 이벤트 다시 연결
         // 게임 UI의 결과 선택(Pass, Eject) 이벤트
@@ -121,8 +121,6 @@ public class GameManager : MonoBehaviour
 
     public void Update()
     {
-        
-
         // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
         if(currentGameState == GameState.Playing)
             CheckNPCHere();
@@ -141,6 +139,8 @@ public class GameManager : MonoBehaviour
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
             // NPC UI 정보 업데이트
             UIManager.instance.UpdateNPCUI();
+            // 다음 NPC 업데이트 연출
+            StartCoroutine(NpcWalkInAnimation());
         }
         AddNPCToQueue();
     }
@@ -160,9 +160,9 @@ public class GameManager : MonoBehaviour
     private void OnPressUIPopupKey()
     {
         // 설정 팝업 (Esc)
-        if (Input.GetKeyDown(openSettingKey))
+        if (Input.GetKeyDown(openPauseKey))
         {
-            UIManager.instance.ShowPopup(UIType.Settings);
+            UIManager.instance.ShowPopup(UIType.Pause);
         }
     }
 
@@ -236,7 +236,19 @@ public class GameManager : MonoBehaviour
         UIManager.instance.ClosePopup();
         yield return new WaitForSeconds(0.5f);
         if(!_answer)
+        {
             VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
+            yield return new WaitForSeconds(1.0f);
+        }
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
+        yield return new WaitForSeconds(1.0f);
+        
+    }
+
+    private IEnumerator NpcWalkInAnimation()
+    {
+        //Debug.Log("NpcWalkInAnimation");
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
         yield return new WaitForSeconds(2.0f);
     }
 

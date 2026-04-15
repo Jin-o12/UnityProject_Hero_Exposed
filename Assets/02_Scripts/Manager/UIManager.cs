@@ -230,7 +230,7 @@ public class UIManager : MonoBehaviour
                 // [VFX 추가] 창이 열릴 때 뿅 하고 나타나는 연출 신호 발생
                 TriggerPopUpVFX(targetUI);
             }
-            if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit)
+            if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit || _type == UIType.NoticeMainMenu)
             {
                 targetUI.GetComponent<NoticePopup>().InitNoticeText(_type);
             }
@@ -248,7 +248,7 @@ public class UIManager : MonoBehaviour
             // [VFX 추가] 프리팹이 생성되어 띄워질 때 연출 신호 발생
             TriggerPopUpVFX(newPopup);
 
-            if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit)
+            if(_type == UIType.NoticeNewGame || _type == UIType.NoticeQuit || _type == UIType.NoticeMainMenu)
             {
                 newPopup.GetComponent<NoticePopup>().InitNoticeText(_type);
             }

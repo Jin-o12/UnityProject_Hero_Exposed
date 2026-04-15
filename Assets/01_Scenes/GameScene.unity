@@ -245,26 +245,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: stampPrefab
-      value: 
-      objectReference: {fileID: 8988344849651168072, guid: a2ab8c9e7a32fe94aab0de70f7d6c1cc, type: 3}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalPassStamp
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: passStampPrefab
-      value: 
-      objectReference: {fileID: 8988344849651168072, guid: 9501a9f6fc5273546916c1419f6567a2, type: 3}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: ejectStampPrefab
-      value: 
-      objectReference: {fileID: 5122906898403595248, guid: 3c687a7710353004c93f6221c8b4b410, type: 3}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalEjectStamp
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 6813016728898638743, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
       propertyPath: m_Name
       value: VFX_Managers
@@ -1769,6 +1749,7 @@ MonoBehaviour:
   idCardDisplay: {fileID: 0}
   permitButton: {fileID: 1125550023}
   manualButton: {fileID: 204936904}
+  npcWindow: {fileID: 1434780042}
 --- !u!114 &256901445
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3647,7 +3628,6 @@ GameObject:
   - component: {fileID: 1434780042}
   - component: {fileID: 1434780044}
   - component: {fileID: 1434780043}
-  - component: {fileID: 1434780045}
   m_Layer: 5
   m_Name: NPC_Window
   m_TagString: Untagged
@@ -3712,18 +3692,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1434780041}
   m_CullTransparentMesh: 1
---- !u!114 &1434780045
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434780041}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e8a501122831bd2409e20e04ff45a47f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1469581434
 GameObject:
   m_ObjectHideFlags: 0

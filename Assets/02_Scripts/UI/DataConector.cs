@@ -15,11 +15,13 @@ public class DataConector : MonoBehaviour
     public static event Action OnStartGameRequested;        // 게임 시작 이벤트
     public static event Action OnLoadGameRequested;         // 이어하기 이벤트
     public static event Action OnQuitRequested;             // 게임 종료 이벤트 (추가)
+    public static event Action OnReturnToMainMenuRequested; // 메인 메뉴로 돌아가기 이벤트 (추가)
 
     public static void RequestResetGame() => OnResetGameRequested?.Invoke();
     public static void RequestStartGame() => OnStartGameRequested?.Invoke();
     public static void RequestLoadGame() => OnLoadGameRequested?.Invoke();
     public static void RequestQuit() => OnQuitRequested?.Invoke();
+    public static void RequestReturnToMainMenu() => OnReturnToMainMenuRequested?.Invoke();
 
 
     /* 세션 데이터 가져오기 */
