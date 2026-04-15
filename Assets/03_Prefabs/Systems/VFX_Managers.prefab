@@ -58,6 +58,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6b1a853388be59409f9fe1de52f2a35, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  globalFadeGroupPrefab: {fileID: 0}
+  globalDayTextGroupPrefab: {fileID: 0}
+  globalFadeGroup: {fileID: 0}
+  globalDayTextGroup: {fileID: 0}
+  globalDayTextRect: {fileID: 0}
 --- !u!114 &6764883882280999448
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -29,9 +29,9 @@ public enum UIType
 /* 현재 게임 상태를 지정 */
 public enum GameState
 {
-    Intro,
-    Playing,
-    GameOver,
-    Outro,
-    Finishing
+    Intro,          // 도입부 대사
+    Playing,        // 게임 진행 중
+    GameOver,       // 게임 오버
+    Outro,          // 게임 종료 대사
+    Finishing       // 대화 종료, 결과 출력 중
 }

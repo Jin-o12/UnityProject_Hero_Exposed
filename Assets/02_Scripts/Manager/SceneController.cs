@@ -107,17 +107,6 @@ public class SceneController : MonoBehaviour
             int currentDay = DataManager.instance.sessionData.DayState;
             VFXEvents.OnShowDayText?.Invoke(currentDay, () => 
             {
-                // 3. 텍스트 연출까지 완료된 뒤에,
-                //    씬 로딩이 완전히 끝난 시점(sceneLoaded 이벤트)에 페이드 인을 실행하도록 예약
-                void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-                {
-                    // 일회성 구독 해제
-                    SceneManager.sceneLoaded -= OnSceneLoaded;
-
-                    // 4. 씬 로딩 완료 후 화면 페이드 인 (밝아짐)
-                    VFXEvents.OnFadeIn?.Invoke(1f, 0f, null);
-                }
-                // LoadingManager를 통해 씬 로드
                 LoadingManager.instance.LoadScene(gameScene);
             });
         });

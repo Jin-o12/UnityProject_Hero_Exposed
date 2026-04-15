@@ -9,8 +9,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.U2D;
 
-
-
 public class GameManager : MonoBehaviour
 {
     /* 인스턴스화 */
@@ -57,18 +55,11 @@ public class GameManager : MonoBehaviour
 
     private void OnEnable()
     {
-        // 유니티 내장 씬 로드 이벤트
-        SceneManager.sceneLoaded += OnSceneLoaded;
         DataConector.OnGameStateRequested += GetGameState;
-    }
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
     }
 
     private void OnDisable()
     {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
         DataConector.OnGameStateRequested -= GetGameState;
     }
 
@@ -128,6 +119,8 @@ public class GameManager : MonoBehaviour
 
     public void Update()
     {
+        
+
         // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
         if(currentGameState == GameState.Playing)
             CheckNPCHere();
@@ -174,6 +167,9 @@ public class GameManager : MonoBehaviour
     /* 결과 선택에 대해 pass는 true, eject는 false로 받아 정답 유무를 계산 */
     public void DecisionResult(bool _answer)
     {
+        // 현재 게임 상태가 Playing이 아니면 (대화 중, 연출 중 등) 입력을 완전히 무시
+        if (currentGameState != GameState.Playing) return;
+
         // 연출 중 중복 입력 방지
         currentGameState = GameState.Finishing;
         StartCoroutine(DecisionResultProcess(_answer));
@@ -231,7 +227,7 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator NpcReplaceAnimation()
     {
-        Debug.Log("NpcReplaceAnimation");
+        //Debug.Log("NpcReplaceAnimation");
         yield return new WaitForSeconds(2.0f);
     }
 
@@ -266,7 +262,7 @@ public class GameManager : MonoBehaviour
             if(!_isPass)
                 sessionData.trustPoint -= DataManager.instance.staticData.LoseTrustPoint_Demon;
             else
-                sessionData.trustPoint -= DataManager.instance.staticData.addTrustPoint_Human;
+                sessionData.trustPoint += DataManager.instance.staticData.addTrustPoint_Human;
         }
     }
 

@@ -72,11 +72,13 @@ public class LoadingManager : MonoBehaviour
             // 게임 시작 전 초기화 로직
             DataManager.instance.ClearSessionData();
             GameManager.instance.initializeStage();
-            UIManager.instance.InitUIManager();
             UIManager.instance.InitGameUIManager();
 
             // 정상 플로우 완료 플래그 설정
             InitializedViaManager = true;
+
+            // 씬을 불러온 뒤 페이드 인
+            VFXEvents.OnFadeIn?.Invoke(1f, 0f, null);
         }
     }
 }

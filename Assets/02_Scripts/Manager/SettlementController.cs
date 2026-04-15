@@ -226,7 +226,7 @@ public class SettlementController : MonoBehaviour
             return;
         }
 
-        Debug.Log($"다음 일자로 넘어갑니다. 현재 일차: {DataManager.instance.saveData.DayState}");
+        //Debug.Log($"다음 일자로 넘어갑니다. 현재 일차: {DataManager.instance.saveData.DayState}");
         // 변경된 세션 데이터를 기반으로 자동 저장 수행
         DataManager.instance.SaveData();
         SceneController.instance.GameSceneLoad();
