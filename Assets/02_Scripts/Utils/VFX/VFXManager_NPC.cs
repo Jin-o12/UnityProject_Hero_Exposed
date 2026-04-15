@@ -15,4 +15,6 @@ public class VFXManager_NPC : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    
 }

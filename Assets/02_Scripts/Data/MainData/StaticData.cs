@@ -10,12 +10,8 @@ public class StaticData
     public int dayTax;                              // 일차 세금
 
     // 신뢰도 포인트 변화량
-    public int addTrustPoint_Demon;                 // 마족 통과의 경우 신뢰 포인트 추가량
-    public int addTrustPoint_Human;                 // 인간 검거의 경우 신뢰 포인트 추가량
-    public int LoseTrustPoint_Human;                // 인간 통과의 경우 신뢰 포인트 감소량
-    public int LoseTrustPoint_Demon;                // 마족 검거의 경우 신뢰 포인트 감소량
-    public int addTrustPoint_Inspector;            // 감사관 검거 상공의 경우 신뢰 포인트 추가량
-    public int LoseTrustPoint_Inspector;            // 감사관 검거 실패의 경우 신뢰 포인트 감소량
+    public int addTrustPoint;                 // 마족의 경우 신뢰 포인트 증감량
+    public int addTrustPoint_Inspector;            // 감사관 검거의 경우 신뢰 포인트 증감량
 
 
     public List<ItemData> itemDataList;             // 아이템 데이터 리스트
@@ -31,12 +27,8 @@ public class StaticData
         dayTax = -200;
 
         // 신뢰도 포인트 변화량 초기화
-        addTrustPoint_Demon = 5;
-        addTrustPoint_Human = 5;
-        LoseTrustPoint_Demon = 5;
-        LoseTrustPoint_Human = 5;
+        addTrustPoint = 5;
         addTrustPoint_Inspector = 20;
-        LoseTrustPoint_Inspector = 20;
 
         itemDataList = new List<ItemData>();
         memoDataList = new List<MemoData>();

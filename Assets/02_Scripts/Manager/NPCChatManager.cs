@@ -218,16 +218,18 @@ public class NPCChatManager : MonoBehaviour
             return string.Empty;
         }
 
-        // 프롬프트 생성 (범용 규칙 -> 기본 정보 -> 종족 정보 -> 오늘의 정보 -> 감정 상태 정보 순)
-        string informationPrompt = MakeInfomationPrompt();      // 범용 정보 (Common + Type)
+        // 프롬프트 생성 (범용 규칙-> 기본 정보 -> 타입 정보 -> 종족 정보 -> 오늘의 정보 -> 감정 상태 정보 순)
+        string informationPrompt = MakeInfomationPrompt();      // 범용 정보 (Common)
         string basicInfoPrompt = MakeBasicInfoPrompt();         // NPC 기본 텍스트 정보
+        string npcTypeInfoPrompt = MakeNpcTypePrompt();         // NPC 타입 정보
         string raceInfoPrompt = MakeRaceInfoPrompt();           // 종족 규칙 및 정보
         string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보 (Daily Rule)
         string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보 (Intelligence + Stress)
 
-        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
+        Debug.Log($"[NPCChatManager] NPC 정보 프롬프트: {basicInfoPrompt}");
+        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{npcTypeInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
 
-        return informationPrompt + "\n" + basicInfoPrompt + "\n" + raceInfoPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
+        return informationPrompt + "\n" + basicInfoPrompt + "\n" + npcTypeInfoPrompt + "\n" + raceInfoPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
     }
 
     /* 공통 규칙과 타입 정보에 관한 프롬프트 생성 */
@@ -239,11 +241,23 @@ public class NPCChatManager : MonoBehaviour
         sb.AppendLine(commonPrompt.chatRulePrompt);
         sb.AppendLine(commonPrompt.responseRulePrompt);
 
-        // 2. NPC 타입 정보 추가
+        return sb.ToString();
+    }
+
+    /* NPC 타입 정보에 따른 프롬프트 생성 */
+    private string MakeNpcTypePrompt()
+    {
+        StringBuilder sb = new StringBuilder();
+
+        // NPC 타입 정보 추가
         NpcTypePrompt typePrompt = npcTypePrompts.FirstOrDefault(x => x.promptType == profile.npcType);
         if (typePrompt != null)
         {
             sb.AppendLine(ProcessTags(typePrompt.specialGuardrails));
+        }
+        else
+        {
+            Debug.LogWarning($"[NPCChatManager] {profile.npcType} 타입에 해당하는 NpcTypePrompt를 찾지 못했습니다.");
         }
 
         return sb.ToString();
@@ -258,6 +272,7 @@ public class NPCChatManager : MonoBehaviour
         sb.AppendLine($"종족: {profile.race}");
         sb.AppendLine($"직책/지위: {profile.position}");
         sb.AppendLine($"출입 목적: {profile.purpose}");
+        sb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
         
         return sb.ToString();
     }

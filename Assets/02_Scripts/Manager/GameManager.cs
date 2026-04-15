@@ -34,6 +34,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Game Data")]
     private SessionData sessionData;    // 세션 데이터 주소 참조
+    private StaticData staticData;      // 정적 데이터 주소 참조
     public GameState currentGameState;   // 현재 게임 상태
 
     private KeyCode openSettingKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
@@ -104,6 +105,7 @@ public class GameManager : MonoBehaviour
             DataManager.instance.LoadData();
         // 세션 데이터 주소 참조
         sessionData = DataManager.instance.sessionData;
+        staticData = DataManager.instance.staticData;
 
         // 이번 스테이지의 등장 NPC 수만큼 미리 생성
         for (int i = 0; i < sessionData.maxNpcNum; i++)
@@ -185,19 +187,7 @@ public class GameManager : MonoBehaviour
         yield return StartCoroutine(NpcReplaceAnimation());
 
         // 3. 모든 연출 완료 후 데이터 처리
-        int _addMoney = DataManager.instance.staticData.addMoney;
-        CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
-        if ((_answer && !nowChar.isPass) || (!_answer && nowChar.isPass))
-        {
-            sessionData.playerMoney += _addMoney;
-            sessionData.heroCaught++;
-            CalculateTrustPoint(_answer, nowChar.isPass);
-            Debug.Log($"Add {_addMoney} Money, Now Money is {sessionData.playerMoney}");
-        }
-        else
-        {
-            CalculateTrustPoint(_answer, nowChar.isPass);
-        }
+        CalculateTrustPoint(_answer);
 
         // 다음 NPC로 이동 준비
         sessionData.nowNpcInfo = null;
@@ -206,6 +196,31 @@ public class GameManager : MonoBehaviour
         // 게임 상태 복구 후 종료 여부 확인
         currentGameState = GameState.Playing;
         CheckNpcExist();
+    }
+
+    /* 정답 여부에 따라 신뢰도를 계산 */
+    public void CalculateTrustPoint(bool _answer)
+    {
+        int _addMoney = staticData.addMoney;
+        CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
+
+        // 정답 여부 판정
+        bool isCorrect = (nowChar.isPass == _answer);
+        // 돈 증감
+        sessionData.playerMoney += isCorrect ? _addMoney : (-1*_addMoney);
+        // 영웅 검거 수 증감
+        sessionData.heroCaught += isCorrect ? 1 : 0;
+        // 해당 NPC 직업에 대한 신뢰도 수치
+        int trustPointChange;
+        if(nowChar.npcType == IdentityTypes.T_INSPECTOR)
+            trustPointChange = DataManager.instance.staticData.addTrustPoint_Inspector;
+        else
+            trustPointChange = DataManager.instance.staticData.addTrustPoint;
+        // 정답 여부에 따라 신뢰도 증감
+        sessionData.trustPoint += isCorrect ? trustPointChange : -trustPointChange;
+
+        Debug.Log($"nowChar.isPass: {nowChar.isPass}, 정답 여부: {isCorrect}");
+        Debug.Log($"현재 자금: {sessionData.playerMoney}, 신뢰 점수: {sessionData.trustPoint}");
     }
 
     /* 결과 선택 시 도장 애니메이션 코루틴 */
@@ -244,25 +259,6 @@ public class GameManager : MonoBehaviour
             UIManager.instance.ClearChat();
             UIManager.instance.SetSuperiorDialogue();
             return;
-        }
-    }
-
-    /* 정답 여부에 따라 신뢰도를 계산 */
-    public void CalculateTrustPoint(bool _answer, bool _isPass)
-    {
-        if((_answer))
-        {
-            if(!_isPass)
-                sessionData.trustPoint += DataManager.instance.staticData.addTrustPoint_Demon;
-            else
-                sessionData.trustPoint -= DataManager.instance.staticData.LoseTrustPoint_Human;
-        }
-        else
-        {
-            if(!_isPass)
-                sessionData.trustPoint -= DataManager.instance.staticData.LoseTrustPoint_Demon;
-            else
-                sessionData.trustPoint += DataManager.instance.staticData.addTrustPoint_Human;
         }
     }
 
