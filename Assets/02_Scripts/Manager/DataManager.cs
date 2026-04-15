@@ -227,7 +227,7 @@ public class DataManager : MonoBehaviour
                 sessionData.playerItems[i] = item;
             }
         }
-        Debug.Log("Save -> Session 데이터 동기화 완료");
+        //Debug.Log("Save -> Session 데이터 동기화 완료");
     }
 
     /* 세션 데이터를 저장 데이터로 동기화 */
@@ -243,7 +243,7 @@ public class DataManager : MonoBehaviour
             if (item != null)
                 saveData.playerItemNames.Add(item.name);
         }
-        Debug.Log("Session -> Save 데이터 동기화 완료");
+        //Debug.Log("Session -> Save 데이터 동기화 완료");
     }
 
     /* DataSyncAttribute가 부여된 필드들을 자동으로 동기화하는 헬퍼 함수 */

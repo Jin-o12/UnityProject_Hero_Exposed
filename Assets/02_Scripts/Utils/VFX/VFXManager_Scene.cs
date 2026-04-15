@@ -49,7 +49,7 @@ public class VFXManager_Scene : MonoBehaviour
     private void HandleFadeIn(float duration, float delay, System.Action onComplete)
     {
         if (globalFadeGroup == null)
-            globalFadeGroup = Instantiate(globalFadeGroupPrefab).GetComponent<CanvasGroup>();
+            globalFadeGroup = Instantiate(globalFadeGroupPrefab, this.gameObject.transform).GetComponent<CanvasGroup>();
 
         if (globalFadeGroup != null) FadeIn(globalFadeGroup, duration, delay, onComplete);
     }
@@ -58,7 +58,7 @@ public class VFXManager_Scene : MonoBehaviour
     private void HandleFadeOut(float duration, float delay, System.Action onComplete)
     {
         if (globalFadeGroup == null)
-            globalFadeGroup = Instantiate(globalFadeGroupPrefab).GetComponent<CanvasGroup>();
+            globalFadeGroup = Instantiate(globalFadeGroupPrefab, this.gameObject.transform).GetComponent<CanvasGroup>();
 
         if (globalFadeGroup != null) FadeOut(globalFadeGroup, duration, delay, onComplete);
     }
@@ -68,7 +68,7 @@ public class VFXManager_Scene : MonoBehaviour
     {
         if (globalDayTextGroup == null)
         {
-            globalDayTextGroup = Instantiate(globalDayTextGroupPrefab).GetComponent<CanvasGroup>();
+            globalDayTextGroup = Instantiate(globalDayTextGroupPrefab, this.gameObject.transform).GetComponent<CanvasGroup>();
             globalDayTextRect = globalDayTextGroup.GetComponentsInChildren<RectTransform>()[1];
         }
 

@@ -70,12 +70,9 @@ public class UIManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if(SceneManager.GetActiveScene().name == "MainScene")
-        {
-            InitUIManager();
-             // 메인 화면 UI 초기화
-            MainUIController mainUI = FindObjectOfType<MainUIController>();
-        }
+        InitUIManager();
+            // 메인 화면 UI 초기화
+        MainUIController mainUI = FindObjectOfType<MainUIController>();
     }
 
     private void OnDisable()
@@ -101,13 +98,10 @@ public class UIManager : MonoBehaviour
 
     public void InitGameUIManager()
     {
-        InitUIManager();
-
         // 씬 내 컴포넌트 재참조
         chatUIManager = FindFirstObjectByType<ChatUIManager>();
         npcWindow = FindFirstObjectByType<NPCWindow>();
         gameUIController = FindFirstObjectByType<GameUIController>();
-        mainUIController = FindFirstObjectByType<MainUIController>();
         itemTableUI = FindFirstObjectByType<ItemTableUI>();
 
         // 채팅 UI 초기화 및 AI 대기 상태 초기화
@@ -182,6 +176,15 @@ public class UIManager : MonoBehaviour
         StartNpcChat();
     }
 
+    private void Update()
+    {
+        // Playing 상태가 아닐 때 인게임 UI들의 입력 무시
+        if(GameManager.instance != null && GameManager.instance.currentGameState != GameState.Playing)
+            LockUI();
+        else
+            UnlockUI();
+    }
+
     public void UpdateNPCUI()
     {
         if (DataManager.instance.sessionData.nowNpcInfo == null) return;
@@ -193,6 +196,20 @@ public class UIManager : MonoBehaviour
         // NPC 채팅 UI 초기화 및 대화 시작 (이곳에서 SendPrompt 호출)
         chatUIManager.InitAIChat(DataManager.instance.sessionData);
         NPCChatManager.Instance.SendPrompt();            
+    }
+
+    /* UI 조작 이벤트 모두 차단 */
+    public void LockUI()
+    {
+        if (UnityEngine.EventSystems.EventSystem.current != null)
+            UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = false;
+    }
+
+    /* UI 조작 가능하게 이벤트 복구 */
+    public void UnlockUI()
+    {
+        if (UnityEngine.EventSystems.EventSystem.current != null)
+            UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = true;
     }
 
     /* 팝업 출력 */

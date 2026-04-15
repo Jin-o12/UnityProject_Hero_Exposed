@@ -6,9 +6,6 @@ public class VFXManager_UI : MonoBehaviour
 {
     public static VFXManager_UI Instance { get; private set; }
 
-    // 순수 Utility 역할을 위해 게임 내 특정 프리팹이나 객체의 참조는 지니지 않습니다.
-
-
     private void Awake()
     {
         if (Instance == null)
@@ -20,8 +17,6 @@ public class VFXManager_UI : MonoBehaviour
             Destroy(gameObject);
         }
     }
-
-
 
     // 1. 버튼 호버 연출 (피그마 수치 적용)
     public void OnButtonHover(RectTransform target)
