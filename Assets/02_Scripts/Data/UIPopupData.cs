@@ -23,6 +23,7 @@ public enum UIType
     Credit,         // 크레딧
     NoticeNewGame,  // 새 게임 확인
     NoticeQuit,     // 게임 종료 확인
+    NoticeMainMenu, // 메인 메뉴로 돌아가기 확인
     Pause           // 일시 정지
 }
 

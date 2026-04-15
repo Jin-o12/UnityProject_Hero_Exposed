@@ -37,7 +37,7 @@ public class GameManager : MonoBehaviour
     private StaticData staticData;      // 정적 데이터 주소 참조
     public GameState currentGameState;   // 현재 게임 상태
 
-    private KeyCode openSettingKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
+    private KeyCode openPauseKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
 
     private void Awake()
     {
@@ -121,8 +121,6 @@ public class GameManager : MonoBehaviour
 
     public void Update()
     {
-        
-
         // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
         if(currentGameState == GameState.Playing)
             CheckNPCHere();
@@ -162,9 +160,9 @@ public class GameManager : MonoBehaviour
     private void OnPressUIPopupKey()
     {
         // 설정 팝업 (Esc)
-        if (Input.GetKeyDown(openSettingKey))
+        if (Input.GetKeyDown(openPauseKey))
         {
-            UIManager.instance.ShowPopup(UIType.Settings);
+            UIManager.instance.ShowPopup(UIType.Pause);
         }
     }
 

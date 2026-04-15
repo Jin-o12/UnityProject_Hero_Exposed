@@ -35,6 +35,9 @@ public class NoticePopup : DataConector, IPopupBase
             case UIType.NoticeQuit:
                 QuitNoticeText();
                 break;
+            case UIType.NoticeMainMenu:
+                MainMenuNoticeText();
+                break;
         }
     }
 
@@ -52,6 +55,11 @@ public class NoticePopup : DataConector, IPopupBase
             case UIType.NoticeQuit:
                 // 버튼 클릭 시 게임 종료 동작
                 DataConector.RequestQuit();
+                break;
+
+            case UIType.NoticeMainMenu:
+                // 버튼 클릭 시 메인 메뉴로 돌아가는 동작
+                DataConector.RequestReturnToMainMenu();
                 break;
         }
 
@@ -91,6 +99,15 @@ public class NoticePopup : DataConector, IPopupBase
         if (noticeText != null)
         {
             noticeText.text = "게임을 종료하시겠습니까?";
+        }
+    }
+
+    private void MainMenuNoticeText()
+    {
+        Debug.Log("메인 메뉴로 돌아가기 안내 텍스트 설정");
+        if (noticeText != null)
+        {
+            noticeText.text = "메인 메뉴로 돌아가시겠습니까?\n(마지막 저장 지점 이후의 데이터는 삭제됩니다.)";
         }
     }
 }
