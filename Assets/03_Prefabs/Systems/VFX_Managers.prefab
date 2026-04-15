@@ -46,6 +46,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b42634743d8fc2246904728928e3be03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  moveDistance: 600
+  duration: 2
+  bobbingHeight: 20
+  steps: 3
 --- !u!114 &8996212685179161716
 MonoBehaviour:
   m_ObjectHideFlags: 0

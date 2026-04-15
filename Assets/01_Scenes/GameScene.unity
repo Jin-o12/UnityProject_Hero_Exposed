@@ -205,22 +205,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 6259034816610205414, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: steps
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 6259034816610205414, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: duration
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6259034816610205414, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: moveDistance
-      value: 600
-      objectReference: {fileID: 0}
-    - target: {fileID: 6259034816610205414, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: bobbingHeight
-      value: 20
-      objectReference: {fileID: 0}
     - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 530.8617
@@ -260,26 +244,6 @@ PrefabInstance:
     - target: {fileID: 6666470184376584306, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: stampPrefab
-      value: 
-      objectReference: {fileID: 8988344849651168072, guid: a2ab8c9e7a32fe94aab0de70f7d6c1cc, type: 3}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalPassStamp
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: passStampPrefab
-      value: 
-      objectReference: {fileID: 8988344849651168072, guid: 9501a9f6fc5273546916c1419f6567a2, type: 3}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: ejectStampPrefab
-      value: 
-      objectReference: {fileID: 5122906898403595248, guid: 3c687a7710353004c93f6221c8b4b410, type: 3}
-    - target: {fileID: 6764883882280999448, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-      propertyPath: globalEjectStamp
-      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6813016728898638743, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
       propertyPath: m_Name

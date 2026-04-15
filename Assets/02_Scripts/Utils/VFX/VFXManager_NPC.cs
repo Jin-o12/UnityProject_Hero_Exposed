@@ -33,7 +33,7 @@ public class VFXManager_NPC : MonoBehaviour
         VFXEvents.OnNpcWalkOut -= HandleNpcWalkOut;
     }
     
- [Header("걷기 설정")]
+    [Header("걷기 설정")]
     [SerializeField] private float moveDistance;
     [SerializeField] private float duration;
     [SerializeField] private float bobbingHeight; 
