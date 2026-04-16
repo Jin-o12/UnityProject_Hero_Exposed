@@ -4,6 +4,9 @@ using UnityEngine.UI;
 
 public class VFXManager_UI : MonoBehaviour
 {
+    [SerializeField] private AudioSource stampAudioSource;
+    [Header("Stamp Audio Clips")]
+    [SerializeField] private AudioClip stampPassClip;
     public static VFXManager_UI Instance { get; private set; }
 
     private void Awake()
@@ -58,6 +61,13 @@ public class VFXManager_UI : MonoBehaviour
         Sequence seq = DOTween.Sequence();
         seq.Append(_stamp.DOScale(1f, 0.15f).SetEase(Ease.InExpo))
            .Join(_uiPanel.DOShakePosition(0.2f, 20f))
+           .InsertCallback(0.15f, () => 
+       {
+           if (stampAudioSource != null)
+           {
+               stampAudioSource.PlayOneShot(stampPassClip); // 또는 stampAudioSource.PlayOneShot(clip);
+           }
+       })
            .AppendInterval(1f) // 1초 대기
            .AppendCallback(() => 
            {
@@ -151,4 +161,77 @@ public class VFXManager_UI : MonoBehaviour
             });
         }
     }
+
+    // 6. 격벽 내려오기 연출
+    [Header("Bulkhead")]
+    [SerializeField] private string bulkheadObjectName = "BulkheadImage"; // 씬에서 찾을 격벽 오브젝트 이름
+    [SerializeField] private Vector2 bulkheadDropTargetPos = new Vector2(29.325f, 148f); // 내려올 목표 좌표
+    [SerializeField] private float bulkheadDropDuration = 0.2f;         // 내려오기까지 시간
+    [SerializeField] private float bulkheadHoldDuration = 0.5f;         // 고정되어 있는 시간
+    [SerializeField] private float bulkheadReturnDuration = 0.8f;       // 복귀하기까지 시간
+    [SerializeField] private AudioClip bulkheadSFX;                     // 격벽 내려올 때 SFX
+    [SerializeField] private AudioClip bulkheadAlarmSFX;                // 격벽 내려왔을 때 경보음 SFX
+
+    private RectTransform bulkheadImage;                                // 동적으로 찾아올 격벽 이미지
+    private Vector2 bulkheadOriginalPos;                                // 원래 위치 저장용
+
+    public void InitBulkhead()
+    {
+        bulkheadImage = null;
+
+        // 씬, DontDestroyOnLoad, 비활성 여부 상관없이 모든 RectTransform 중 이름이 일치하는 것을 찾습니다.
+        RectTransform[] allRects = Resources.FindObjectsOfTypeAll<RectTransform>();
+        foreach (RectTransform rt in allRects)
+        {
+            // 프리팹 에셋 제외(실제 씬에 존재하는 오브젝트만)
+            if (rt.name == bulkheadObjectName && rt.gameObject.scene.IsValid())
+            {
+                bulkheadImage = rt;
+                break;
+            }
+        }
+
+        if (bulkheadImage != null)
+            bulkheadOriginalPos = bulkheadImage.anchoredPosition;
+
+        Debug.Log($"[Bulkhead] InitBulkhead - 검색 이름: '{bulkheadObjectName}', 결과: {(bulkheadImage != null ? $"OK ({bulkheadImage.name})" : "null")}");
+    }
+
+    public void PlayBulkheadEffect()
+    {
+        // 격벽 이미지가 없으면 다시 찾아봄 (씬 로드 타이밍 이슈 대비)
+        if (bulkheadImage == null)
+            InitBulkhead();
+
+        Debug.Log($"[Bulkhead] PlayBulkheadEffect 호출 - bulkheadImage: {(bulkheadImage != null ? bulkheadImage.name : "null")}");
+        if (bulkheadImage == null) return;
+
+        // 혹시 진행 중인 트윈이 있으면 강제 종료 후 원위치
+        bulkheadImage.DOKill(true);
+        bulkheadImage.anchoredPosition = bulkheadOriginalPos;
+
+        Sequence seq = DOTween.Sequence();
+
+        // 1) 빠르게 목표 좌표까지 내려오기
+        seq.Append(bulkheadImage.DOAnchorPos(bulkheadDropTargetPos, bulkheadDropDuration).SetEase(Ease.InQuad));
+
+        // 내려온 순간 SFX 재생
+        seq.AppendCallback(() =>
+        {
+            if (stampAudioSource != null)
+            {
+                if (bulkheadSFX != null)
+                    stampAudioSource.PlayOneShot(bulkheadSFX);
+                if (bulkheadAlarmSFX != null)
+                    stampAudioSource.PlayOneShot(bulkheadAlarmSFX);
+            }
+        });
+
+        // 2) 고정 대기
+        seq.AppendInterval(bulkheadHoldDuration);
+
+        // 3) 천천히 원래 위치로 복귀
+        seq.Append(bulkheadImage.DOAnchorPos(bulkheadOriginalPos, bulkheadReturnDuration).SetEase(Ease.OutSine));
+    }
 }
+

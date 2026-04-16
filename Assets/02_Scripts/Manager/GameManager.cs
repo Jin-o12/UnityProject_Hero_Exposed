@@ -229,6 +229,7 @@ public class GameManager : MonoBehaviour
         if(!_answer)
         {
             VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
+            VFXEvents.OnPlayBulkhead?.Invoke();
             yield return new WaitForSeconds(1.0f);
         }
         // NPC 퇴장 연출
