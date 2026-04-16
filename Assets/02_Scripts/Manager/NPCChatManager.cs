@@ -383,6 +383,7 @@ public class NPCChatManager : MonoBehaviour
 
         return sb.ToString();
     }
+    
     // 현재 NPC의 스트레스 수치를 변화 시키는 메소드
     public void IncreaseStressThreshold(int amount)
     {

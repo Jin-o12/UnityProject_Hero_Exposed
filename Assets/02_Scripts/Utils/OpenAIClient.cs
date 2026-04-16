@@ -21,7 +21,6 @@ public class OpenAIClient : MonoBehaviour
     private OpenAIApi openAI;               // open AI와 소통하기 위한 클래스
     private float currentTemp = 0.3f;       // AI 대답의 복잡도
 
-
     /* 채팅 기록: ChatMessage 형식으로 저장된 채팅 기록 */
     [SerializeField] private List<ChatMessage> chatMessage = new List<ChatMessage>();
 

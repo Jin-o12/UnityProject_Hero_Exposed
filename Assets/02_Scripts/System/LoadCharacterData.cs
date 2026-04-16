@@ -43,7 +43,7 @@ public class NpcTypeData
 {
     public string TypeID;
     public string TypeName;
-    public bool IsPass;
+    public bool isPass;
     public List<int> dailyCount;
 }
 
@@ -204,7 +204,7 @@ public class LoadCharacterData : MonoBehaviour
             Debug.LogWarning($"Unknown NPC Type ID: {selected.TypeID}");
 
         newChar.npcTypeId = selected.TypeID;
-        newChar.isPass = selected.IsPass;
+        newChar.isPass = selected.isPass;
 
         sessionData.npcList.Add(newChar);
         sessionData.maxNpcNum = sessionData.npcList.Count;
@@ -261,7 +261,7 @@ public class LoadCharacterData : MonoBehaviour
                 Debug.LogWarning($"Unknown NPC Type ID: {typeData.TypeID}");
 
             newChar.npcTypeId = typeData.TypeID;
-            newChar.isPass = typeData.IsPass;
+            newChar.isPass = typeData.isPass;
             dailyPool.Add(newChar);
         }
 
