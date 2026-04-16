@@ -34,22 +34,21 @@ public class AudioManager : MonoBehaviour
         AudioEvents.OnBGMVolumeChanged -= SetBGMVolume;
         AudioEvents.OnSFXVolumeChanged -= SetSFXVolume;
     }
+
+    /* BGM 볼륨 설정 */
     public void SetBGMVolume(float sliderValue)
     {
         float volume = Mathf.Clamp(sliderValue, 0.0001f, 1f);
         float db = Mathf.Log10(volume) * 20f;
-    
-        // 이 줄을 추가해서 콘솔창에 값이 찍히는지 보세요!
-        //Debug.Log($"BGM 볼륨 신호 받음: {sliderValue} -> {db}dB"); 
-
         mainMixer.SetFloat("BGMVolume", db);
     }
 
+    /* SFX 볼륨 설정 */
     public void SetSFXVolume(float sliderValue)
     {
         float volume = Mathf.Clamp(sliderValue, 0.0001f, 1f);
-        // "SFXVolume" 이라는 이름 확인!
-        //mainMixer.SetFloat("SFXVolume", Mathf.Log10(volume) * 20f);
+        float db = Mathf.Log10(volume) * 20f;
+        mainMixer.SetFloat("SFXVolume", db);
     }
     
 }
