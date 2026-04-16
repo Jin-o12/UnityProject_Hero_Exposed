@@ -29,4 +29,7 @@ public static class VFXEvents
 
     // NPC 걷기 연출 (npcRect)
     public static Action<RectTransform, float> OnNpcWalkOut;
+
+    // 격벽 내려오기 연출
+    public static Action OnPlayBulkhead;
 }

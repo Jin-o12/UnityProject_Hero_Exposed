@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameVFXManager : MonoBehaviour
 {
@@ -21,6 +22,12 @@ public class GameVFXManager : MonoBehaviour
         {
             vfxManagerUI = VFXManager_UI.Instance;
         }
+
+        // 격벽 원래 위치 초기화
+        if(vfxManagerUI != null)
+        {
+            vfxManagerUI.InitBulkhead();
+        }
     }
 
     private void OnEnable()
@@ -29,6 +36,8 @@ public class GameVFXManager : MonoBehaviour
         VFXEvents.OnPlayPopUp += HandlePlayPopUp;
         VFXEvents.OnPlayPopUpClose += HandlePlayPopUpClose;
         VFXEvents.OnShakeScreen += HandleShakeScreen;
+        VFXEvents.OnPlayBulkhead += HandlePlayBulkhead;
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnDisable()
@@ -37,6 +46,17 @@ public class GameVFXManager : MonoBehaviour
         VFXEvents.OnPlayPopUp -= HandlePlayPopUp;
         VFXEvents.OnPlayPopUpClose -= HandlePlayPopUpClose;
         VFXEvents.OnShakeScreen -= HandleShakeScreen;
+        VFXEvents.OnPlayBulkhead -= HandlePlayBulkhead;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // 씬이 바뀔 때마다 격벽 오브젝트를 새 씬에서 찾아옴
+        if (vfxManagerUI != null)
+        {
+            vfxManagerUI.InitBulkhead();
+        }
     }
 
     // ========== 이벤트 처리 (Controller 파트) ==========
@@ -92,6 +112,15 @@ public class GameVFXManager : MonoBehaviour
         if (vfxManagerUI != null)
         {
             vfxManagerUI.PlayPopUpCloseEffect(canvasGroup, targetRect, onComplete);
+        }
+    }
+
+    private void HandlePlayBulkhead()
+    {
+        Debug.Log($"[Bulkhead] HandlePlayBulkhead 호출 - vfxManagerUI: {(vfxManagerUI != null ? "OK" : "null")}");
+        if (vfxManagerUI != null)
+        {
+            vfxManagerUI.PlayBulkheadEffect();
         }
     }
 }
