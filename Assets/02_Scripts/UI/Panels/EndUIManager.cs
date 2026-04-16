@@ -9,14 +9,14 @@ using UnityEngine;
 public class EndUIManager : DataConector, IPanelBase
 {
     /// Event ///
-    public static event Action OnStartGameRequested;
     public static event Action OnMainMenuRequested;
     public static event Action OnQuitRequested;
 
     /* 게임 시작 버튼 */
     public void OnReStartButton()
     {
-        OnStartGameRequested?.Invoke();
+        RequestResetGame();     // 게임 초기화 이벤트 먼저 호출
+        RequestStartGame();     // 새로운 게임 시작 이벤트 호출
     }
 
     /* 게임 시작 버튼 */

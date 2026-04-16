@@ -14,7 +14,7 @@ public class CutData
     public string scriptText;     
     
     public AudioClip voiceSound;  
-    public float typingSpeed = 0.05f; 
+    public float typingSpeed = 0.05f;
 }
 
 public class CutscenePlayer : DataConector, IPanelBase
@@ -192,9 +192,13 @@ public class CutscenePlayer : DataConector, IPanelBase
         // 씬 이동을 시도하는 즉시 상태를 잠금  
         isEnding = true; 
 
-        if (!string.IsNullOrEmpty(nextSceneName))
+        if (!string.IsNullOrEmpty(nextSceneName) && nextSceneName == "GameScene")
         {
             DataConector.RequestLoadGame();
+        }
+        else if (!string.IsNullOrEmpty(nextSceneName) && nextSceneName == "EndScene")
+        {
+            DataConector.RequestLoadEnd();
         }
         else
         {

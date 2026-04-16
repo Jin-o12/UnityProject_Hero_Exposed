@@ -131,6 +131,8 @@ public class UIManager : MonoBehaviour
             // 상관 스텐딩 일러스트 가져와서 출력
             SpriteAtlas superiorImage = Resources.Load<SpriteAtlas>($"Data/Character/Superior");
             npcWindow.SetNPCImage(superiorImage);
+            // NPC 입장 연출
+            StartCoroutine(NpcWalkInAnimation());
 
             // 상관 대사 리스트를 코루틴으로 넘겨줌
             StartCoroutine(ShowDialogueWithDelay(superiorLogs));
@@ -139,6 +141,13 @@ public class UIManager : MonoBehaviour
         {
             StartNpcChat();
         }
+    }
+
+    /* NPC 입장 연출 공통 로직 */
+    private IEnumerator NpcWalkInAnimation()
+    {
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
+        yield return new WaitForSeconds(2.0f);
     }
 
     /* 상급자 대사 종료 처리 공통 로직 */
@@ -150,8 +159,6 @@ public class UIManager : MonoBehaviour
         if (GameManager.instance.currentGameState == GameState.Intro)
         {
             GameManager.instance.ChangeGameState(GameState.Playing);
-            // 상급자 대사 종료 직후, 첫 번째 NPC 등장
-            UpdateNPCUI();
         }
         else if (GameManager.instance.currentGameState == GameState.Outro)
         {
@@ -172,7 +179,9 @@ public class UIManager : MonoBehaviour
             
             yield return null;
         }
-        
+        // NPC 퇴장 연출
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
+        yield return new WaitForSeconds(3.0f);
         StartNpcChat();
     }
 

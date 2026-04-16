@@ -9,17 +9,19 @@ public class DataConector : MonoBehaviour
     public static event Func<StaticData> GetStaticDataRequested;    // 고정 데이터 요청
     public static event Func<SaveData> GetSaveDataRequested;        // 세이브 데이터 요청
     public static event Func<bool> HasSaveDataRequested;            // 세이브 데이터 존재 여부 요청
-    public static event Action OnResetGameRequested;                // 게임 초기화 이벤트
-    public static event Func<GameState> OnGameStateRequested;                // 현재 게임 상태 정보 요청
+    public static event Func<GameState> OnGameStateRequested;       // 현재 게임 상태 정보 요청
 
-    public static event Action OnStartGameRequested;        // 게임 시작 이벤트
-    public static event Action OnLoadGameRequested;         // 이어하기 이벤트
-    public static event Action OnQuitRequested;             // 게임 종료 이벤트 (추가)
-    public static event Action OnReturnToMainMenuRequested; // 메인 메뉴로 돌아가기 이벤트 (추가)
+    public static event Action OnResetGameRequested;                // 게임 초기화 이벤트    
+    public static event Action OnStartGameRequested;                // 게임 시작 이벤트
+    public static event Action OnLoadGameRequested;                 // 이어하기 이벤트
+    public static event Action OnLoadEndRequested;                  // 엔딩 씬 로드 이벤트
+    public static event Action OnQuitRequested;                     // 게임 종료 이벤트
+    public static event Action OnReturnToMainMenuRequested;         // 메인 메뉴로 돌아가기 이벤트
 
     public static void RequestResetGame() => OnResetGameRequested?.Invoke();
     public static void RequestStartGame() => OnStartGameRequested?.Invoke();
     public static void RequestLoadGame() => OnLoadGameRequested?.Invoke();
+    public static void RequestLoadEnd() => OnLoadEndRequested?.Invoke();
     public static void RequestQuit() => OnQuitRequested?.Invoke();
     public static void RequestReturnToMainMenu() => OnReturnToMainMenuRequested?.Invoke();
 

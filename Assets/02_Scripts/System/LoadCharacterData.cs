@@ -44,6 +44,7 @@ public class NpcTypeData
     public string TypeID;
     public string TypeName;
     public bool IsPass;
+    public List<int> dailyCount;
 }
 
 // 직책 및 출입 목적 데이터 구조
@@ -113,8 +114,8 @@ public class LoadCharacterData : MonoBehaviour
             Debug.LogError($"{npcTypePath} 경로의 데이터 파일을 찾을 수 없습니다.");
     }
 
-    /* 랜덤한 캐릭터 데이터 생성 */
-    public CharacterData GenerateRandomCharacter()
+    /* 성별, 종족, 목적 등 타입 외의 기본 캐릭터 성질 무작위 생성 */
+    public CharacterData GenerateCharacterBase()
     {
         if (npcInfoDatabase == null || npcInfoDatabase.NpcPool == null || npcInfoDatabase.NpcPool.Count == 0)
         {
@@ -122,7 +123,6 @@ public class LoadCharacterData : MonoBehaviour
             return null;
         }
 
-        // 새로운 CharacterData 객체 생성 및 초기화
         CharacterData newChar = new CharacterData();
 
         /// 1. 종족 무작위 선택 ///
@@ -164,22 +164,107 @@ public class LoadCharacterData : MonoBehaviour
             if (selectedPos.PurposePool != null && selectedPos.PurposePool.Count > 0)
                 newChar.purpose = selectedPos.PurposePool[Random.Range(0, selectedPos.PurposePool.Count)];
         }
+        
+        return newChar;
+    }
 
-        // 6. NPC 타입 지정 (일정 확률로 네가지 타입 중 하나 선택)
-        if (npcTypeDatabase != null && npcTypeDatabase.NPCTypePool != null && npcTypeDatabase.NPCTypePool.Count > 0)
+    /* 게임 시작 시 일차별 NPC 목록 생성 후 SessionData에 직접 저장 (LoadingManager에서 호출) */
+    public void InitializeNpcList(SessionData sessionData, int currentDay)
+    {
+        List<CharacterData> pool = GenerateDailyNpcPool(currentDay);
+        sessionData.npcList = pool;
+        sessionData.maxNpcNum = pool.Count;
+        Debug.Log($"[LoadCharacterData] {currentDay}일차 NPC 목록 초기화 완료: 총 {pool.Count}명");
+    }
+
+    /* 아이템 효과 - 마족 / 인간 중 1:1 확률로 NPC 1명 추가 */
+    public void AddBonusNpc(SessionData sessionData)
+    {
+        if (npcTypeDatabase == null || npcTypeDatabase.NPCTypePool == null) return;
+
+        // T_DEMON / T_HUMAN 타입 데이터 찾기
+        NpcTypeData demonType = npcTypeDatabase.NPCTypePool.Find(t => t.TypeID == "T_DEMON");
+        NpcTypeData humanType = npcTypeDatabase.NPCTypePool.Find(t => t.TypeID == "T_HUMAN");
+
+        if (demonType == null || humanType == null)
         {
-            NpcTypeData selectedType = npcTypeDatabase.NPCTypePool[Random.Range(0, npcTypeDatabase.NPCTypePool.Count)];
-            
-            // string 타입의 TypeID를 IdentityTypes Enum으로 변환
-            if (System.Enum.TryParse(selectedType.TypeID, out IdentityTypes parsedType))
-                newChar.npcType = parsedType;
-            else
-                Debug.LogWarning($"Unknown NPC Type ID: {selectedType.TypeID}");
-
-            newChar.npcTypeId = selectedType.TypeID;
-            newChar.isPass = selectedType.IsPass;
+            Debug.LogWarning("[LoadCharacterData] T_DEMON 또는 T_HUMAN 타입을 NPCType.json에서 찾을 수 없습니다.");
+            return;
         }
 
-        return newChar;
+        // 1:1 확률로 타입 선택
+        NpcTypeData selected = (Random.value < 0.5f) ? demonType : humanType;
+
+        CharacterData newChar = GenerateCharacterBase();
+        if (newChar == null) return;
+
+        if (System.Enum.TryParse(selected.TypeID, out IdentityTypes parsedType))
+            newChar.npcType = parsedType;
+        else
+            Debug.LogWarning($"Unknown NPC Type ID: {selected.TypeID}");
+
+        newChar.npcTypeId = selected.TypeID;
+        newChar.isPass = selected.IsPass;
+
+        sessionData.npcList.Add(newChar);
+        sessionData.maxNpcNum = sessionData.npcList.Count;
+        Debug.Log($"[LoadCharacterData] 보너스 NPC 추가: {selected.TypeName} / 전체 {sessionData.maxNpcNum}명");
+    }
+
+    /* 일차별 지정된 명수의 NPC 덱 생성 및 셔플 (내부 전용) */
+    private List<CharacterData> GenerateDailyNpcPool(int currentDay)
+    {
+        List<CharacterData> dailyPool = new List<CharacterData>();
+        if (npcTypeDatabase == null || npcTypeDatabase.NPCTypePool == null || npcTypeDatabase.NPCTypePool.Count == 0)
+        {
+            Debug.LogError("[LoadCharacterData] npcTypeDatabase가 비어있습니다.");
+            return dailyPool;
+        }
+
+        List<NpcTypeData> typeDeck = new List<NpcTypeData>();
+
+        // 1. JSON에 설정된 머릿수(dailyCount)만큼 NpcTypeData 통에 넣기
+        foreach (var typeData in npcTypeDatabase.NPCTypePool)
+        {
+            int count = 0;
+            if (typeData.dailyCount != null && typeData.dailyCount.Count > 0)
+            {
+                int dayIndex = currentDay - 1;
+                if (dayIndex >= 0 && dayIndex < typeData.dailyCount.Count)
+                    count = typeData.dailyCount[dayIndex];
+                else
+                    count = typeData.dailyCount[typeData.dailyCount.Count - 1];
+            }
+
+            for (int i = 0; i < count; i++)
+                typeDeck.Add(typeData);
+        }
+
+        // 2. 셔플 (Fisher-Yates)
+        for (int i = 0; i < typeDeck.Count; i++)
+        {
+            NpcTypeData temp = typeDeck[i];
+            int randomIndex = Random.Range(i, typeDeck.Count);
+            typeDeck[i] = typeDeck[randomIndex];
+            typeDeck[randomIndex] = temp;
+        }
+
+        // 3. 섞인 덱 순서대로 기반 캐릭터 만들고 Identity 속성 입히기
+        foreach (var typeData in typeDeck)
+        {
+            CharacterData newChar = GenerateCharacterBase();
+            if (newChar == null) continue;
+
+            if (System.Enum.TryParse(typeData.TypeID, out IdentityTypes parsedType))
+                newChar.npcType = parsedType;
+            else
+                Debug.LogWarning($"Unknown NPC Type ID: {typeData.TypeID}");
+
+            newChar.npcTypeId = typeData.TypeID;
+            newChar.isPass = typeData.IsPass;
+            dailyPool.Add(newChar);
+        }
+
+        return dailyPool;
     }
 }

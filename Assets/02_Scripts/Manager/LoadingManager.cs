@@ -69,10 +69,20 @@ public class LoadingManager : MonoBehaviour
         // 씬이 완전히 활성화된 이후 초기화 수행 (FindFirstObjectByType 등 안전하게 사용 가능)
         if (nextScene == "GameScene")
         {
-            // 게임 시작 전 초기화 로직
+            // 1. 세션 데이터 초기화 (이전 세션 데이터 클리어)
             DataManager.instance.ClearSessionData();
+            // 2. 저장 데이터 불러오기 (아이템, 자금 등 보존)
+            if (DataManager.instance.HasSaveData())
+                DataManager.instance.LoadData();
+
+            // 3. 일차에 맞는 NPC 목록 생성 후 SessionData에 저장
+            SessionData session = DataManager.instance.sessionData;
+            LoadCharacterData.instance.InitializeNpcList(session, session.DayState);
+
+            // 4. 게임 스테이지 초기화 (NPC 목록은 SessionData에서 가져옴)
             GameManager.instance.initializeStage();
             UIManager.instance.InitGameUIManager();
+            ItemManager.instance.initialize();
 
             // 정상 플로우 완료 플래그 설정
             InitializedViaManager = true;

@@ -161,7 +161,7 @@ public class SettlementController : MonoBehaviour
         StaticData _staticData = DataManager.instance.staticData;
 
         // 기본 급여: 영웅 검거 수 * 검거 당 지급금 
-        int basePay = _sessionData.heroCaught * _staticData.addMoney;
+        int basePay = _sessionData.playerMoney;
         // 뇌물 수수 금액
         int bribe = _sessionData.slushFund;
         // 벌금: 감사관을 통과시켰을 때 (차후 작업 예정)

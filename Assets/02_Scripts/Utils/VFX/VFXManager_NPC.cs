@@ -48,7 +48,7 @@ public class VFXManager_NPC : MonoBehaviour
         {
             originPos = npcRect.anchoredPosition;
             isOriginPosSet = true;
-            Debug.Log($"[VFXManager_NPC] 기준점(고향) 설정 완료: {originPos}");
+            //Debug.Log($"[VFXManager_NPC] 기준점(고향) 설정 완료: {originPos}");
         }
 
         // 2. 단일 기준점(originPos)에 입력받은 startX(오프셋)를 더해 진짜 시작 위치를 잡습니다.
