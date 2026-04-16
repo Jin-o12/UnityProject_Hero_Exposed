@@ -144,6 +144,9 @@ public class NPCChatManager : MonoBehaviour
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
                 currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+                
+                // 감정 상태 즉시 업데이트
+                UpdateEmotionType();
 
                 // 대화 기록에 추가
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
@@ -199,6 +202,9 @@ public class NPCChatManager : MonoBehaviour
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
                 currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+
+                // 감정 상태 즉시 업데이트
+                UpdateEmotionType();
 
                 // AI의 응답(텍스트)을 받아 대화 기록에 추가
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
@@ -371,7 +377,6 @@ public class NPCChatManager : MonoBehaviour
             if (stressRatio >= stat.threshold)
             {
                 stressText = stat.promptText;
-                currentEmotion.EmotionType = stat.emotionType;
                 break; 
             }
         }
@@ -380,6 +385,7 @@ public class NPCChatManager : MonoBehaviour
 
         return sb.ToString();
     }
+    
     // 현재 NPC의 스트레스 수치를 변화 시키는 메소드
     public void IncreaseStressThreshold(int amount)
     {
@@ -392,7 +398,29 @@ public class NPCChatManager : MonoBehaviour
         // 0~100 범위로 값을 제한
         currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
 
-        // 감정 변화 이벤트도 호출
+        // 감정 상태 업데이트 및 이벤트 호출
+        UpdateEmotionType();
+    }
+
+    /* 감정 상태를 갱신하는 메서드 */
+    private void UpdateEmotionType()
+    {
+        if (profile == null || commonPrompt == null || currentEmotion == null) return;
+
+        float stressRatio = 0f;
+        if (profile.maxStress > 0)
+            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100;
+
+        foreach (var stat in commonPrompt.stressPrompts)
+        {
+            if (stressRatio >= stat.threshold)
+            {
+                currentEmotion.EmotionType = stat.emotionType;
+                break;
+            }
+        }
+
+        // 감정 변화 이벤트 호출
         currentEmotion.OnEmotionChanged?.Invoke();
     }
 }

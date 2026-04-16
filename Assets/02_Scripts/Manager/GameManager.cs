@@ -188,21 +188,25 @@ public class GameManager : MonoBehaviour
             case IdentityTypes.T_DEMON:
                 // Pass를 선택했을 시 보상, 그렇지 않으면 패널티
                 sessionData.playerMoney += _answer ? _addMoney : (-1*_addMoney);
+                sessionData.heroCaught += _answer ? 1 : 0;
                 sessionData.trustPoint += _answer ? staticData.addTrustPoint : -staticData.addTrustPoint;
                 break;
             case IdentityTypes.T_HUMAN:
                 // Eject를 선택했을 시 보상, 그렇지 않으면 패널티
                 sessionData.playerMoney += !_answer ? _addMoney : (-1*_addMoney);
+                sessionData.heroCaught += !_answer ? 1 : 0;
                 sessionData.trustPoint += !_answer ? staticData.addTrustPoint : -staticData.addTrustPoint;
                 break;
             case IdentityTypes.T_INSPECTOR:
                 // Pass를 선택했을 시 큰 패널티, Eject를 선택했을 시 큰 이득
                 sessionData.playerMoney += _answer ? (-1 * staticData.addMoney_Inspector): staticData.addMoney_Inspector;
+                sessionData.penaltyMoney += _answer ? (-1 * staticData.addMoney_Inspector): 0;
                 sessionData.trustPoint += _answer ? -staticData.addTrustPoint_Inspector: staticData.addTrustPoint_Inspector;
                 break;
             case IdentityTypes.T_SMUGGLER:
                 // Eject를 선택했을 시 보상, Pass를 선택했을 시 큰 금전적 보상과 큰 신뢰도 하락
                 sessionData.playerMoney += _answer ? staticData.addMoney_Smuggler : (-1 * _addMoney);
+                sessionData.slushFund += _answer ? staticData.addMoney_Smuggler : 0;
                 sessionData.trustPoint += _answer ? -staticData.addTrustPoint_Smuggler : staticData.addTrustPoint_Smuggler;
                 break;
             default:
