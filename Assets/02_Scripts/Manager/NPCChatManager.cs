@@ -152,8 +152,9 @@ public class NPCChatManager : MonoBehaviour
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
                 
                 // UI 업데이트
-                npcWindow.ChangeExpression(currentEmotion.EmotionType);
-                chatUIManager.UpdateChat(currentEmotion.EmotionType);
+                npcWindow.ChangeExpression(EmotionType.Normal);
+                npcWindow.TriggerTalkReaction();
+                chatUIManager.UpdateChat(EmotionType.Normal);
             }
             else
             {
@@ -210,7 +211,8 @@ public class NPCChatManager : MonoBehaviour
 
                 // 대화가 업데이트 되었기 때문에 이벤트 호출
                 npcWindow.ChangeExpression(currentEmotion.EmotionType);
-                chatUIManager.UpdateChat(currentEmotion.EmotionType);
+                npcWindow.TriggerTalkReaction();
+                chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
     }

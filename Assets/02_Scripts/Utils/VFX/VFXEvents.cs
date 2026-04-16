@@ -32,4 +32,10 @@ public static class VFXEvents
 
     // 격벽 내려오기 연출
     public static Action OnPlayBulkhead;
+
+    // NPC 대화 시 튀어오르는 리액션 연출 (npcRect)
+    public static Action<RectTransform> OnNpcTalkReaction;
+
+    // NPC 실제 표정(스프라이트) 변경 시 흔들림 연출 (npcRect)
+    public static Action<RectTransform> OnNpcExpressionChanged;
 }

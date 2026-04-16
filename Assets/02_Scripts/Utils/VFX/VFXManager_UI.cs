@@ -9,33 +9,97 @@ public class VFXManager_UI : MonoBehaviour
     [SerializeField] private AudioClip stampPassClip;
     public static VFXManager_UI Instance { get; private set; }
 
+    [Header("Dynamic Hover Setup (By Name)")]
+    [Tooltip("여기에 설정된 이름들을 가진 오브젝트를 씬에서 동적으로 찾아 호버/클릭 연출을 자동으로 달아줍니다.")]
+    public System.Collections.Generic.List<string> autoHoverButtonNames = new System.Collections.Generic.List<string>();
+
     private void Awake()
     {
-        if (Instance == null)
+        // 기존 매니저가 존재하지만 이미 파괴 중인 상태일 수 있으므로 (Destroy(old))
+        // 무조건 새 씬의 VFXManager_UI가 주도권을 갖도록 안전하게 갱신
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
+            // 만약 기존 인스턴스가 DontDestroyOnLoad로 살아남은 것이라면 나 자신을 제거
+            if (Instance.gameObject.scene.buildIndex == -1 || Instance.gameObject.scene.name == "DontDestroyOnLoad")
+            {
+                Destroy(gameObject);
+                return;
+            }
         }
-        else
+        
+        Instance = this;
+    }
+
+    private void OnEnable()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(UnityEngine.SceneManagement.Scene Scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        BindDynamicHoverButtons();
+    }
+
+    public void BindDynamicHoverButtons()
+    {
+        if (autoHoverButtonNames == null || autoHoverButtonNames.Count == 0) return;
+
+        RectTransform[] allRects = Resources.FindObjectsOfTypeAll<RectTransform>();
+        foreach (RectTransform rt in allRects)
         {
-            Destroy(gameObject);
+            // 실제 씬에 활성화 되어있거나 비활성화 되어있는 대상 추출 (프리팹 제외)
+            if (rt.gameObject.scene.IsValid() && autoHoverButtonNames.Contains(rt.name))
+            {
+                UnityEngine.EventSystems.EventTrigger trigger = rt.GetComponent<UnityEngine.EventSystems.EventTrigger>();
+                if (trigger == null) trigger = rt.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+
+                // 기존 트리거에 불필요한 중복 생성을 막기 위해 비우는 로직 (옵션)
+                trigger.triggers.Clear();
+
+                UnityEngine.EventSystems.EventTrigger.Entry entryEnter = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter };
+                entryEnter.callback.AddListener((data) => { OnButtonHover(rt); });
+                trigger.triggers.Add(entryEnter);
+
+                UnityEngine.EventSystems.EventTrigger.Entry entryExit = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerExit };
+                entryExit.callback.AddListener((data) => { OnButtonExit(rt); });
+                trigger.triggers.Add(entryExit);
+
+                UnityEngine.EventSystems.EventTrigger.Entry entryClick = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerDown };
+                entryClick.callback.AddListener((data) => { OnButtonClick(rt); });
+                trigger.triggers.Add(entryClick);
+            }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        // 씬 전환 시 자신이 파괴되면 Instance를 명시적으로 비워줌 (Fake Null 방지)
+        if (Instance == this)
+        {
+            Instance = null;
         }
     }
 
     // 1. 버튼 호버 연출 (피그마 수치 적용)
     public void OnButtonHover(RectTransform target)
     {
-        target.DOScale(1.1f, 0.2f).SetEase(Ease.OutBack);
+        target.DOScale(1.1f, 0.2f).SetEase(Ease.OutBack).SetUpdate(true);
     }
 
     public void OnButtonExit(RectTransform target)
     {
-        target.DOScale(1.0f, 0.2f).SetEase(Ease.OutSine);
+        target.DOScale(1.0f, 0.2f).SetEase(Ease.OutSine).SetUpdate(true);
     }
 
     // 2. 버튼 클릭 연출
     public void OnButtonClick(RectTransform target)
     {
-        target.DOScale(0.95f, 0.1f).SetLoops(2, LoopType.Yoyo);
+        target.DOScale(0.95f, 0.1f).SetLoops(2, LoopType.Yoyo).SetUpdate(true);
     }
 
     // 화면 흔들림 연출 (UI 캔버스 패널 흔들기)
