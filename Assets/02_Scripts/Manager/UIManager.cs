@@ -71,8 +71,12 @@ public class UIManager : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         InitUIManager();
-            // 메인 화면 UI 초기화
-        MainUIController mainUI = FindObjectOfType<MainUIController>();
+        // 메인 화면 UI 초기화
+
+        if(scene.name == "MainScene")
+        {
+            InitMainUIManager();
+        }
     }
 
     private void OnDisable()
@@ -87,6 +91,13 @@ public class UIManager : MonoBehaviour
         UIDictionary.Clear();
         UIflowStack.Clear();
 
+        // 씬 로드 시 초기화
+        isAnimating = false;
+
+        // 씬 전환 시 EventSystem이 파괴된 UI 오브젝트를 선택 상태로 계속 보유하면 DoStateTransition 에러가 발생 → null로 초기화
+        if (UnityEngine.EventSystems.EventSystem.current != null)
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+
         // 패널 공통 팝업 이벤트 연결
         IPanelBase.OnPopupRequested -= ShowPopup;
         IPanelBase.OnPopupRequested += ShowPopup;
@@ -94,6 +105,11 @@ public class UIManager : MonoBehaviour
         // 팝업 닫기 이벤트
         IPopupBase.OnClosePopupRequested -= ClosePopup;
         IPopupBase.OnClosePopupRequested += ClosePopup;   
+    }
+
+    public void InitMainUIManager()
+    {
+        mainUIController = FindFirstObjectByType<MainUIController>();
     }
 
     public void InitGameUIManager()
