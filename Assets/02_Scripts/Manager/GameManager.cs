@@ -73,13 +73,14 @@ public class GameManager : MonoBehaviour
         // LoadingManager를 통한 정상 플로우가 완료된 경우에는 스킵
         if (SceneManager.GetActiveScene().name == "GameScene" && !LoadingManager.InitializedViaManager)
         {
-            // GameScene이 직접 실행된 경우, 세션 데이터 초기화 및 스테이지 초기화 수행
             DataManager.instance.ClearSessionData();
-            // 저장된 데이터가 있을 경우 저장된 데이터 불러오기
             if (DataManager.instance.HasSaveData())
                 DataManager.instance.LoadData();
 
-            // GameManager 초기화 및 UI 매니저 초기화
+            // NPC 목록 초기화
+            SessionData session = DataManager.instance.sessionData;
+            LoadCharacterData.instance.InitializeNpcList(session, session.DayState);
+
             initializeStage();
             UIManager.instance.InitGameUIManager();
         }
@@ -94,26 +95,16 @@ public class GameManager : MonoBehaviour
         gameUIController = FindFirstObjectByType<GameUIController>();
 
         // 씬 로드시 이벤트 다시 연결
-        // 게임 UI의 결과 선택(Pass, Eject) 이벤트
         GameUIController.OnDecideResult -= DecisionResult;
         GameUIController.OnDecideResult += DecisionResult;
 
-        // 세션 데이터 초기화: 기존 데이터 초기화 후 새로 할당 
-        DataManager.instance.ClearSessionData();
-        // 세션 데이터 초기화 직후 저장 데이터로부터 불러오기 (아이템, 자금 등 보존)
-        if (DataManager.instance.HasSaveData())
-            DataManager.instance.LoadData();
-        // 세션 데이터 주소 참조
+        // SessionData 주소 참조
         sessionData = DataManager.instance.sessionData;
         staticData = DataManager.instance.staticData;
 
-        // 이번 스테이지의 등장 NPC 수만큼 미리 생성
-        for (int i = 0; i < sessionData.maxNpcNum; i++)
-            sessionData.npcList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
-
-        // 현재 NPC 할당 정보
+        // 현재 NPC 할당 정보 초기화 (null로 갱쳐두어야 Playing 전환 후 CheckNPCHere가 첫 NPC를 정상 등장시킴)
         sessionData.nowNpcIdx = 0;
-        sessionData.nowNpcInfo = sessionData.npcList[0];
+        sessionData.nowNpcInfo = null;
 
         // 인트로 모드로 기본 설정
         currentGameState = GameState.Intro;
@@ -139,20 +130,8 @@ public class GameManager : MonoBehaviour
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
             // NPC UI 정보 업데이트
             UIManager.instance.UpdateNPCUI();
-            // 다음 NPC 업데이트 연출
+            // 다음 NPC 입장 연출
             StartCoroutine(NpcWalkInAnimation());
-        }
-        AddNPCToQueue();
-    }
-
-    /* NPC 추가 */
-    private void AddNPCToQueue()
-    {
-        // 현재 대화하고 있는 NPC가 존재하지 않고, 목표 인원 수가 대기열 최대 인원 수보다 적다면 새로운 NPC 추가
-        if(sessionData.nowNpcInfo == null && sessionData.npcList.Count < sessionData.maxNpcNum)
-        {
-            CharacterData newChar = LoadCharacterData.instance.GenerateRandomCharacter();
-            sessionData.npcList.Add(newChar);
         }
     }
 
@@ -204,22 +183,34 @@ public class GameManager : MonoBehaviour
         int _addMoney = staticData.addMoney;
         CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
 
-        // 정답 여부 판정
-        bool isCorrect = (nowChar.isPass == _answer);
-        // 돈 증감
-        sessionData.playerMoney += isCorrect ? _addMoney : (-1*_addMoney);
-        // 영웅 검거 수 증감
-        sessionData.heroCaught += isCorrect ? 1 : 0;
-        // 해당 NPC 직업에 대한 신뢰도 수치
-        int trustPointChange;
-        if(nowChar.npcType == IdentityTypes.T_INSPECTOR)
-            trustPointChange = DataManager.instance.staticData.addTrustPoint_Inspector;
-        else
-            trustPointChange = DataManager.instance.staticData.addTrustPoint;
-        // 정답 여부에 따라 신뢰도 증감
-        sessionData.trustPoint += isCorrect ? trustPointChange : -trustPointChange;
+        switch (nowChar.npcType)
+        {
+            case IdentityTypes.T_DEMON:
+                // Pass를 선택했을 시 보상, 그렇지 않으면 패널티
+                sessionData.playerMoney += _answer ? _addMoney : (-1*_addMoney);
+                sessionData.trustPoint += _answer ? staticData.addTrustPoint : -staticData.addTrustPoint;
+                break;
+            case IdentityTypes.T_HUMAN:
+                // Eject를 선택했을 시 보상, 그렇지 않으면 패널티
+                sessionData.playerMoney += !_answer ? _addMoney : (-1*_addMoney);
+                sessionData.trustPoint += !_answer ? staticData.addTrustPoint : -staticData.addTrustPoint;
+                break;
+            case IdentityTypes.T_INSPECTOR:
+                // Pass를 선택했을 시 큰 패널티, Eject를 선택했을 시 큰 이득
+                sessionData.playerMoney += _answer ? (-1 * staticData.addMoney_Inspector): staticData.addMoney_Inspector;
+                sessionData.trustPoint += _answer ? -staticData.addTrustPoint_Inspector: staticData.addTrustPoint_Inspector;
+                break;
+            case IdentityTypes.T_SMUGGLER:
+                // Eject를 선택했을 시 보상, Pass를 선택했을 시 큰 금전적 보상과 큰 신뢰도 하락
+                sessionData.playerMoney += _answer ? staticData.addMoney_Smuggler : (-1 * _addMoney);
+                sessionData.trustPoint += _answer ? -staticData.addTrustPoint_Smuggler : staticData.addTrustPoint_Smuggler;
+                break;
+            default:
+                Debug.LogWarning("알 수 없는 NPC 유형입니다.");
+                break;
+        }
 
-        Debug.Log($"nowChar.isPass: {nowChar.isPass}, 정답 여부: {isCorrect}");
+        Debug.Log($"nowChar.isPass: {nowChar.isPass}, 선택한 정답: {_answer}");
         Debug.Log($"현재 자금: {sessionData.playerMoney}, 신뢰 점수: {sessionData.trustPoint}");
     }
 
@@ -240,6 +231,7 @@ public class GameManager : MonoBehaviour
             VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
             yield return new WaitForSeconds(1.0f);
         }
+        // NPC 퇴장 연출
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
         yield return new WaitForSeconds(1.0f);
         
@@ -247,7 +239,6 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator NpcWalkInAnimation()
     {
-        //Debug.Log("NpcWalkInAnimation");
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
         yield return new WaitForSeconds(2.0f);
     }
@@ -277,7 +268,6 @@ public class GameManager : MonoBehaviour
     /* 게임 종료시 정산 */
     public void CalculateResult()
     {
-        DataManager.instance.SaveData();
         SceneController.instance.SettlementSceneLoad();
     }
 

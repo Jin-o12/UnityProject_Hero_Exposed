@@ -52,11 +52,11 @@ public class SceneController : MonoBehaviour
         // 공통 UI 이벤트 연결 (DataConector 경유)
         DataConector.OnStartGameRequested += IntroCutSceneLoad;
         DataConector.OnLoadGameRequested += GameSceneLoad;
+        DataConector.OnLoadEndRequested += GameOverSceneLoad;
         DataConector.OnQuitRequested += QuitGame;
         DataConector.OnReturnToMainMenuRequested += MainSceneLoad;
 
         // 게임 종료 화면 UI 이벤트
-        EndUIManager.OnStartGameRequested += IntroCutSceneLoad;
         EndUIManager.OnMainMenuRequested += MainSceneLoad;
         EndUIManager.OnQuitRequested += QuitGame;
     }
@@ -66,10 +66,10 @@ public class SceneController : MonoBehaviour
         // 공통 UI 이벤트 연결 해제
         DataConector.OnStartGameRequested -= IntroCutSceneLoad;
         DataConector.OnLoadGameRequested -= GameSceneLoad;
+        DataConector.OnLoadEndRequested -= GameOverSceneLoad;
         DataConector.OnQuitRequested -= QuitGame;
         DataConector.OnReturnToMainMenuRequested -= MainSceneLoad;
 
-        EndUIManager.OnStartGameRequested -= IntroCutSceneLoad;
         EndUIManager.OnMainMenuRequested -= MainSceneLoad;
         EndUIManager.OnQuitRequested -= QuitGame;
     }

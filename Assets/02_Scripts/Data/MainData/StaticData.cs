@@ -7,10 +7,13 @@ public class StaticData
 {
     public int normalModeDate;
     public int addMoney;                            // 자금 추가량
+    public int addMoney_Smuggler;                   // 밀수업자와 거래 시 자금 추가량
+    public int addMoney_Inspector;                  // 감사관 검거 시 자금 추가량
     public int dayTax;                              // 일차 세금
 
     // 신뢰도 포인트 변화량
-    public int addTrustPoint;                 // 마족의 경우 신뢰 포인트 증감량
+    public int addTrustPoint;                      // 인간/마족을 맞출 경우 신뢰 포인트 증감량
+    public int addTrustPoint_Smuggler;             // 밀수업자 검거의 경우 신뢰 포인트 증감량
     public int addTrustPoint_Inspector;            // 감사관 검거의 경우 신뢰 포인트 증감량
 
 
@@ -22,13 +25,21 @@ public class StaticData
     /* 생성자 */
     public StaticData()
     {
+        // 일반 모드의 날짜 수 초기화
         normalModeDate = 5;
+
+        // 자금 변화량 초기화
         addMoney = 100;
+        addMoney_Smuggler = 500;
+        addMoney_Inspector = 150;
+        
+        // 일일 세금 초기화
         dayTax = -200;
 
         // 신뢰도 포인트 변화량 초기화
-        addTrustPoint = 5;
-        addTrustPoint_Inspector = 20;
+        addTrustPoint = 1;
+        addTrustPoint_Smuggler = 3;
+        addTrustPoint_Inspector = 5;
 
         itemDataList = new List<ItemData>();
         memoDataList = new List<MemoData>();
