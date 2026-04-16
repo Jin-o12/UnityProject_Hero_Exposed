@@ -11,6 +11,9 @@ public class NPCWindow : DataConector
 
     // 아틀라스 방식의 스프라이트 배열
     private SpriteAtlas loadedAtlas;
+    
+    // 현재 적용된 감정 타입을 기억 (SpriteAtlas는 매번 새 인스턴스를 반환하므로 Sprite 참조 비교 불가)
+    private EmotionType currentEmotionType = (EmotionType)(-1); // 초기값을 무효한 값으로 설정
 
     /* NPC 이미지 설정: 세션 데이터 기반 */
     public void SetNPCImage()
@@ -25,6 +28,7 @@ public class NPCWindow : DataConector
             return;
         }
 
+        currentEmotionType = (EmotionType)(-1); // NPC가 바뀌면 감정 상태 초기화
         ChangeExpression(EmotionType.Normal);  // 초기 표정 설정
     }
 
@@ -38,6 +42,7 @@ public class NPCWindow : DataConector
             Debug.LogError("아틀라스를 찾을 수 없습니다! Resources 폴더와 파일명을 확인하세요.");
             return;
         }
+        currentEmotionType = (EmotionType)(-1); // NPC가 바뀌면 감정 상태 초기화
         ChangeExpression(EmotionType.Normal);  // 초기 표정 설정
     }
 
@@ -73,12 +78,31 @@ public class NPCWindow : DataConector
 
         if (targetSprite != null)
         {
+            // EmotionType 열거형을 직접 비교하여 진짜 감정 변화만 감지
+            bool isExpressionChanged = (currentEmotionType != emotion);
+            
             npcStandingImage.enabled = true;
             npcStandingImage.sprite = targetSprite;
+            currentEmotionType = emotion;
+
+            // 실제로 감정이 바뀌었을 때만 좌우 흔들림 연출 트리거
+            if (isExpressionChanged)
+            {
+                VFXEvents.OnNpcExpressionChanged?.Invoke(npcStandingImage.rectTransform);
+            }
         }
         else
         {
             npcStandingImage.enabled = false;
+        }
+    }
+
+    /* 대화 시 호출되어 NPC 리액션을 트리거 */
+    public void TriggerTalkReaction()
+    {
+        if (npcStandingImage != null && npcStandingImage.enabled)
+        {
+            VFXEvents.OnNpcTalkReaction?.Invoke(npcStandingImage.rectTransform);
         }
     }
 }

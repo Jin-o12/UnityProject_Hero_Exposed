@@ -51,6 +51,8 @@ MonoBehaviour:
   duration: 2
   bobbingHeight: 20
   steps: 3
+  idleBobbingHeight: 5
+  idleDuration: 1.5
 --- !u!114 &8996212685179161716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -82,7 +84,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stampAudioSource: {fileID: 2692231190682946499}
   stampPassClip: {fileID: 8300000, guid: dd2fa347c31d0c74ca3cadc3df4e30ed, type: 3}
-  bulkheadImage: {fileID: 0}
+  autoHoverButtonNames:
+  - ID_Card_Screen
+  - Button_Menual
+  - Btn_PASS
+  - Btn_EJECT
+  bulkheadObjectName: BulkheadImage
   bulkheadDropTargetPos: {x: 29.325, y: 148}
   bulkheadDropDuration: 0.2
   bulkheadHoldDuration: 4

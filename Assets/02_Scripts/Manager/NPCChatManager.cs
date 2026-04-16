@@ -150,6 +150,7 @@ public class NPCChatManager : MonoBehaviour
                 
                 // UI 업데이트
                 npcWindow.ChangeExpression(EmotionType.Normal);
+                npcWindow.TriggerTalkReaction();
                 chatUIManager.UpdateChat(EmotionType.Normal);
             }
             else
@@ -204,6 +205,7 @@ public class NPCChatManager : MonoBehaviour
 
                 // 대화가 업데이트 되었기 때문에 이벤트 호출
                 npcWindow.ChangeExpression(currentEmotion.EmotionType);
+                npcWindow.TriggerTalkReaction();
                 chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
