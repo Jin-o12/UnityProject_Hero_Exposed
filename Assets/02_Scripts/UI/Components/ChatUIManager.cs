@@ -15,8 +15,8 @@ public class ChatUIManager : DataConector
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;          // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;     // 대화를 입력하기 위한 InputField
-    [SerializeField] private GameObject bubbleMessage;              // BubbleMessage를 띄우기 위한 패널
-    [SerializeField] private TMP_Text bubbleText;
+    // [SerializeField] private GameObject bubbleMessage;              // BubbleMessage를 띄우기 위한 패널
+    // [SerializeField] private TMP_Text bubbleText;
 
     [Header("Data")]  
     [SerializeField] private SessionData sessionData;           // 세션 데이터 (대화 기록 포함)
@@ -56,7 +56,7 @@ public class ChatUIManager : DataConector
         // 대기 애니메이션 초기화
         StartCoroutine(WaitMessageAnimation());
         // 말풍선 텍스트 초기화
-        bubbleMessage.SetActive(false);
+        //bubbleMessage.SetActive(false);
     }
 
     /* AI에 대한 응답으로 변한 감정 상태를 반영한 출력 */
@@ -87,9 +87,9 @@ public class ChatUIManager : DataConector
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
 
-        // 말풍선 메시지 출력 시작
-        if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
-        bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, latestMessage.Content));
+        // // 말풍선 메시지 출력 시작
+        //if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
+        //bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, latestMessage.Content));
     }
 
     /* 메세지만 출력하는 경우 */
@@ -97,55 +97,55 @@ public class ChatUIManager : DataConector
     {
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {message}\n";
-        // 새로운 메세지를 말풍선으로 출력
-        if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
-        bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, message));
+        // // 새로운 메세지를 말풍선으로 출력
+        // if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
+        // bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, message));
     }
 
-    /* 말풍선 메시지 코루틴 */
-    IEnumerator ShowBubbleMessage(string npcName, string message)
-    {
-        // 말풍선 패널 활성화
-        if (bubbleMessage != null) bubbleMessage.SetActive(true);
+    // /* 말풍선 메시지 코루틴 */
+    // IEnumerator ShowBubbleMessage(string npcName, string message)
+    // {
+    //     // 말풍선 패널 활성화
+    //     if (bubbleMessage != null) bubbleMessage.SetActive(true);
         
-        // 타이핑 효과 실행 및 끝날 때까지 대기
-        yield return StartCoroutine(TypeText(message, 0.05f));
+    //     // 타이핑 효과 실행 및 끝날 때까지 대기
+    //     yield return StartCoroutine(TypeText(message, 0.05f));
         
-        // 타이핑 완료 후 3초 대기
-        yield return new WaitForSeconds(3f);
+    //     // 타이핑 완료 후 3초 대기
+    //     yield return new WaitForSeconds(3f);
         
-        // 말풍선 패널 비활성화
-        if (bubbleMessage != null) bubbleMessage.SetActive(false);
-        bubbleCoroutine = null;
-    }
+    //     // 말풍선 패널 비활성화
+    //     if (bubbleMessage != null) bubbleMessage.SetActive(false);
+    //     bubbleCoroutine = null;
+    // }
 
-    IEnumerator TypeText(string text, float speed)
-    {
-        isTyping = true;
-        if (bubbleText != null) bubbleText.text = "";
+    // IEnumerator TypeText(string text, float speed)
+    // {
+    //     isTyping = true;
+    //     //if (bubbleText != null) bubbleText.text = "";
         
-        // 타이핑 사운드 시작
-        if (sfxSource != null && typingSound != null)
-        {
-            sfxSource.clip = typingSound;
-            sfxSource.loop = true;
-            sfxSource.Play();
-        }
+    //     // 타이핑 사운드 시작
+    //     if (sfxSource != null && typingSound != null)
+    //     {
+    //         sfxSource.clip = typingSound;
+    //         sfxSource.loop = true;
+    //         sfxSource.Play();
+    //     }
 
-        foreach (char letter in text.ToCharArray())
-        {
-            if (bubbleText != null) bubbleText.text += letter;
-            yield return new WaitForSeconds(speed);
-        }
+    //     foreach (char letter in text.ToCharArray())
+    //     {
+    //         if (bubbleText != null) bubbleText.text += letter;
+    //         yield return new WaitForSeconds(speed);
+    //     }
 
-        // 타이핑 완료 후 사운드 중지
-        if (sfxSource != null)
-        {
-            sfxSource.Stop();
-            sfxSource.loop = false;
-        }
-        isTyping = false;
-    }
+    //     // 타이핑 완료 후 사운드 중지
+    //     if (sfxSource != null)
+    //     {
+    //         sfxSource.Stop();
+    //         sfxSource.loop = false;
+    //     }
+    //     isTyping = false;
+    // }
 
     /* 채팅창 초기화 */
     public void ClearChat()
