@@ -185,6 +185,9 @@ public class UIManager : MonoBehaviour
     /* 상관 대사 출력 코루틴 */
     IEnumerator ShowDialogueWithDelay(SuperiorLogData logs)
     {
+        // "Enter로 넘기기" 안내 문구 활성화
+        chatUIManager.SetSkipHintVisible(true);
+
         foreach (var log in logs.Dialogue)
         {
             // 대사 출력 로직 구현
@@ -195,6 +198,10 @@ public class UIManager : MonoBehaviour
             
             yield return null;
         }
+
+        // 대화가 끝났으므로 안내 문구 비활성화
+        chatUIManager.SetSkipHintVisible(false);
+
         // NPC 퇴장 연출
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
         yield return new WaitForSeconds(3.0f);

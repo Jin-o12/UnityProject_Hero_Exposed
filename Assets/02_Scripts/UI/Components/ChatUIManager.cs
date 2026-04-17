@@ -15,6 +15,8 @@ public class ChatUIManager : DataConector
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;          // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;     // 대화를 입력하기 위한 InputField
+    [SerializeField] private TMP_Text skipHintText;             // "Enter로 넘기기" 안내 문구
+    [SerializeField] private float blinkInterval = 1.0f;        // 깜빡임 속도 (인스펙터 조절)
 
     [Header("Data")]  
     [SerializeField] private SessionData sessionData;           // 세션 데이터 (대화 기록 포함)
@@ -23,18 +25,74 @@ public class ChatUIManager : DataConector
     /// 상태 변수 /// 
     private bool isWaiting;                                     // 무언가를 기다려 입력이 불가능한 상태인지 체크
     public bool SetIsWaiting(bool value) => isWaiting = value;  // 외부에서 isWaiting 상태를 설정할 수 있는 Set 함수
+    private Coroutine blinkCoroutine;                           // 안내 문구 깜빡임 코루틴 레퍼런스
     /// 이벤트 ///
     public static Action<string> OnChatUpdated;                 // 채팅이 업데이트 될 때마다 호출되는 이벤트 (감정 상태 전달용) 
+
+    void Awake()
+    {
+        // 초기 상태에서 안내 문구 비활성화 (Start에서 불리면 연출 시작 후 꺼질 위험이 있음)
+        if (skipHintText != null)
+            skipHintText.gameObject.SetActive(false);
+    }
 
     void Start()
     {
         // 엔터키 입력 시 채팅 제출 이벤트 리스너 등록
-        chatInputField.onSubmit.AddListener(OnSubmitChat);
+        if (chatInputField != null)
+            chatInputField.onSubmit.AddListener(OnSubmitChat);
+    }
+
+    /* "Enter로 넘기기" 안내 문구 활성화 및 연출 제어 */
+    public void SetSkipHintVisible(bool visible)
+    {
+        if (skipHintText == null) return;
+
+        if (visible)
+        {
+            skipHintText.gameObject.SetActive(true);
+            if (blinkCoroutine != null) StopCoroutine(blinkCoroutine);
+            blinkCoroutine = StartCoroutine(BlinkTextCoroutine());
+        }
+        else
+        {
+            if (blinkCoroutine != null) StopCoroutine(blinkCoroutine);
+            skipHintText.gameObject.SetActive(false);
+        }
+    }
+
+    /* 안내 문구 부드러운 깜빡임 코루틴 */
+    private IEnumerator BlinkTextCoroutine()
+    {
+        Color originalColor = skipHintText.color;
+
+        while (true)
+        {
+            // Mathf.PingPong을 이용해 0~1 사이를 blinkInterval 주기로 반복
+            // Time.unscaledTime을 사용하여 게임 속도(TimeScale)에 영향을 받지 않도록 처리
+            float alpha = Mathf.PingPong(Time.unscaledTime / blinkInterval, 1.0f);
+            skipHintText.color = new Color(originalColor.r, originalColor.g, originalColor.b, alpha);
+            yield return null;
+        }
     }
 
     /* AI 채팅 시작을 위한 UI 초기화 */
     public void InitAIChat(SessionData _sessionData)
     {
+        // 런타임에 안내 문구(SkipHintText) 자동 찾기 (비활성화 상태 포함)
+        if (skipHintText == null)
+        {
+            TMP_Text[] allTexts = transform.root.GetComponentsInChildren<TMP_Text>(true);
+            foreach (var txt in allTexts)
+            {
+                if (txt.gameObject.name == "SkipHintText")
+                {
+                    skipHintText = txt;
+                    break;
+                }
+            }
+        }
+
         // 입력 내용 모두 삭제 (채팅창 초기화)
         chatDisplayText.text = "";
         // AI 대기 상태 초기화
