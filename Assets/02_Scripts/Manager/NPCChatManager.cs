@@ -77,11 +77,14 @@ public class NPCChatManager : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_instance != this) return; // 파괴될 예정인 중복 인스턴스면 이벤트 등록 금지
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (_instance != this) return; // 방어 코드
+
         if(scene.name == "GameScene")
         {
             // 컴포넌트 참조 초기화
@@ -97,6 +100,7 @@ public class NPCChatManager : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_instance != this) return; 
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
