@@ -15,6 +15,8 @@ public class ChatUIManager : DataConector
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;          // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;     // 대화를 입력하기 위한 InputField
+    // [SerializeField] private GameObject bubbleMessage;              // BubbleMessage를 띄우기 위한 패널
+    // [SerializeField] private TMP_Text bubbleText;
     [SerializeField] private TMP_Text skipHintText;             // "Enter로 넘기기" 안내 문구
     [SerializeField] private float blinkInterval = 1.0f;        // 깜빡임 속도 (인스펙터 조절)
 
@@ -22,8 +24,14 @@ public class ChatUIManager : DataConector
     [SerializeField] private SessionData sessionData;           // 세션 데이터 (대화 기록 포함)
     private List<string> chatHistory;                           // 채팅 기록
 
+    [Header("Audio References")]
+    public AudioSource sfxSource;
+    public AudioClip typingSound;
+
     /// 상태 변수 /// 
     private bool isWaiting;                                     // 무언가를 기다려 입력이 불가능한 상태인지 체크
+    public bool isTyping;                                       // AI가 답변을 타이핑 중인지 여부를 나타내는 변수
+    private Coroutine bubbleCoroutine;                          // 말풍선 코루틴 참조 변수
     public bool SetIsWaiting(bool value) => isWaiting = value;  // 외부에서 isWaiting 상태를 설정할 수 있는 Set 함수
     private Coroutine blinkCoroutine;                           // 안내 문구 깜빡임 코루틴 레퍼런스
     /// 이벤트 ///
@@ -105,6 +113,8 @@ public class ChatUIManager : DataConector
         chatInputField.interactable = true;
         // 대기 애니메이션 초기화
         StartCoroutine(WaitMessageAnimation());
+        // 말풍선 텍스트 초기화
+        //bubbleMessage.SetActive(false);
     }
 
     /* AI에 대한 응답으로 변한 감정 상태를 반영한 출력 */
@@ -134,6 +144,10 @@ public class ChatUIManager : DataConector
         string npcName = sessionData.npcList[sessionData.nowNpcIdx].name;
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
+
+        // // 말풍선 메시지 출력 시작
+        //if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
+        //bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, latestMessage.Content));
     }
 
     /* 메세지만 출력하는 경우 */
@@ -141,7 +155,55 @@ public class ChatUIManager : DataConector
     {
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {message}\n";
+        // // 새로운 메세지를 말풍선으로 출력
+        // if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
+        // bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, message));
     }
+
+    // /* 말풍선 메시지 코루틴 */
+    // IEnumerator ShowBubbleMessage(string npcName, string message)
+    // {
+    //     // 말풍선 패널 활성화
+    //     if (bubbleMessage != null) bubbleMessage.SetActive(true);
+        
+    //     // 타이핑 효과 실행 및 끝날 때까지 대기
+    //     yield return StartCoroutine(TypeText(message, 0.05f));
+        
+    //     // 타이핑 완료 후 3초 대기
+    //     yield return new WaitForSeconds(3f);
+        
+    //     // 말풍선 패널 비활성화
+    //     if (bubbleMessage != null) bubbleMessage.SetActive(false);
+    //     bubbleCoroutine = null;
+    // }
+
+    // IEnumerator TypeText(string text, float speed)
+    // {
+    //     isTyping = true;
+    //     //if (bubbleText != null) bubbleText.text = "";
+        
+    //     // 타이핑 사운드 시작
+    //     if (sfxSource != null && typingSound != null)
+    //     {
+    //         sfxSource.clip = typingSound;
+    //         sfxSource.loop = true;
+    //         sfxSource.Play();
+    //     }
+
+    //     foreach (char letter in text.ToCharArray())
+    //     {
+    //         if (bubbleText != null) bubbleText.text += letter;
+    //         yield return new WaitForSeconds(speed);
+    //     }
+
+    //     // 타이핑 완료 후 사운드 중지
+    //     if (sfxSource != null)
+    //     {
+    //         sfxSource.Stop();
+    //         sfxSource.loop = false;
+    //     }
+    //     isTyping = false;
+    // }
 
     /* 채팅창 초기화 */
     public void ClearChat()
