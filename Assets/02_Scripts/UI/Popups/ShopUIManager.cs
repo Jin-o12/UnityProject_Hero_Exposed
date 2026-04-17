@@ -1,45 +1,90 @@
+/// <summary>
+/// 상점 UI를 관리하는 스크립트입니다.
+/// 상점 UI의 요소들을 관리하고 아이템 구매 기능을 구현합니다.
+/// </summary>
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class ShopUIManager : MonoBehaviour
+public class ShopUIManager : DataConector, IPopupBase
 {
     [Header("UI References")]
     [SerializeField] private Button closeButton;                    // 창 닫기 버튼
     [SerializeField] private Button buyCigaretteButton;             // 담배 구매 버튼
     [SerializeField] private Button buyEnergyButton;                // 에너지 드링크 구매 버튼
+    [SerializeField] private Button buyHypnosisAppButton;           // 최면 어플 구매 버튼
 
     [Header("Text References")]
-    [SerializeField] private TMP_Text cigarettePriceText;           // 담배 가격 텍스트
-    [SerializeField] private TMP_Text cigaretteDescriptionText;     // 담배 설명 텍스트
-    [SerializeField] private TMP_Text energyPriceText;              // 에너지 드링크 가격 텍스트
-    [SerializeField] private TMP_Text energyDescriptionText;        // 에너지 드링크 설명 텍스트
-    [SerializeField] private TMP_Text moneyText;                    // 플레이어의 현재 자금 텍스트
-    [SerializeField] private TMP_Text noticeText;                   // 구매 불가 시 안내 텍스트
 
+    // 아이템 이름
+    [SerializeField] private TMP_Text cigaretteNameText;           // 담배 이름 텍스트
+    [SerializeField] private TMP_Text energyNameText;              // 에너지 드링크 이름 텍스트
+    [SerializeField] private TMP_Text hypnosisAppNameText;         // 최면 어플 이름 텍스트
+
+    // 아이템 가격
+    [SerializeField] private TMP_Text cigarettePriceText;           // 담배 가격 텍스트
+    [SerializeField] private TMP_Text energyPriceText;              // 에너지 드링크 가격 텍스트
+    [SerializeField] private TMP_Text hypnosisAppPriceText;         // 최면 어플 가격 텍스트
+    
+    // 아이템 설명
+    //[SerializeField] private TMP_Text cigaretteDescriptionText;     // 담배 설명 텍스트
+    //[SerializeField] private TMP_Text energyDescriptionText;        // 에너지 드링크 설명 텍스트
+    //[SerializeField] private TMP_Text hypnosisAppDescriptionText;   // 최면 어플 설명 텍스트
+
+    // 그 외 정보 텍스트
+    [SerializeField] private TMP_Text moneyText;                    // 플레이어의 현재 자금 텍스트
+    //[SerializeField] private TMP_Text noticeText;                   // 구매 불가 시 안내 텍스트
+
+    [Header("Item Images")]
+    [SerializeField] private Image cigaretteImage;                   // 담배 이미지
+    [SerializeField] private Image energyImage;                      // 에너지 드링크 이미지
+    [SerializeField] private Image hypnosisAppImage;                 // 최면 어플 이미지
+
+    [Header("Inventory Images")]
+    [SerializeField] private Image[] inventoryImage;                // 인벤토리
+
+    // 아이템 이름 상수
     string cigaretteName = "Cigarette";
     string energyDrinkName = "EnergyDrink";
-    WaitForSeconds waitForSeconds = new WaitForSeconds(2f);
-    float noticeDisplayDuration = 2f;
+    string hypnosisAppName = "HypnosisApp";
+
+    // WaitForSeconds waitForSeconds = new WaitForSeconds(2f);
+    // float noticeDisplayDuration = 2f;
+
+    public static event Action<ItemData> OnItemPurchased; // 중앙 매니저 이벤트
+    
 
     void Awake()
     {
-        // 안내 텍스트 초기화
-        waitForSeconds = new WaitForSeconds(noticeDisplayDuration);
+        StaticData staticData = GetStaticData();
 
-        // 초기화 작업
-        buyCigaretteButton.GetComponentInChildren<Image>().sprite = DataManager.instance.GetItemDataByName(cigaretteName).icon;
-        buyEnergyButton.GetComponentInChildren<Image>().sprite = DataManager.instance.GetItemDataByName(energyDrinkName).icon;
-
-        // 담배 텍스트 초기화
-        cigarettePriceText.text = $"${DataManager.instance.GetItemDataByName(cigaretteName).price}$";
-        cigaretteDescriptionText.text = DataManager.instance.GetItemDataByName(cigaretteName).description;
+        /// 상점 UI 초기화 작업 ///
+        
+        // // 안내 텍스트 초기화
+        // waitForSeconds = new WaitForSeconds(noticeDisplayDuration);
 
         // 에너지 드링크 텍스트 초기화
-        energyPriceText.text = $"${DataManager.instance.GetItemDataByName(energyDrinkName).price}$";
-        energyDescriptionText.text = DataManager.instance.GetItemDataByName(energyDrinkName).description;
+        energyNameText.text = $"{staticData.GetItemDataByName(energyDrinkName).itemName}";
+        energyPriceText.text = $"{staticData.GetItemDataByName(energyDrinkName).price}G";
+        //energyNameDescriptionText.text = staticData.GetItemDataByName(energyDrinkName).description;
+
+        // 담배 텍스트 초기화
+        cigaretteNameText.text = $"{staticData.GetItemDataByName(cigaretteName).itemName}";
+        cigarettePriceText.text = $"{staticData.GetItemDataByName(cigaretteName).price}G";
+        //cigaretteNameeDescriptionText.text = staticData.GetItemDataByName(cigaretteName).description;
+
+        // 최면 어플 텍스트 초기화
+        hypnosisAppNameText.text = $"{staticData.GetItemDataByName(hypnosisAppName).itemName}";
+        hypnosisAppPriceText.text = $"{staticData.GetItemDataByName(hypnosisAppName).price}G";
+        //hypnosisAppDescriptionText.text = staticData.GetItemDataByName(hypnosisAppName).description;
+
+        // 아이템 이미지 초기화
+        energyImage.sprite = staticData.GetItemDataByName(energyDrinkName).icon;
+        cigaretteImage.sprite = staticData.GetItemDataByName(cigaretteName).icon;
+        hypnosisAppImage.sprite = staticData.GetItemDataByName(hypnosisAppName).icon;
 
         UpdateMoneyText();
     }
@@ -49,65 +94,78 @@ public class ShopUIManager : MonoBehaviour
         closeButton.onClick.AddListener(OnClickClose);
         buyCigaretteButton.onClick.AddListener(OnClickBuyCigarette);
         buyEnergyButton.onClick.AddListener(OnClickBuyEnergy);
+        buyHypnosisAppButton.onClick.AddListener(OnClickBuyHypnosisApp); // 추가!
     }
 
     private void UpdateMoneyText()
     {
-        moneyText.text = $"Money: ${DataManager.instance.sessionData.playerMoney}";
+        moneyText.text = $"Money: ${GetSessionData().playerMoney}";
     }
 
     private void OnClickClose()
     {
-        UIManager.instance.ClosePopup();
+        ((IPopupBase)this).ClosePopup();
     }
 
-    private void OnClickBuyCigarette()
+    public void OnClickBuyCigarette()
     {
+        ItemData cigarette = GetStaticData().GetItemDataByName(cigaretteName);
+        PurchaseItem(cigarette);
+    }
 
-        
-        
+    public void OnClickBuyEnergy()
+    {
+        ItemData energy = GetStaticData().GetItemDataByName(energyDrinkName);
+        PurchaseItem(energy);
+    }
 
-        ItemData cigarette = DataManager.instance.GetItemDataByName(cigaretteName);
-        
-        if (DataManager.instance.sessionData.playerMoney >= cigarette.price)
+    public void OnClickBuyHypnosisApp()
+    {
+        ItemData hypnosisApp = GetStaticData().GetItemDataByName(hypnosisAppName);
+        PurchaseItem(hypnosisApp);
+    }
+
+    private void PurchaseItem(ItemData item)
+    {
+        if (GetSessionData().playerMoney >= item.price && !GetSessionData().IsInventoryFull())
         {
-            ItemManager.instance.AddItem(cigarette);
+            // 1. 실제 돈 차감 로직 추가
+            GetSessionData().playerMoney -= item.price;
             UpdateMoneyText();
-            ShowNotice($"{cigaretteName} 구매 완료");
+            NoticeBuySuccess();
+            ShopUIManager.OnItemPurchased?.Invoke(item); // 중앙 매니저 이벤트 호출
         }
         else
         {
-            ShowNotice("돈이 부족합니다");
+            NoticeBuyFailed();
         }
     }
 
-    private void OnClickBuyEnergy()
+    private void NoticeBuySuccess()
     {
-        ItemData energy = DataManager.instance.GetItemDataByName(energyDrinkName);
+        // 구매 완료시 피드백
+    }
 
-        if (DataManager.instance.sessionData.playerMoney >= energy.price)
+    private void NoticeBuyFailed()
+    {
+        // 구매 실패시 피드백
+    }
+
+    /* 인벤토리 UI 업데이트 */
+    public void UpdateInventoryUI()
+    {
+        ItemData[] playerItems = GetSessionData().playerItems;
+
+        for (int i = 0; i < playerItems.Length; i++)
         {
-            ItemManager.instance.AddItem(energy);
-            UpdateMoneyText();
-            ShowNotice($"{energyDrinkName} 구매 완료");
+            if (i < playerItems.Length)
+            {
+                ItemData item = playerItems[i];
+                if (item != null)
+                {
+                    inventoryImage[i].sprite = item.icon;
+                }
+            }
         }
-        else
-        {
-            ShowNotice("돈이 부족합니다");
-        }
-    }
-
-    /* 안내 텍스트 표시 */
-    private void ShowNotice(string message)
-    {
-        noticeText.text = message;
-        noticeText.gameObject.SetActive(true);
-        StartCoroutine(HideNoticeAfterDelay());
-    }
-
-    private IEnumerator HideNoticeAfterDelay()
-    {
-        yield return waitForSeconds;
-        noticeText.gameObject.SetActive(false);
     }
 }

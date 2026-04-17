@@ -2,6 +2,7 @@
 /// 채팅창의 기능을 직접적으로 제어하고 상호작용을 처리하는 스크립트입니다.
 /// 플레이어의 입력을 받아 채팅창에 띄우는 역할을 수행하며, API 연동 이후에는 AI의 답변 출력 기능이 추가 될 예정입니다.
 /// </summary>
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,7 +10,7 @@ using TMPro;
 using UnityEngine.UI;
 using System.Threading.Tasks;
 
-public class ChatUIManager : MonoBehaviour
+public class ChatUIManager : DataConector
 {
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;          // 채팅창 텍스트
@@ -84,7 +85,7 @@ public class ChatUIManager : MonoBehaviour
     }
 
     /* AI 채팅 시작을 위한 UI 초기화 */
-    public void InitAIChat()
+    public void InitAIChat(SessionData _sessionData)
     {
         // 런타임에 안내 문구(SkipHintText) 자동 찾기 (비활성화 상태 포함)
         if (skipHintText == null)
@@ -231,10 +232,9 @@ public class ChatUIManager : MonoBehaviour
         // 다음 입력에 대비해 포커스는 계속 유지
         chatInputField.ActivateInputField();
 
-        // npcInteraction 컴포넌트 찾기
-        NPCInteraction npcInteraction = FindFirstObjectByType<NPCInteraction>();
+
         // NPCInteraction에게 플레이어의 채팅 내용 전송 요청
-        npcInteraction.SendPlayerMessage(message);
+        OnChatUpdated?.Invoke(message); // 플레이어 채팅 전송 내용 업데이트
         
         // AI의 답변을 기다리는 상태로 전환
         isWaiting = true; 

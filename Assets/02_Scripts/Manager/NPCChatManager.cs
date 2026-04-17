@@ -1,5 +1,6 @@
 /// <summary>
 /// NPC와의 상호작용 로직 및 NPC의 행동 패턴을 제어하는 스크립트입니다.
+/// 초기 프롬프트를 설정하고 OpenAIClient로 부터 NPC의 응답을 받아 대화 기록에 추가 및 관리합니다.
 /// </summary>
 using System;
 using System.Collections;
@@ -44,7 +45,6 @@ public class NPCChatManager : MonoBehaviour
 
     public CharacterData profile;                   // 인물 정보
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
-    public static event Action<EmotionType> OnChatUpdated;       // 대화가 업데이트될 때마다 호출할 이벤트
 
     private void Awake()
     {
@@ -184,13 +184,13 @@ public class NPCChatManager : MonoBehaviour
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
     public async void SendPlayerMessage(string message)
     {    
-        await openAIManager.SetSystemPrompt(MakePrompt());
+        await openAIClient.SetSystemPrompt(MakePrompt());
 
         // 세션 데이터에 플레이어의 채팅 내용 추가
         DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });
 
         // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
-        var task = openAIManager.SendMessage(message);
+        var task = openAIClient.SendMessage(message);
 
         StartCoroutine(WaitForResponseCoroutine(task, (response) => 
         {
@@ -427,4 +427,15 @@ public class NPCChatManager : MonoBehaviour
         // 감정 변화 이벤트 호출
         currentEmotion.OnEmotionChanged?.Invoke();
     }
+}
+
+// 게임 내에서 변하는 값들에 대한 구조체
+[System.Serializable]
+public class NPCEmotionState
+{
+    [Range(0, 100)] public int stressThreshold;     // 스트레스 수치
+    public EmotionType EmotionType;                 // 감정 상태
+
+    // 값이 변할 때마다 호출할 이벤트
+    public System.Action OnEmotionChanged;
 }

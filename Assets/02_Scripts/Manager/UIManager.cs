@@ -64,6 +64,7 @@ public class UIManager : MonoBehaviour
 
     private void OnEnable()
     {
+        // 유니티 내장 씬 로드 이벤트
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
