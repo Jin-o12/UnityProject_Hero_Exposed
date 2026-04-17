@@ -42,9 +42,9 @@ public class SessionData
         npcList = new List<CharacterData>();            // 현재 게임에 존재하는 npc 목록 초기화
         maxNpcNum = 5;                                  // 스테이지 당 게임 내 등장하는 인물 수
 
-        nowNpcIdx = 0;                              // 현재 NPC 인덱스
-        nowNpcInfo = null;                          // 현재 NPC 정보
-        chatHistory = new List<Message>();          // NPC와의 대화 기록
+        nowNpcIdx = 0;                                  // 현재 NPC 인덱스
+        nowNpcInfo = null;                              // 현재 NPC 정보
+        chatHistory = new List<Message>();              // NPC와의 대화 기록
 
         playerMoney = 0;                                // 세션 자금
         trustPoint = 0;                                 // 세션 신뢰 포인트
@@ -52,8 +52,25 @@ public class SessionData
         penaltyMoney = 0;                               // 세션 벌금
         heroCaught = 0;                                 // 세션 영웅 검거 수
 
-        playerItems = new List<ItemData>();         // 플레이어가 보유한 아이템 리스트 초기화
-        maxInventorySize = 3;                      // 인벤토리 최대 크기 설정
+        maxInventorySize = 3;                           // 인벤토리 최대 크기 설정
+        playerItems = new ItemData[maxInventorySize];   // 플레이어가 보유한 아이템 리스트 초기화
+    
+        for(int i=0; i<playerItems.Length; i++)
+        {
+            playerItems[i] = null; // 아이템 슬롯 초기화
+        }
+    }
+
+    /* 인벤토리의 가득 참 여부 확인 */
+    public bool IsInventoryFull()
+    {
+        for(int i=0; i<playerItems.Length; i++)
+        {
+            if(playerItems[i] == null)
+                return false; 
+        }
+        Debug.Log("인벤토리가 가득 찼습니다.");
+        return true; 
     }
 }
 

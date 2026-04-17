@@ -2,6 +2,7 @@
 /// 아이템이 배치되는 UI 테이블을 관리하는 스크립트입니다.
 /// 아이템 슬롯에 아이템 이미지를 추가 및 제거하고, 아이템 클릭 시 아이템 효과를 발동을 관리합니다.
 /// </summary>
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,29 +10,26 @@ using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine.UI;
 
-public class ItemTableUI : MonoBehaviour
+public class ItemTableUI : DataConector
 {
-    public Transform[] itemSlots;               // 아이템 슬롯 위치를 지정
+    public Transform[] itemSlots;                           // 아이템 슬롯 위치를 지정
+    private ItemData[] items;                               // 플레이어가 보유한 아이템 리스트
+    public static Action<ItemData> OnItemClickedEvent;      // 아이템 클릭 이벤트
 
-    // 인벤토리 변경 시 UI 업데이트 이벤트
-    private void OnEnable()
+    public void Initialize(ItemData[] _items)
     {
-        ItemManager.OnInventoryChanged += UpdateUI;
-    }
-    
-    private void OnDisable()
-    {
-        ItemManager.OnInventoryChanged -= UpdateUI;
+        // 셔셴 데이터에서 플레이어가 보유한 아이템 리스트 가져오기
+        items = _items;
+        UpdateUI();
     }
 
     public void OnItemClicked()
     {
         // 현재 클릭 된 UI 게임 오브젝트 가져오기
         GameObject clickedBtn = EventSystem.current.currentSelectedGameObject;
-        // 셔셴 데이터에서 플레이어가 보유한 아이템 리스트 가져오기
-        List<ItemData> items = DataManager.instance.sessionData.playerItems;
+        
         // 클릭된 버튼 Transform과 동일한 아이템 슬롯을 찾음
-        if (items.Count > 0)
+        if (items.Length > 0)
         {
             foreach(Transform slot in itemSlots)
             {
@@ -41,12 +39,12 @@ public class ItemTableUI : MonoBehaviour
                     // 일치한 슬롯의 인덱스 번호 가져오기
                     int index = System.Array.IndexOf(itemSlots, slot);
                     // 인덱스 번호가 아이템 리스트 범위 내에 있는지 확인
-                    if (index < items.Count)
+                    if (index < items.Length)
                     {
                         // 인덱스 번호에 해당하는 아이템 가져오기
                         ItemData selectedItem = items[index];
                         // 아이템 효과 발동
-                        ItemManager.instance.UseItem(selectedItem);
+                        OnItemClickedEvent?.Invoke(selectedItem);
                     }
                     break;
                 }
@@ -54,13 +52,13 @@ public class ItemTableUI : MonoBehaviour
         }
     }
 
-    private void UpdateUI()
+    public void UpdateUI()
     {
         //Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Length}");
         // 아이템 슬롯 UI 업데이트 로직 구현
         for (int i = 0; i < itemSlots.Length; i++)
         {
-            if (i < items.Count)
+            if (items[i] != null)
             {
                 // 아이템이 존재하는 경우 슬롯에 아이템 정보 표시
                 itemSlots[i].GetComponent<Image>().sprite = items[i].image;

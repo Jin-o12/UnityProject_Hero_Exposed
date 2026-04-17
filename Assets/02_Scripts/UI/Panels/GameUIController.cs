@@ -2,6 +2,7 @@
 // /// 인게임 화면의 메인 UI를 관리하는 스크립트 입니다.
 // /// 게임 화면 UI들의 동작 기능을 구현하고 특정 이벤트를 UIManager에게 전달합니다.
 // /// </summary>
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,7 +10,7 @@ using TMPro;
 using UnityEngine.UI;
 using UnityEngine.U2D;
 
-public class GameUIController : MonoBehaviour
+public class GameUIController : DataConector, IPanelBase
 {
     [Header("Components")]
     [SerializeField] private MenualPopup menualPopup;
@@ -55,7 +56,7 @@ public class GameUIController : MonoBehaviour
     /* Eject 버튼을 눌렀을 시 */
     public void OnEjectButton()
     {
-        GameManager.instance.DecisionResult(false);
+        OnDecideResult?.Invoke(false);
     }
 
     
