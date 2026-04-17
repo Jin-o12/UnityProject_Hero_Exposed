@@ -476,6 +476,18 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6829305277794340254, guid: 06d13137372e97f4e9618618c6b18f13, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: f087ce3ef73170c4dad2920485f806a0, type: 3}
+    - target: {fileID: 6829305277794340254, guid: 06d13137372e97f4e9618618c6b18f13, type: 3}
+      propertyPath: m_FontData.m_MinSize
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6829305277794340254, guid: 06d13137372e97f4e9618618c6b18f13, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 32
+      objectReference: {fileID: 0}
     - target: {fileID: 7806506220577867360, guid: 06d13137372e97f4e9618618c6b18f13, type: 3}
       propertyPath: m_fontStyle
       value: 2
@@ -628,6 +640,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 1525775955}
   - {fileID: 95475752}
-  - {fileID: 562753651}
   - {fileID: 1224345590}
+  - {fileID: 562753651}
   - {fileID: 420878574}

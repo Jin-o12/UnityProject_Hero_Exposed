@@ -1,3 +1,9 @@
 ﻿<Solution>
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="_UI_AD.csproj" />
+  <Project Path="_UtilsAD.csproj" />
+  <Project Path="DataAD.csproj" />
+  <Project Path="Assembly-CSharp-firstpass.csproj" />
+  <Project Path="_ManagerAD.csproj" />
+  <Project Path="_System.csproj" />
 </Solution>

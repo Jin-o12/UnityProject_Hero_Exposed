@@ -6,6 +6,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DG.Tweening;
 
 public class SceneController : MonoBehaviour
 {
@@ -46,6 +47,39 @@ public class SceneController : MonoBehaviour
         }
     }
 
+    public void OnEnable()
+    {
+        // 공통 UI 이벤트 연결 (DataConector 경유)
+        DataConector.OnStartGameRequested += IntroCutSceneLoad;
+        DataConector.OnLoadGameRequested += GameSceneLoad;
+        DataConector.OnLoadEndRequested += GameOverSceneLoad;
+        DataConector.OnQuitRequested += QuitGame;
+        DataConector.OnReturnToMainMenuRequested += MainSceneLoad;
+
+        // 게임 종료 화면 UI 이벤트
+        EndUIManager.OnMainMenuRequested += MainSceneLoad;
+        EndUIManager.OnQuitRequested += QuitGame;
+    }
+
+    public void OnDisable()
+    {
+        // 공통 UI 이벤트 연결 해제
+        DataConector.OnStartGameRequested -= IntroCutSceneLoad;
+        DataConector.OnLoadGameRequested -= GameSceneLoad;
+        DataConector.OnLoadEndRequested -= GameOverSceneLoad;
+        DataConector.OnQuitRequested -= QuitGame;
+        DataConector.OnReturnToMainMenuRequested -= MainSceneLoad;
+
+        EndUIManager.OnMainMenuRequested -= MainSceneLoad;
+        EndUIManager.OnQuitRequested -= QuitGame;
+    }
+
+    // 공용 비동기 로딩 호출 함수 (LoadingManager 캔버스 오버레이 활용)
+    public void LoadSceneWithLoading(string targetSceneName)
+    {
+        LoadingManager.instance.LoadScene(targetSceneName);
+    }
+
     // 메인화면 로드
     public void MainSceneLoad()
     {
@@ -61,8 +95,28 @@ public class SceneController : MonoBehaviour
     // 스테이지 로드
     public void GameSceneLoad()
     {
-        // 기존 씬을 모두 없에고 새로운 씬 시작
-        SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
+        if (!DataManager.instance.LoadData())
+        {
+            Debug.LogWarning("저장된 게임이 없습니다.");
+            return;
+        }
+        Debug.Log("저장된 게임을 불러왔습니다.");
+        
+        // 1. 페이드 아웃 (화면 어두워짐)
+        VFXEvents.OnFadeOut?.Invoke(1f, 0f, () => 
+        {
+            // 2. 페이드 아웃이 완료되면 텍스트 출력 (현재 Day 값을 넘겨줌)
+            int currentDay = DataManager.instance.sessionData.DayState;
+            VFXEvents.OnShowDayText?.Invoke(currentDay, () => 
+            {
+                LoadingManager.instance.LoadScene(gameScene);
+            });
+        });
+    }
+
+    public void GameSceneLoadWithoutFade()
+    {
+        SceneManager.LoadScene(gameScene);
     }
 
     // 엔딩 컷씬 로드

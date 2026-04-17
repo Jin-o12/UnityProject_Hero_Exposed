@@ -8,68 +8,51 @@ using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
 
-// Json 전체
+// JSON 파일에서 NPC 정보를 담는 래퍼 클래스
 [System.Serializable]
-public class NPCDatabase
+public class NpcInfoWrapper
 {
-    public List<NamePool> namePools;
-    public List<RaceTemplate> raceTemplates;
-    public List<PositionData> positionPool;
-    public List<PersonalityData> personalityPool;
+    public List<NpcInfoData> NpcPool;
 }
 
+// JSON 파일에서 NPC 타입 정보를 담는 래퍼 클래스
 [System.Serializable]
-public class NamePool
+public class NpcTypeWrapper
 {
-    public string raceName;
-    public List<string> names;
+    public List<NpcTypeData> NPCTypePool;
 }
 
-// 종족 탬플릿
+// 종족별 NPC 정보 데이터 구조
 [System.Serializable]
-public class RaceTemplate
+public class NpcInfoData
 {
-    public string raceName;     // 종족 이름
-    public string raceImage;    // 종족별 스텐딩 이미지 경로
-    public string idCardImage;  // 종족별 ID 카드 이미지 경로
-    public int intelligence;    // 종족별 지능
-    public int stress;          // 종족별 스트레스
-    public int difficulty;      // 종족별 난이도
+    public string RaceID;
+    public string RaceName;
+    public string RaceImage;      // 종족 스탠딩 이미지
+    public string IdCardImage;    // 종족 ID 카드 이미지
+    public int intelligenceLevel; // 지능 수준 (Enum 값과 매핑될 정수)
+    public int maxStress;         // 스트레스 수치
+    public List<string> Prefix;
+    public List<string> Name;
+    public List<NpcPositionData> position;
 }
 
-// 직위 데이터
+// NPC 타입 데이터 구조
 [System.Serializable]
-public class PositionData
+public class NpcTypeData
 {
-    public string name;
-    public int weight;
-    public List<string> allowedRaces;
-    public List<PurposeData> purposePool;
+    public string TypeID;
+    public string TypeName;
+    public bool isPass;
+    public List<int> dailyCount;
 }
 
-// 직위에 따른 목적 데이터
+// 직책 및 출입 목적 데이터 구조
 [System.Serializable]
-public class PurposeData
+public class NpcPositionData
 {
-    public string purpose;
-    public int weight;
-}
-
-// 성격 (실제 종족에 따라 다른 성격을 가짐)
-[System.Serializable]
-public class PersonalityData
-{
-    public string raceName;
-    public bool isFake;
-    public List<PersonalityWeight> personalities;
-}
-
-// 종족에 따른 성격 데이터
-[System.Serializable]
-public class PersonalityWeight
-{
-    public string personality;
-    public int weight;
+    public string PosName;
+    public List<string> PurposePool;
 }
 
 public class LoadCharacterData : MonoBehaviour
@@ -86,9 +69,14 @@ public class LoadCharacterData : MonoBehaviour
             return _instance;
         }
     }
-    private NPCDatabase database;
+    
+    [Header("NPC Data")]
+    private NpcInfoWrapper npcInfoDatabase;
+    private NpcTypeWrapper npcTypeDatabase;
 
-    [SerializeField] private string npcDataPath;
+    [Header("JSON File Paths")]
+    [SerializeField] private string npcInfoPath;
+    [SerializeField] private string npcTypePath;
 
     void Awake()
     {
@@ -107,122 +95,176 @@ public class LoadCharacterData : MonoBehaviour
         LoadData();
     }
 
+    /* json 파일 로드 */
     private void LoadData()
     {
-        TextAsset jsonFile = Resources.Load<TextAsset>(npcDataPath);
-        if(jsonFile!=null)
-        {
-            database = JsonUtility.FromJson<NPCDatabase>(jsonFile.text);
-        }
+        // 해당 경로에서 JSON 파일을 TextAsset 형태로 불러옴
+        TextAsset infoJsonFile = Resources.Load<TextAsset>(npcInfoPath);
+        // 파일이 성공적으로 불러와졌는지 확인하기 위한 로그
+        if(infoJsonFile!=null)
+            npcInfoDatabase = JsonUtility.FromJson<NpcInfoWrapper>(infoJsonFile.text);
         else
-        {
-            Debug.LogError($"{npcDataPath} 경로의 데이터 파일을 찾을 수 없습니다.");
-        }
+            Debug.LogError($"{npcInfoPath} 경로의 데이터 파일을 찾을 수 없습니다.");
+
+        // 위 과정을 npcTypePath에 대해서도 반복
+        TextAsset typeJsonFile = Resources.Load<TextAsset>(npcTypePath);
+        if(typeJsonFile!=null)
+            npcTypeDatabase = JsonUtility.FromJson<NpcTypeWrapper>(typeJsonFile.text);
+        else
+            Debug.LogError($"{npcTypePath} 경로의 데이터 파일을 찾을 수 없습니다.");
     }
 
-    public CharacterData GenerateRandomCharacter()
+    /* 성별, 종족, 목적 등 타입 외의 기본 캐릭터 성질 무작위 생성 */
+    public CharacterData GenerateCharacterBase()
     {
+        if (npcInfoDatabase == null || npcInfoDatabase.NpcPool == null || npcInfoDatabase.NpcPool.Count == 0)
+        {
+            Debug.LogError("NPC 데이터베이스가 비어있거나 올바르게 로드되지 않았습니다.");
+            return null;
+        }
+
         CharacterData newChar = new CharacterData();
-        newChar.idCard = new IDCard();
 
-        #region 종족 선택 로직
-        // 종족 랜덤 선택 (먼저 종족을 정한 뒤 이름을 해당 종족 풀에서 선택)
-        // RaceTemplate 객체 전체를 변수에 저장
-        RaceTemplate selectedRaceTemplate = database.raceTemplates[Random.Range(0, database.raceTemplates.Count)];
-       
-        // raceName을 가져와 할당
-        string chosenRaceName = selectedRaceTemplate.raceName;  // 선택된 종족 이름 별도로 저장
-        newChar.standingImage = selectedRaceTemplate.raceImage;  // 종족에 따른 스텐딩 이미지 경로 할당
-        newChar.idCard.idCardImage = selectedRaceTemplate.idCardImage;   // 종족에 따른 ID 카드 이미지 경로
-        newChar.idCard.race = chosenRaceName;                   // 종족 이름 할당
-
-        // 종족에 따른 능력치 할당
-        newChar.intelligence = selectedRaceTemplate.intelligence;
-        newChar.stress = selectedRaceTemplate.stress;
-        newChar.difficulty = selectedRaceTemplate.difficulty;
-        #endregion
-
-        #region 이름 선택 로직
-        // 해당 종족에 맞는 이름 풀을 찾아서 선택. 없으면 기본값
-        NamePool pool = null;
-        if (database.namePools != null)
-            pool = database.namePools.FirstOrDefault(np => np.raceName == chosenRaceName && np.names != null && np.names.Count > 0);
-
-        if (pool != null)
-            // 해당 종족에 맞는 이름 풀에서 랜덤 선택
-            newChar.idCard.name = pool.names[Random.Range(0, pool.names.Count)];
+        /// 1. 종족 무작위 선택 ///
+        NpcInfoData selectedRace = npcInfoDatabase.NpcPool[Random.Range(0, npcInfoDatabase.NpcPool.Count)];
+        newChar.race = selectedRace.RaceName;
+        // string 타입의 RaceID를 RaceTypes Enum으로 변환 (데이터 매칭용)
+        if (System.Enum.TryParse(selectedRace.RaceID, out RaceTypes parsedRace))
+            newChar.raceType = parsedRace;
         else
-            // 이름 풀이 없거나 해당 종족에 맞는 이름이 없는 경우 기본값
-            newChar.idCard.name = "Unknown";
-        #endregion
+            Debug.LogWarning($"Unknown Race ID: {selectedRace.RaceID}");
 
-        #region 직책 선택 로직
-        // 직책풀에서 해당 종족이 허용된 직책들만 필터링 (allowedRaces가 null이거나 빈 리스트인 경우 모든 종족 허용, allowedRaces에 해당 종족이 포함된 경우 허용)
-        var eligiblePositions = database.positionPool.Where(p => p.allowedRaces == null || p.allowedRaces.Count == 0 || p.allowedRaces.Contains(chosenRaceName)).ToList();
-        // 만약 해당 종족에 해당하는 직업풀이 없으면 전체 풀에서 선택
-        if (eligiblePositions == null || eligiblePositions.Count == 0)
+        // 종족 이미지 할당
+        newChar.standingImage = selectedRace.RaceImage;
+        newChar.idCardImage = selectedRace.IdCardImage;
+        
+        // 지능 및 스트레스 수치 할당 (Enum 변환 포함)
+        newChar.intelligence = (IntelligenceLevel)selectedRace.intelligenceLevel;
+        newChar.maxStress = selectedRace.maxStress;
+
+        /// 2. 이름 구성 (Prefix + Name) ///
+        // 수식어 선정
+        string prefix = "";
+        if (selectedRace.Prefix != null && selectedRace.Prefix.Count > 0)
+            prefix = selectedRace.Prefix[Random.Range(0, selectedRace.Prefix.Count)];
+        // 이름 선정
+        string name = "";
+        if (selectedRace.Name != null && selectedRace.Name.Count > 0)
+            name = selectedRace.Name[Random.Range(0, selectedRace.Name.Count)];
+        // 수식어와 이름을 합친 하나의 이름 구성
+        newChar.name = string.IsNullOrEmpty(prefix) ? name : $"{prefix} {name}";
+
+        // 3. 지위 및 직책 무작위 선택
+        if (selectedRace.position != null && selectedRace.position.Count > 0)
         {
-            eligiblePositions = database.positionPool.ToList();
+            NpcPositionData selectedPos = selectedRace.position[Random.Range(0, selectedRace.position.Count)];
+            newChar.position = selectedPos.PosName;
+
+            // 4. 출입 목적 무작위 선택
+            if (selectedPos.PurposePool != null && selectedPos.PurposePool.Count > 0)
+                newChar.purpose = selectedPos.PurposePool[Random.Range(0, selectedPos.PurposePool.Count)];
         }
-        // 선정된 직책 목록을 바탕으로 가중치 계산 후 최종 직책 선택
-        PositionData selectedPos = GetWeightedRandom(eligiblePositions, p => p.weight);
-        newChar.idCard.position = selectedPos.name;
-        #endregion
-
-        // 출입 목적 가중치 적용 랜덤 선택
-        PurposeData selectedPurpose = GetWeightedRandom(selectedPos.purposePool, p => p.weight);
-        newChar.idCard.purpose = selectedPurpose.purpose;
-
-        // 이 NPC가 '가짜'로 위장된 경우인지 랜덤 결정 (이후 다른 조건에 의한 확률로 변동될 수 있음)
-        bool isFake = (Random.Range(0, 100) < 30); // 예: 30% 확률로 가짜
-        newChar.isFake = isFake;
-
-        #region 성격 선택 로직
-        // 종족 + isFake 일치한 경우의 성격 풀을 찾음
-        PersonalityData selectedPersonalityPool = database.personalityPool.FirstOrDefault(p => !string.IsNullOrEmpty(p.raceName) 
-                                                                                                && p.raceName == chosenRaceName
-                                                                                                && p.isFake == isFake);
-        // 성격 풀이 비어있을 경우 (조건에 맞는 풀을 찾지 못한 경우)
-        if (selectedPersonalityPool == null)
-        {
-            Debug.LogWarning($"성격 풀을 찾지 못했습니다. personalityPool이 비어있습니다.");
-            newChar.personality = null;
-        }
-        else
-        {
-            // 선택된 풀에서 personality 선택: 만약 personalities 리스트가 null이거나 비어있다면 방어코드로 null 할당, 그렇지 않으면 가중치 랜덤 선택
-            if (selectedPersonalityPool.personalities == null || selectedPersonalityPool.personalities.Count == 0)
-            {
-                Debug.LogWarning($"선택된 personalityPool({selectedPersonalityPool.raceName}, isFake={selectedPersonalityPool.isFake})에 personalities 데이터가 없습니다.");
-                newChar.personality = null;
-            }
-            else
-            {
-                // 성격 풀에서 가중치 랜덤 선택
-                PersonalityWeight finalPersonality = GetWeightedRandom(selectedPersonalityPool.personalities, p => p.weight);
-                newChar.personality = finalPersonality.personality;
-            }
-        }
-        #endregion
-
+        
         return newChar;
     }
 
-    // 가중치 랜덤 선택을 위한 헬퍼 함수
-    private T GetWeightedRandom<T>(List<T> list, System.Func<T, int> weightSelector)
+    /* 게임 시작 시 일차별 NPC 목록 생성 후 SessionData에 직접 저장 (LoadingManager에서 호출) */
+    public void InitializeNpcList(SessionData sessionData, int currentDay)
     {
-        // 가중치들의 전체 합
-        int totalWeight = list.Sum(weightSelector);
-        // 가중치 전체 합 내의 랜덤한 숫자를 선정
-        int randomValue = Random.Range(0, totalWeight);
-        // 가중치 기준점
-        int currentWeight = 0;
+        List<CharacterData> pool = GenerateDailyNpcPool(currentDay);
+        sessionData.npcList = pool;
+        sessionData.maxNpcNum = pool.Count;
+        Debug.Log($"[LoadCharacterData] {currentDay}일차 NPC 목록 초기화 완료: 총 {pool.Count}명");
+    }
 
-        foreach (var item in list)
+    /* 아이템 효과 - 마족 / 인간 중 1:1 확률로 NPC 1명 추가 */
+    public void AddBonusNpc(SessionData sessionData)
+    {
+        if (npcTypeDatabase == null || npcTypeDatabase.NPCTypePool == null) return;
+
+        // T_DEMON / T_HUMAN 타입 데이터 찾기
+        NpcTypeData demonType = npcTypeDatabase.NPCTypePool.Find(t => t.TypeID == "T_DEMON");
+        NpcTypeData humanType = npcTypeDatabase.NPCTypePool.Find(t => t.TypeID == "T_HUMAN");
+
+        if (demonType == null || humanType == null)
         {
-            currentWeight += weightSelector(item);
-            if (randomValue < currentWeight) return item;
+            Debug.LogWarning("[LoadCharacterData] T_DEMON 또는 T_HUMAN 타입을 NPCType.json에서 찾을 수 없습니다.");
+            return;
         }
-        return list[0];
+
+        // 1:1 확률로 타입 선택
+        NpcTypeData selected = (Random.value < 0.5f) ? demonType : humanType;
+
+        CharacterData newChar = GenerateCharacterBase();
+        if (newChar == null) return;
+
+        if (System.Enum.TryParse(selected.TypeID, out IdentityTypes parsedType))
+            newChar.npcType = parsedType;
+        else
+            Debug.LogWarning($"Unknown NPC Type ID: {selected.TypeID}");
+
+        newChar.npcTypeId = selected.TypeID;
+        newChar.isPass = selected.isPass;
+
+        sessionData.npcList.Add(newChar);
+        sessionData.maxNpcNum = sessionData.npcList.Count;
+        Debug.Log($"[LoadCharacterData] 보너스 NPC 추가: {selected.TypeName} / 전체 {sessionData.maxNpcNum}명");
+    }
+
+    /* 일차별 지정된 명수의 NPC 덱 생성 및 셔플 (내부 전용) */
+    private List<CharacterData> GenerateDailyNpcPool(int currentDay)
+    {
+        List<CharacterData> dailyPool = new List<CharacterData>();
+        if (npcTypeDatabase == null || npcTypeDatabase.NPCTypePool == null || npcTypeDatabase.NPCTypePool.Count == 0)
+        {
+            Debug.LogError("[LoadCharacterData] npcTypeDatabase가 비어있습니다.");
+            return dailyPool;
+        }
+
+        List<NpcTypeData> typeDeck = new List<NpcTypeData>();
+
+        // 1. JSON에 설정된 머릿수(dailyCount)만큼 NpcTypeData 통에 넣기
+        foreach (var typeData in npcTypeDatabase.NPCTypePool)
+        {
+            int count = 0;
+            if (typeData.dailyCount != null && typeData.dailyCount.Count > 0)
+            {
+                int dayIndex = currentDay - 1;
+                if (dayIndex >= 0 && dayIndex < typeData.dailyCount.Count)
+                    count = typeData.dailyCount[dayIndex];
+                else
+                    count = typeData.dailyCount[typeData.dailyCount.Count - 1];
+            }
+
+            for (int i = 0; i < count; i++)
+                typeDeck.Add(typeData);
+        }
+
+        // 2. 셔플 (Fisher-Yates)
+        for (int i = 0; i < typeDeck.Count; i++)
+        {
+            NpcTypeData temp = typeDeck[i];
+            int randomIndex = Random.Range(i, typeDeck.Count);
+            typeDeck[i] = typeDeck[randomIndex];
+            typeDeck[randomIndex] = temp;
+        }
+
+        // 3. 섞인 덱 순서대로 기반 캐릭터 만들고 Identity 속성 입히기
+        foreach (var typeData in typeDeck)
+        {
+            CharacterData newChar = GenerateCharacterBase();
+            if (newChar == null) continue;
+
+            if (System.Enum.TryParse(typeData.TypeID, out IdentityTypes parsedType))
+                newChar.npcType = parsedType;
+            else
+                Debug.LogWarning($"Unknown NPC Type ID: {typeData.TypeID}");
+
+            newChar.npcTypeId = typeData.TypeID;
+            newChar.isPass = typeData.isPass;
+            dailyPool.Add(newChar);
+        }
+
+        return dailyPool;
     }
 }

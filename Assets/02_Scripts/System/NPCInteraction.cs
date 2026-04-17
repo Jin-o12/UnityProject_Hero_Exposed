@@ -4,83 +4,142 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
+using System.Linq;        
 using UnityEngine;
 using System.Text;
-using OpenAI;
+using UnityEngine.SceneManagement;
 
-// 게임 내에서 변하는 값들에 대한 구조체
-[System.Serializable]
-public class NPCEmotionState
+public class NPCChatManager : MonoBehaviour
 {
-    [Range(0, 100)] public int stressThreshold;     // 스트레스 수치
-    public EmotionType EmotionType;                 // 감정 상태
+    /* 인스턴스화 */
+    private static NPCChatManager _instance;
+    public static NPCChatManager Instance
+    {
+        get
+        {
+            if (_instance == null)
+            {
+                _instance = FindFirstObjectByType<NPCChatManager>();
+            }
+            return _instance;
+        }
+    }
 
-    // 값이 변할 때마다 호출할 이벤트
-    public System.Action OnEmotionChanged;
-}
-
-public class NPCInteraction : MonoBehaviour
-{
     [Header("Components")]
-    [SerializeField] private OpenAIManager openAIManager;
-    [SerializeField] private GameUIController gameUIController;
+    [SerializeField] private OpenAIClient openAIClient;
+    [SerializeField] private ChatUIManager chatUIManager;
+    [SerializeField] private NPCWindow npcWindow;
 
     [Header("Prompt Data")]
-    // 프롬프트 SO 딕셔너리: PromptType을 키로, PromptText를 값으로 저장하여 필요할 때마다 유형에 맞는 프롬프트 텍스트를 쉽게 가져올 수 있도록 함
-    [SerializeField] private Dictionary<PromptText, PromptType> promptSO = new Dictionary<PromptText, PromptType>();      
+    [SerializeField] private CommonPrompt commonPrompt;
+    [SerializeField] private List<NpcTypePrompt> npcTypePrompts = new List<NpcTypePrompt>();
+    [SerializeField] private List<RacePrompt> racePrompts = new List<RacePrompt>();
+    [SerializeField] private List<DailyMemoPrompt> dailyMemoPrompts = new List<DailyMemoPrompt>();
+
+    [Header("프롬프트 파일 경로")]
+    [SerializeField] private string commonPromptFilePath;
+    [SerializeField] private string npcTypePromptFilePath;
+    [SerializeField] private string racePromptFilePath;
+    [SerializeField] private string dailyMemoPromptPath;
 
     public CharacterData profile;                   // 인물 정보
-    public PromptType currentPromptType;            // 현재 프롬프트 유형
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
     public static event Action<EmotionType> OnChatUpdated;       // 대화가 업데이트될 때마다 호출할 이벤트
 
     private void Awake()
     {
-        var promptList = Resources.LoadAll<PromptText>("Data/Prompt"); // Resources 폴더에서 PromptText SO 로드\
-        //Debug.Log($"[NPCInteraction] Awake: {promptList.Length}개의 PromptText SO가 로드되었습니다.");
-        for(int i=0 ; i<promptList.Length; i++)
+        // 인스턴스 생성
+        if(_instance==null)
         {
-            promptSO.Add(promptList[i], promptList[i].promptType);
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
         }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        // 문자열 공백 제거 및 파일 확장자(.asset) 제거 처리
+        commonPromptFilePath = commonPromptFilePath?.Trim().Replace(".asset", "");
+        npcTypePromptFilePath = npcTypePromptFilePath?.Trim();
+        racePromptFilePath = racePromptFilePath?.Trim();
+        dailyMemoPromptPath = dailyMemoPromptPath?.Trim();
+
+        // 프롬프트 로드
+        commonPrompt = Resources.Load<CommonPrompt>(commonPromptFilePath);
+        npcTypePrompts = Resources.LoadAll<NpcTypePrompt>(npcTypePromptFilePath).ToList();
+        racePrompts = Resources.LoadAll<RacePrompt>(racePromptFilePath).ToList();
+        dailyMemoPrompts = Resources.LoadAll<DailyMemoPrompt>(dailyMemoPromptPath).ToList();
+
+        //Debug.Log($"[NPCChatManager] 프롬프트 로드 완료: Common({commonPrompt != null}), Type({npcTypePrompts.Count}), Race({racePrompts.Count})");
     }
 
     private void OnEnable()
     {
-        // 인물 업데이트 이벤트 구독
-        GameManager.instance.OnNPCChanged += SendPrompt;
+        if (_instance != this) return; // 파괴될 예정인 중복 인스턴스면 이벤트 등록 금지
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (_instance != this) return; // 방어 코드
+
+        if(scene.name == "GameScene")
+        {
+            // 컴포넌트 참조 초기화
+            openAIClient = FindFirstObjectByType<OpenAIClient>();
+            chatUIManager = FindFirstObjectByType<ChatUIManager>();
+            npcWindow = FindFirstObjectByType<NPCWindow>();
+
+            // 플레이어 메세지 전송 이벤트 구독
+            ChatUIManager.OnChatUpdated -= SendPlayerMessage;
+            ChatUIManager.OnChatUpdated += SendPlayerMessage;
+        }
     }
 
     private void OnDisable()
     {
-        // 인물 업데이트 이벤트 구독 해제
-        GameManager.instance.OnNPCChanged -= SendPrompt;
+        if (_instance != this) return; 
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     /* 첫 프롬프트 생성 및 전송 */
     public async void SendPrompt()
     {
+        // 씬 전환 시 참조가 깨질 수 있으므로 다시 확인
+        if (openAIClient == null) openAIClient = FindFirstObjectByType<OpenAIClient>();
+        if (chatUIManager == null) chatUIManager = FindFirstObjectByType<ChatUIManager>();
+        if (npcWindow == null) npcWindow = FindFirstObjectByType<NPCWindow>();
+
         // 현재 NPC 데이터 업데이트
         profile = DataManager.instance.sessionData.nowNpcInfo;
         int nowNpcIdx = DataManager.instance.sessionData.nowNpcIdx;
 
+        if (profile == null) return;
+
         // 대화 내역 초기화
         if(DataManager.instance.sessionData.chatHistory != null)
             DataManager.instance.sessionData.chatHistory.Clear();
+
+        openAIClient.ClearChatMessage(); 
+
         // 감정 수치 초기화
         currentEmotion = new NPCEmotionState { stressThreshold = 0 };
 
         // AI의 응답을 받아 대화 기록에 추가
-        var task = openAIManager.SetSystemPrompt(MakePrompt());
-        Debug.Log($"[NPCInteraction] 프롬프트 전송: {MakePrompt()}");
-        // 응답이 도착할 때까지 매 프레임 대기, 도착 후 콜백 로직을 실행
+        var task = openAIClient.SetSystemPrompt(MakePrompt());
+        
+        // 응답 대기 중임을 표시 (애니메이션 등)
+        chatUIManager.SetIsWaiting(true);
+
+        // 응답이 도착할 때까지 매 프레임 대기
         StartCoroutine(WaitForResponseCoroutine(task, (response) => 
         {
-            // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나, 상태가 변경되었다면 해당 응답은 무시
+            // 응답을 기다리는 동안 NPC가 변경되었다면 무시
             if (nowNpcIdx != DataManager.instance.sessionData.nowNpcIdx)
             {
-                Debug.LogWarning("[NPCInteraction] 활성화된 NPC가 변경되어, 이전 NPC의 초기화 AI 응답을 무시합니다.");
+                Debug.LogWarning("[NPCInteraction] 활성화된 NPC가 변경되어 AI 응답을 무시합니다.");
                 return;
             }
 
@@ -89,11 +148,21 @@ public class NPCInteraction : MonoBehaviour
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
                 currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+                
+                // 감정 상태 즉시 업데이트
+                UpdateEmotionType();
 
-                // 도착한 응답 텍스트를 대화 형식에 맞추어 세션 데이터에 추가
+                // 대화 기록에 추가
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
-                // 대화가 업데이트 되었기 때문에 이벤트 호출 (초기 상태엔 Normal)
-                OnChatUpdated?.Invoke(EmotionType.Normal); 
+                
+                // UI 업데이트
+                npcWindow.ChangeExpression(EmotionType.Normal);
+                npcWindow.TriggerTalkReaction();
+                chatUIManager.UpdateChat(EmotionType.Normal);
+            }
+            else
+            {
+                chatUIManager.SetIsWaiting(false);
             }
         }));
     }
@@ -138,11 +207,16 @@ public class NPCInteraction : MonoBehaviour
                 currentEmotion.stressThreshold += response.stress_change;
                 currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
 
+                // 감정 상태 즉시 업데이트
+                UpdateEmotionType();
+
                 // AI의 응답(텍스트)을 받아 대화 기록에 추가
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
 
                 // 대화가 업데이트 되었기 때문에 이벤트 호출
-                OnChatUpdated?.Invoke(currentEmotion.EmotionType); 
+                npcWindow.ChangeExpression(currentEmotion.EmotionType);
+                npcWindow.TriggerTalkReaction();
+                chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
     }
@@ -150,126 +224,164 @@ public class NPCInteraction : MonoBehaviour
     /* 프롬프트를 추합하여 하나의 프롬프트 생성 */
     private string MakePrompt()
     {
-        // 현재 인물의 유형
-        PromptType promptType = profile.isFake ? PromptType.Human : PromptType.Demon;
-        // 해당 유형에 맞는 프롬프트 SO 가져오기
-        PromptText prompt = promptSO.FirstOrDefault(x => x.Value == promptType).Key;
-        
-        // 프롬프트 생성
-        string informationPrompt = MakeInfomationPrompt(prompt);      // 범용 정보
-        string dailyInfoPrompt = MakeDailyInfoPrompt(prompt);         // 오늘의 정보
-        string emotionPrompt = MakeEmotionPrompt(prompt);             // 감정 상태에 따른 정보
-
-        return informationPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
-    }
-
-    /* 인물 정보에 관한 프롬프트 생성  */
-    private string MakeInfomationPrompt(PromptText prompt)
-    {
-        if (prompt == null)
+        if (commonPrompt == null)
         {
-            Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
+            Debug.LogError("[NPCChatManager] CommonPrompt가 로드되지 않았습니다!");
             return string.Empty;
         }
 
+        // 프롬프트 생성 (범용 규칙-> 기본 정보 -> 타입 정보 -> 종족 정보 -> 오늘의 정보 -> 감정 상태 정보 순)
+        string informationPrompt = MakeInfomationPrompt();      // 범용 정보 (Common)
+        string basicInfoPrompt = MakeBasicInfoPrompt();         // NPC 기본 텍스트 정보
+        string npcTypeInfoPrompt = MakeNpcTypePrompt();         // NPC 타입 정보
+        string raceInfoPrompt = MakeRaceInfoPrompt();           // 종족 규칙 및 정보
+        string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보 (Daily Rule)
+        string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보 (Intelligence + Stress)
+
+        Debug.Log($"[NPCChatManager] NPC 정보 프롬프트: {basicInfoPrompt}");
+        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{npcTypeInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
+
+        return informationPrompt + "\n" + basicInfoPrompt + "\n" + npcTypeInfoPrompt + "\n" + raceInfoPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
+    }
+
+    /* 공통 규칙과 타입 정보에 관한 프롬프트 생성 */
+    private string MakeInfomationPrompt()
+    {
         StringBuilder sb = new StringBuilder();
-        // 고정 대화 규칙 프롬프트
-        sb.AppendLine(prompt.chatRulePrompt);
-        // 고정 대화 규칙 프롬프트
-        sb.AppendLine(prompt.responseRulePrompt);
-
-        // NPC 정보 양식 템플릿 텍스트 가져오기
-        string rawTemplate = prompt.npcInfoFormat;
-
-        // Replace()를 사용해 템플릿 안의 {태그}들을 실제 프로필 값으로 치환
-        string processedInfo = rawTemplate
-            .Replace("{Name}", profile.idCard.name)
-            .Replace("{Race}", profile.idCard.race)
-            .Replace("{Position}", profile.idCard.position)
-            .Replace("{Purpose}", profile.idCard.purpose)
-            .Replace("{IsFake}", profile.isFake ? "True" : "False");
-
-        // 치환이 완료된 완성본 텍스트를 추가
-        sb.AppendLine(processedInfo);
+        
+        // 1. 공통 규칙 추가
+        sb.AppendLine(commonPrompt.chatRulePrompt);
+        sb.AppendLine(commonPrompt.responseRulePrompt);
 
         return sb.ToString();
     }
 
-    /* 일차마다 바뀌는 정보에 대한 프롬프트 생성 */
-    private string MakeDailyInfoPrompt(PromptText prompt)
+    /* NPC 타입 정보에 따른 프롬프트 생성 */
+    private string MakeNpcTypePrompt()
     {
-        if (prompt == null)
+        StringBuilder sb = new StringBuilder();
+
+        // NPC 타입 정보 추가
+        NpcTypePrompt typePrompt = npcTypePrompts.FirstOrDefault(x => x.promptType == profile.npcType);
+        if (typePrompt != null)
         {
-            Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
-            return string.Empty;
+            sb.AppendLine(ProcessTags(typePrompt.specialGuardrails));
+        }
+        else
+        {
+            Debug.LogWarning($"[NPCChatManager] {profile.npcType} 타입에 해당하는 NpcTypePrompt를 찾지 못했습니다.");
         }
 
-        // 일차에 따라 메모지 내용 가져옴
-        List<MemoData> memoDataList = DataManager.instance.staticData.memoDataList;
+        return sb.ToString();
+    }
+
+    /* NPC의 기본적인 정보를 정의하는 프롬프트 생성 */
+    private string MakeBasicInfoPrompt()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("<NPC 기본 정보>");
+        sb.AppendLine($"이름: {profile.name}");
+        sb.AppendLine($"종족: {profile.race}");
+        sb.AppendLine($"직책/지위: {profile.position}");
+        sb.AppendLine($"출입 목적: {profile.purpose}");
+        sb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
+        
+        return sb.ToString();
+    }
+
+    /* 종족별 특징 및 정보에 관한 프롬프트 생성 */
+    private string MakeRaceInfoPrompt()
+    {
+        StringBuilder sb = new StringBuilder();
+        
+        RacePrompt racePrompt = racePrompts.FirstOrDefault(x => x.raceType == profile.raceType);
+        if (racePrompt != null)
+        {
+            sb.AppendLine(ProcessTags(racePrompt.generalInfoFormat));
+            string raceInfo = profile.isPass ? racePrompt.npcInfoFormat : racePrompt.fakeNpcInfoFormat;
+            sb.AppendLine(ProcessTags(raceInfo));
+        }
+        else
+        {
+            Debug.LogWarning($"[NPCChatManager] {profile.raceType} 종족에 해당하는 RacePrompt를 찾지 못했습니다.");
+        }
+
+        return sb.ToString();
+    }
+
+    /* 태그 치환 처리 */
+    private string ProcessTags(string template)
+    {
+        if (string.IsNullOrEmpty(template)) return string.Empty;
+
+        return template
+            .Replace("{Name}", profile.name)
+            .Replace("{Race}", profile.race)
+            .Replace("{Position}", profile.position)
+            .Replace("{Purpose}", profile.purpose)
+            .Replace("{IsFake}", profile.isPass ? "True" : "False");
+    }
+
+    /* 일차마다 바뀌는 정보에 대한 프롬프트 생성 */
+    private string MakeDailyInfoPrompt()
+    {
         // 오늘 일자
         int todayDate = DataManager.instance.sessionData.DayState;
 
-        // 가져온 메모지 내용을 프롬프트에 추가
-        StringBuilder sb = new StringBuilder();
-        sb.AppendLine($"{prompt.dailyInfoNoticePrompt}");
+        // 오늘 일자에 맞는 DailyMemoPrompt 로드
+        string memoName = $"{todayDate:D2}_Memo";
+        DailyMemoPrompt dailyMemoPrompt = Resources.Load<DailyMemoPrompt>($"Data/Prompt/Memo/{memoName}");
 
-        int i = 1;
-        // 오늘 일자에 해당하는 메모지 내용 추가
-        foreach (var memo in memoDataList)
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine(commonPrompt.dailyInfoNoticePrompt);
+
+        if (dailyMemoPrompt != null)
         {
-            if (memo.dayObtained == todayDate && memo.isPrompt)
-            {
-                sb.AppendLine($"{i}. {memo.memoContent}");
-                i++;
-            }
+            sb.AppendLine(dailyMemoPrompt.memoDescription);
+            
+            // 통과 가능 여부(isPass)에 따라 실제 정보와 가짜 정보를 분리하여 제공
+            string memoContent = profile.isPass ? dailyMemoPrompt.realMemoContent : dailyMemoPrompt.fakeMemoContent;
+            sb.AppendLine(memoContent);
         }
+        else
+        {
+            Debug.LogWarning($"[NPCChatManager] Data/Prompt/Memo/{memoName} 경로의 메모 프롬프트를 찾을 수 없습니다.");
+        }
+
         return sb.ToString();
     }
 
     /* 감정 상태에 관한 프롬프트 생성  */
-    private string MakeEmotionPrompt(PromptText prompt)
+    private string MakeEmotionPrompt()
     {
-        if (prompt == null)
-        {
-            Debug.LogError("PromptText 데이터가 연결되지 않았습니다!");
-            return string.Empty;
-        }
-
         StringBuilder sb = new StringBuilder();
         sb.AppendLine($"<능력치>");
 
         #region 지능 상태
-        // 지능 수치에 따른 prompt 적용 (작은 수치부터 검사)
-        string intelligenceText = "지능 상태를 알 수 없음."; // 기본값
-        foreach (var stat in prompt.intelligencePrompts)
+        string intelligenceText = "지능 상태를 알 수 없음."; 
+        foreach (var stat in commonPrompt.intelligencePrompts)
         {
-            if (profile.intelligence <= stat.threshold)
+            if (profile.intelligence == stat.level)
             {
                 intelligenceText = stat.promptText;
-                break; // 조건을 만족하는 첫 번째 항목을 찾으면 반복문 종료
+                break; 
             }
         }
         sb.AppendLine($"지능:{intelligenceText}");
         #endregion
 
         #region 압박감 상태
-        float stressRatio = 0f; // 비율을 저장할 float 변수 초기화
-        // 나누는 값이 0이 아닌지 확인
-        if (currentEmotion.stressThreshold > 0)
-            // 정수 값을 float으로 형변환하여 소수점 계산 수행
-            stressRatio = (currentEmotion.stressThreshold / (float)profile.stress) * 100; // 비율을 백분율로 변환
+        float stressRatio = 0f; 
+        if (profile.maxStress > 0)
+            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100;
 
-        Debug.Log($"[NPCInteraction] 현재 스트레스 수치: {profile.stress}, 스트레스 임계값: {currentEmotion.stressThreshold}, 스트레스 비율: {stressRatio}%");
-        
-        // 압박감 비율에 따른 prompt 적용 (높은 비율부터 검사)
-        string stressText = "압박감 상태를 알 수 없음."; // 기본값
-        foreach (var stat in prompt.stressPrompts)
+        string stressText = "압박감 상태를 알 수 없음."; 
+        foreach (var stat in commonPrompt.stressPrompts)
         {
             if (stressRatio >= stat.threshold)
             {
                 stressText = stat.promptText;
-                currentEmotion.EmotionType = stat.emotionType;
-                break; // 조건을 만족하는 가장 높은 비율을 찾으면 반복문 종료
+                break; 
             }
         }
         sb.AppendLine($"압박감:{stressText}");
@@ -277,7 +389,7 @@ public class NPCInteraction : MonoBehaviour
 
         return sb.ToString();
     }
-
+    
     // 현재 NPC의 스트레스 수치를 변화 시키는 메소드
     public void IncreaseStressThreshold(int amount)
     {
@@ -290,7 +402,29 @@ public class NPCInteraction : MonoBehaviour
         // 0~100 범위로 값을 제한
         currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
 
-        // 감정 변화 이벤트도 호출
+        // 감정 상태 업데이트 및 이벤트 호출
+        UpdateEmotionType();
+    }
+
+    /* 감정 상태를 갱신하는 메서드 */
+    private void UpdateEmotionType()
+    {
+        if (profile == null || commonPrompt == null || currentEmotion == null) return;
+
+        float stressRatio = 0f;
+        if (profile.maxStress > 0)
+            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100;
+
+        foreach (var stat in commonPrompt.stressPrompts)
+        {
+            if (stressRatio >= stat.threshold)
+            {
+                currentEmotion.EmotionType = stat.emotionType;
+                break;
+            }
+        }
+
+        // 감정 변화 이벤트 호출
         currentEmotion.OnEmotionChanged?.Invoke();
     }
 }

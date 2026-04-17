@@ -14,10 +14,10 @@ public class CutData
     public string scriptText;     
     
     public AudioClip voiceSound;  
-    public float typingSpeed = 0.05f; 
+    public float typingSpeed = 0.05f;
 }
 
-public class CutscenePlayer : MonoBehaviour
+public class CutscenePlayer : DataConector, IPanelBase
 {
     [Header("UI References")]
     public Image imgCutView;
@@ -167,7 +167,7 @@ public class CutscenePlayer : MonoBehaviour
         // 이미 마지막 컷이거나 그 이상을 넘어간 상태라면 (== 를 >= 로 변경)
         if (currentCutIndex >= cuts.Count - 1)
         {
-            if (isTyping) 
+            if (isTyping)
             {
                 StopCoroutine(typingCoroutine);
                 if (txtScript != null) txtScript.text = cuts[currentCutIndex].scriptText;
@@ -192,9 +192,13 @@ public class CutscenePlayer : MonoBehaviour
         // 씬 이동을 시도하는 즉시 상태를 잠금  
         isEnding = true; 
 
-        if (!string.IsNullOrEmpty(nextSceneName))
+        if (!string.IsNullOrEmpty(nextSceneName) && nextSceneName == "GameScene")
         {
-            SceneManager.LoadScene(nextSceneName, LoadSceneMode.Single);
+            DataConector.RequestLoadGame();
+        }
+        else if (!string.IsNullOrEmpty(nextSceneName) && nextSceneName == "EndScene")
+        {
+            DataConector.RequestLoadEnd();
         }
         else
         {

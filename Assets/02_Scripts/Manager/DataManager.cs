@@ -9,7 +9,7 @@ using System.IO;
 
 public class DataManager : MonoBehaviour
 {
-    #region Singleton
+    #region Singleton & Objects
     /* 인스턴스화 */
     private static DataManager _instance;
     public static DataManager instance
@@ -98,108 +98,191 @@ public class DataManager : MonoBehaviour
             return;
         }
 
+        // 모든 데이터 객체 초기화
+        sessionData = new SessionData();
+        saveData = new SaveData();
+        staticData = new StaticData();
+
+        // 정적 데이터 초기화
+        staticData.LoadItemData();
+        staticData.LoadMemoData();
+        staticData.LoadMenualData();
+
         // OS별 저장 경로에 저장 파일 경로 설정
         saveFilePath = Path.Combine(Application.persistentDataPath, saveFileName);
-        LoadItemData();
-        LoadMemoData();
-        LoadMenualData();
     }
 
-    public void InitializeSessionData()
+    #region Data Events
+    private void OnEnable()
     {
+        // 데이터 전달 이벤트
+        DataConector.GetSessionDataRequested += GetSessionData; // 세션 데이터 요청 이벤트
+        DataConector.GetStaticDataRequested += GetStaticData;   // 고정 데이터 요청 이벤트
+        DataConector.GetSaveDataRequested += GetSaveData;       // 세이브 데이터 요청 이벤트
+        DataConector.HasSaveDataRequested += HasSaveData;       // 세이브 데이터 존재 여부 요청 이벤트
+        DataConector.OnResetGameRequested += ClearSaveData;     // 게임 데이터 초기화 이벤트
+        IPopupBase.OnResetGameRequested += StartNewGame;        // 팝업을 통한 게임 리셋 요청
+    }
+
+    private void OnDisable()
+    {
+        DataConector.GetSessionDataRequested -= GetSessionData;
+        DataConector.GetStaticDataRequested -= GetStaticData;
+        DataConector.GetSaveDataRequested -= GetSaveData;
+        DataConector.HasSaveDataRequested -= HasSaveData;
+        DataConector.OnResetGameRequested -= ClearSaveData;
+        IPopupBase.OnResetGameRequested -= StartNewGame;
+    }
+    
+    private SessionData GetSessionData() { return sessionData; }
+    private StaticData GetStaticData() { return staticData; }
+    private SaveData GetSaveData() { return saveData; }
+    #endregion
+
+    /* 세이브 데이터 초기화*/
+    private void ClearSaveData()
+    {   
+        // 생성과 함께 초기화 됨 (생성자)
+        saveData = new SaveData();
+    }
+
+    /* 세션 데이터 초기화 */
+    public void ClearSessionData()
+    {
+        // 생성과 함께 초기화 됨 (생성자)
         sessionData = new SessionData();
     }
 
-    /* 게임 데이터 저장 */
-    public void SaveGame()
+    /* 세이브 파일 존재 여부 확인 */
+    public bool HasSaveData()
     {
-        string jsonData = JsonUtility.ToJson(saveData);
-        File.WriteAllText(saveFilePath, jsonData);
-        Debug.Log($"게임이 저장되었습니다. 저장 경로: {saveFilePath}");
+        return File.Exists(saveFilePath);
     }
 
-    /* 게임 데이터 로드 */
-    public void LoadGame()
+    /* 저장 파일 삭제 */
+    public void ClearSaveFile()
     {
-        if (File.Exists(saveFilePath))
+        if (HasSaveData())
+        {
+            File.Delete(saveFilePath);
+            //Debug.Log($"저장 파일이 삭제되었습니다. 저장 경로: {saveFilePath}");
+        }
+        else
+        {
+            //Debug.LogWarning($"삭제할 저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
+        }
+    }
+
+    /* 새로운 게임 시작: 저장 파일과 세이브 데이터 객체를 초기화 하고 새로운 세이브 데이터 생성 */
+    public void StartNewGame()
+    {
+        ClearSaveFile();            // 저장 파일 삭제
+        ClearSaveData();            // 메모리 상의 저장 데이터 초기화
+        ClearSessionData();         // 메모리 상의 세션 데이터 초기화
+
+        SaveData();                 // 초기화된 세이브 데이터를 파일로 저장
+        //Debug.Log("새로운 게임이 시작되었습니다. 저장 데이터와 세션 데이터가 초기화되었습니다.");
+    }
+
+    /* 게임 데이터 저장: 현재 세션 데이터를 세움 데이터에 반영 후 파일로 저장 */
+    public void SaveData()
+    {
+        // 저장 전에 최신 세션 데이터를 반영
+        SyncSaveWithSession();
+
+        string jsonData = JsonUtility.ToJson(saveData);
+        File.WriteAllText(saveFilePath, jsonData);
+    }
+
+    /* 게임 데이터 로드: 파일에서 데이터를 읽어와 세션 데이터에 즉시 반영 */
+    public bool LoadData()
+    {
+        if (HasSaveData())
         {
             // 저장 파일이 존재하면 json 데이터를 로드
             string jsonData = File.ReadAllText(saveFilePath);
-            // json 데이터를 세션 데이터로 변환하여 저장
+            // json 데이터를 데이터 객체로 변환하여 저장
             saveData = JsonUtility.FromJson<SaveData>(jsonData);
-            Debug.Log($"게임이 로드되었습니다. 저장 경로: {saveFilePath}");
+            
+            // 로드 직후 세션 데이터에 반영
+            SyncSessionWithSave();
+            return true;
         }
         else
         {
             Debug.LogWarning($"저장 파일이 존재하지 않습니다. 저장 경로: {saveFilePath}");
+            return false;
         }
     }
 
-    /* 아이템 데이터 로드 */
-    private void LoadItemData()
+    /* 저장 데이터를 세션 데이터로 동기화 */
+    private void SyncSessionWithSave()
     {
-        staticData.itemDataList.Clear();
+        // 어트리뷰트 기반 매핑 자동화
+        AutoSyncData(saveData, sessionData, false);
 
-        var itemData = Resources.LoadAll<ItemData>("Data/Item");
-
-        if(itemData != null)
+        // 아이템 이름을 통해 ScriptableObject 다시 매핑
+        for (int i = 0; i < saveData.playerItemNames.Count; i++)
         {
-            foreach (var item in itemData)
+            if (i < sessionData.maxInventorySize)
             {
-                staticData.itemDataList.Add(item);
-                //Debug.Log($"아이템 데이터 {item.name}이(가) 로드되었습니다.");
+                ItemData item = staticData.GetItemDataByName(saveData.playerItemNames[i]);
+                sessionData.playerItems[i] = item;
             }
         }
-        else
+        //Debug.Log("Save -> Session 데이터 동기화 완료");
+    }
+
+    /* 세션 데이터를 저장 데이터로 동기화 */
+    private void SyncSaveWithSession()
+    {
+        // 어트리뷰트 기반 매핑 자동화
+        AutoSyncData(sessionData, saveData, true);
+
+        // 아이템 이름을 리스트로 변환하여 저장
+        saveData.playerItemNames.Clear();
+        foreach (var item in sessionData.playerItems)
         {
-            //Debug.LogError("아이템 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
+            if (item != null)
+                saveData.playerItemNames.Add(item.name);
         }
+        //Debug.Log("Session -> Save 데이터 동기화 완료");
     }
 
-    /* 아이템 이름으로 검색 */
-    public ItemData GetItemDataByName(string itemName)
+    /* DataSyncAttribute가 부여된 필드들을 자동으로 동기화하는 헬퍼 함수 */
+    private void AutoSyncData<T1, T2>(T1 source, T2 target, bool isSaving)
     {
-        return staticData.itemDataList.Find(item => item.name == itemName);
-    }
+        var sessionType = isSaving ? typeof(T1) : typeof(T2);
+        var saveType = isSaving ? typeof(T2) : typeof(T1);
 
-    /* 메모 데이터 로드 */
-    private void LoadMemoData()
-    {
-        // 기존 데이터 초기화
-        staticData.memoDataList.Clear();
-        // Resources 폴더에서 메모 데이터 로드
-        var memoData = Resources.LoadAll<MemoData>("Data/Memo");
-
-        if(memoData != null)
+        foreach (var sessionField in sessionType.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
         {
-            foreach (var memo in memoData)
+            var attribute = (DataSyncAttribute)System.Attribute.GetCustomAttribute(sessionField, typeof(DataSyncAttribute));
+            if (attribute != null)
             {
-                staticData.memoDataList.Add(memo);
-                //Debug.Log($"메모 데이터 {memo.name}이(가) 로드되었습니다.");
+                var saveField = saveType.GetField(attribute.TargetFieldName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                if (saveField != null)
+                {
+                    if (isSaving) // Session -> Save
+                    {
+                        var sessionValue = sessionField.GetValue(source);
+                        if (attribute.AccumulateOnSave && saveField.FieldType == typeof(int) && sessionField.FieldType == typeof(int))
+                        {
+                            int saveValue = (int)saveField.GetValue(target);
+                            saveField.SetValue(target, saveValue + (int)sessionValue);
+                        }
+                        else
+                        {
+                            saveField.SetValue(target, sessionValue);
+                        }
+                    }
+                    else // Save -> Session
+                    {
+                        if (attribute.LoadToSession)
+                            sessionField.SetValue(target, saveField.GetValue(source));
+                    }
+                }
             }
-        }
-        else
-        {
-            //Debug.LogError("메모 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
-        }
-    }
-
-    /* 메뉴얼 데이터 로드 */
-    private void LoadMenualData()
-    {
-        // 기존 데이터 초기화
-        staticData.menualData = null;
-        // Resources 폴더에서 메뉴얼 데이터 로드
-        var menualData = Resources.Load<MenualData>("Data/Menual/00_Menual");
-
-        if(menualData != null)
-        {
-            staticData.menualData = menualData;
-            //Debug.Log($"메뉴얼 데이터 {menualData.menualContent.Length}개가 로드되었습니다.");
-        }
-        else
-        {
-            //Debug.LogError("메뉴얼 데이터를 로드할 수 없습니다. 경로를 확인해주세요.");
         }
     }
 }

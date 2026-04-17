@@ -34,6 +34,17 @@ public class ItemManager : MonoBehaviour
     {
     }
 
+    public void initialize()
+    {
+        itemTableUI = FindFirstObjectByType<ItemTableUI>();
+        shopUIManager = FindFirstObjectByType<ShopUIManager>();
+        
+        ShopUIManager.OnItemPurchased -= AddItem;
+        ShopUIManager.OnItemPurchased += AddItem;
+        ItemTableUI.OnItemClickedEvent -= UseItem;
+        ItemTableUI.OnItemClickedEvent += UseItem;
+    }
+
     /* 아이템 추가 */
     public void AddItem(ItemData newItem)
     {
@@ -89,10 +100,12 @@ public class ItemManager : MonoBehaviour
                 npcInteraction.IncreaseStressThreshold(item.effectValue);
                 break;
             case ItemEffectType.RevealTruth:
-                Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isFake: {DataManager.instance.sessionData.nowNpcInfo.isFake}");
+                Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isPass: {DataManager.instance.sessionData.nowNpcInfo.isPass}");
                 break;
             case ItemEffectType.AddWorkTime:
-                DataManager.instance.sessionData.maxNpcNum += item.effectValue; // 아이템 효과만큼 최대 NPC 수 증가
+                // 아이템 효과만큼 마족/인간 1:1 확률로 보너스 NPC를 추가
+                for (int i = 0; i < item.effectValue; i++)
+                    LoadCharacterData.instance.AddBonusNpc(DataManager.instance.sessionData);
                 break;
             default:
                 Debug.LogWarning("알 수 없는 아이템 효과입니다.");

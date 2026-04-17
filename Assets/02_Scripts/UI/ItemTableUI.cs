@@ -56,9 +56,7 @@ public class ItemTableUI : MonoBehaviour
 
     private void UpdateUI()
     {
-        // 셔셴 데이터에서 플레이어가 보유한 아이템 리스트 가져오기
-        List<ItemData> items = DataManager.instance.sessionData.playerItems;
-        Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Count}");
+        //Debug.Log($"현재 플레이어가 보유한 아이템 수: {items.Length}");
         // 아이템 슬롯 UI 업데이트 로직 구현
         for (int i = 0; i < itemSlots.Length; i++)
         {
@@ -66,6 +64,7 @@ public class ItemTableUI : MonoBehaviour
             {
                 // 아이템이 존재하는 경우 슬롯에 아이템 정보 표시
                 itemSlots[i].GetComponent<Image>().sprite = items[i].image;
+                itemSlots[i].GetComponent<Image>().SetNativeSize();
                 itemSlots[i].gameObject.SetActive(true);
             }
             else

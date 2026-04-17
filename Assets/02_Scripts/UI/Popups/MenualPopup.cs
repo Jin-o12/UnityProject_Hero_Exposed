@@ -34,7 +34,7 @@ public class MenualPopup : MonoBehaviour
         nextButton.onClick.AddListener(OnClickNext);    // 오른쪽 페이지 넘기기
 
         // 초기 페이지 설정
-        InitPagesText();
+        InitPagesText(GetStaticData()?.menualData);
     }
 
     private void InitPagesText()

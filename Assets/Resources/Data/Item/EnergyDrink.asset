@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: EnergyDrink
   m_EditorClassIdentifier: 
   itemName: "\uC5D0\uB108\uC9C0 \uB4DC\uB9C1\uD06C"
-  description: "\uBC29\uBB38\uC790\uB97C \uD55C\uBA85 \uB354 \uBC1B\uC744 \uC218
-    \uC788\uB2E4"
-  icon: {fileID: 21300000, guid: 5ae8bf238c846314a89498ee85ab1308, type: 3}
-  image: {fileID: 21300000, guid: 5ae8bf238c846314a89498ee85ab1308, type: 3}
-  price: 10
+  description: "\uC0AC\uC6A9 \uC2DC \uB300\uC0C1 \uBA74\uB2F4\uC790 \uC2EC\uBB38
+    \uD134 2\uD68C \uC99D\uAC00"
+  icon: {fileID: 21300000, guid: 35fc39018a573ae4e80ae4f02b5356c6, type: 3}
+  image: {fileID: 21300000, guid: c109c656a06087d449fb273ee4ce833a, type: 3}
+  price: 150
   effectValue: 1
   effects: 2

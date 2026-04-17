@@ -7,7 +7,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.U2D;
 
 public class GameManager : MonoBehaviour
 {
@@ -24,20 +24,20 @@ public class GameManager : MonoBehaviour
             return _instance;
         }
     }
+
+    [Header("Components")]
+    [SerializeField] private NPCChatManager npcChatManager;
+    [SerializeField] private GameUIController gameUIController;
     
     [Header("Scenes Load")]
     [SerializeField] private string gameScene;
 
-    NPCInteraction npcInteraction;    // NPC와의 상호작용을 관리하는 스크립트
-    ChatUIManager chatUIManager;      // 채팅창 UI를 관리하는 스크립트
+    [Header("Game Data")]
+    private SessionData sessionData;    // 세션 데이터 주소 참조
+    private StaticData staticData;      // 정적 데이터 주소 참조
+    public GameState currentGameState;   // 현재 게임 상태
 
-    private SessionData sessionData;    // 세션 데이터
-    private int addMoney;               // 정답 시 추가되는 점수 임의값
-
-    public System.Action OnNPCChanged;  // NPC가 변경될 때 호출되는 이벤트
-
-    private KeyCode openShopKey = KeyCode.Tab;        // 상점 UI를 열기 위한 키
-    private KeyCode openSettingKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
+    private KeyCode openPauseKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
 
     private void Awake()
     {
@@ -56,61 +56,69 @@ public class GameManager : MonoBehaviour
 
     private void OnEnable()
     {
-        SceneManager.sceneLoaded += OnSceneLoaded;
+        DataConector.OnGameStateRequested += GetGameState;
     }
 
     private void OnDisable()
     {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
+        DataConector.OnGameStateRequested -= GetGameState;
     }
+
+    private GameState GetGameState() { return currentGameState; }
 
     private void Start()
     {
-        if(sessionData==null)
-            this.sessionData = DataManager.instance.sessionData;
-        addMoney = 10; // 정답 시 추가되는 점수 임의값
-    }
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (scene.name == gameScene)
+#if UNITY_EDITOR
+        // [에디터 전용] GameScene을 직접 실행했을 때 자체 초기화 수행
+        // LoadingManager를 통한 정상 플로우가 완료된 경우에는 스킵
+        if (SceneManager.GetActiveScene().name == "GameScene" && !LoadingManager.InitializedViaManager)
         {
-            // Time.timeScale 원상복구 (게임오버 시 0으로 설정되었을 수 있음)
-            Time.timeScale = 1f;
+            DataManager.instance.ClearSessionData();
+            if (DataManager.instance.HasSaveData())
+                DataManager.instance.LoadData();
+
+            // NPC 목록 초기화
+            SessionData session = DataManager.instance.sessionData;
+            LoadCharacterData.instance.InitializeNpcList(session, session.DayState);
+
             initializeStage();
+            UIManager.instance.InitGameUIManager();
         }
+#endif
     }
 
     /* 스테이지 시작 시 초기화 작업 */
     public void initializeStage()
     {
-        // 세션 데이터 초기화
-        DataManager.instance.InitializeSessionData();
+        // 씬이 로드될 때마다 필요한 컴포넌트들을 찾아 초기화
+        npcChatManager = FindFirstObjectByType<NPCChatManager>();
+        gameUIController = FindFirstObjectByType<GameUIController>();
 
-        this.sessionData = DataManager.instance.sessionData;
+        // 씬 로드시 이벤트 다시 연결
+        GameUIController.OnDecideResult -= DecisionResult;
+        GameUIController.OnDecideResult += DecisionResult;
 
-        // 인물 리스트 초기화
-        sessionData.npcList.Clear();
+        // SessionData 주소 참조
+        sessionData = DataManager.instance.sessionData;
+        staticData = DataManager.instance.staticData;
 
-        // 파라미터 초기화
-        sessionData.nowNpcIdx = 0;      // 현재 NPC 인덱스
-        sessionData.playerMoney = 1000;          // 현재 자금
+        // 현재 NPC 할당 정보 초기화 (null로 갱쳐두어야 Playing 전환 후 CheckNPCHere가 첫 NPC를 정상 등장시킴)
+        sessionData.nowNpcIdx = 0;
+        sessionData.nowNpcInfo = null;
 
-        // 임의로 전체 인원 지정 (추후 변경)
-        sessionData.maxNpcNum = 5;
-
-        for(int i=0 ; i<sessionData.maxNpcNum ; i++)
-        {
-            sessionData.npcList.Add(LoadCharacterData.instance.GenerateRandomCharacter());
-            //Debug.Log($"{sessionData.npcList[i].idCard.name}의 데이터가 등록되었습니다.");
-        }
-        CheckNPCHere();
+        // 인트로 모드로 기본 설정
+        currentGameState = GameState.Intro;
     }
 
     public void Update()
     {
-        CheckNPCHere();
-        OnPressUIPopupKey();
+        // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
+        if(currentGameState == GameState.Playing)
+            CheckNPCHere();
+        
+        // UI 팝업 키 입력은 연출 재생 시를 제외하면 언제나 체크 가능
+        if(currentGameState != GameState.Finishing)
+            OnPressUIPopupKey();
     }
 
     /* 게임 진행 상태를 계속 관리 및 체크: 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작 */
@@ -120,62 +128,156 @@ public class GameManager : MonoBehaviour
         if(sessionData.nowNpcInfo == null && sessionData.nowNpcIdx < sessionData.npcList.Count)
         {
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
-            OnNPCChanged?.Invoke();
-        }
-
-        // 현재 대화하고 있는 NPC가 존재하지 않고, 목표 인원 수가 대기열 최대 인원 수보다 적다면 새로운 NPC 추가
-        if(sessionData.nowNpcInfo == null && sessionData.npcList.Count < sessionData.maxNpcNum)
-        {
-            CharacterData newChar = LoadCharacterData.instance.GenerateRandomCharacter();
-            sessionData.npcList.Add(newChar);
-            Debug.Log($"{newChar.idCard.name}의 데이터가 등록되었습니다.");
+            // NPC UI 정보 업데이트
+            UIManager.instance.UpdateNPCUI();
+            // 다음 NPC 입장 연출
+            StartCoroutine(NpcWalkInAnimation());
         }
     }
 
     /* UI 팝업 키 입력 처리 */
     private void OnPressUIPopupKey()
     {
-        if (Input.GetKeyDown(openSettingKey))
+        // 설정 팝업 (Esc)
+        if (Input.GetKeyDown(openPauseKey))
         {
-            UIManager.instance.ShowPopup(UIType.Settings);
-        }
-        if (Input.GetKeyDown(openShopKey))
-        {
-            UIManager.instance.ShowPopup(UIType.Shop);
+            UIManager.instance.ShowPopup(UIType.Pause);
         }
     }
 
     /* 결과 선택에 대해 pass는 true, eject는 false로 받아 정답 유무를 계산 */
     public void DecisionResult(bool _answer)
     {
-        CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
-        //Debug.Log($"your answer is {_answer}, he(her) was fake?: {nowChar.isFake}");
-        if((_answer && !nowChar.isFake)||(!_answer && nowChar.isFake))
-        {
-            sessionData.playerMoney += addMoney;
-            Debug.Log($"Add {addMoney} Money, Now Money is {sessionData.playerMoney}");
-        }
-        else
-        {
-            sessionData.playerMoney -= addMoney;
-            Debug.Log($"Subtract {addMoney} Money, Now Money is {sessionData.playerMoney}");
-        }
+        // 현재 게임 상태가 Playing이 아니면 (대화 중, 연출 중 등) 입력을 완전히 무시
+        if (currentGameState != GameState.Playing) return;
 
+        // 연출 중 중복 입력 방지
+        currentGameState = GameState.Finishing;
+        StartCoroutine(DecisionResultProcess(_answer));
+    }
+
+    /* 결과 처리 전체 흐름을 순서대로 실행하는 코루틴 */
+    private IEnumerator DecisionResultProcess(bool _answer)
+    {
+        // 1. 도장 애니메이션 완료까지 대기
+        yield return StartCoroutine(StampAnimation(_answer));
+
+        // 2. 추가 연출 (필요 시 이 자리에 추가)
+        yield return StartCoroutine(NpcReplaceAnimation());
+
+        // 3. 모든 연출 완료 후 데이터 처리
+        CalculateTrustPoint(_answer);
+
+        // 다음 NPC로 이동 준비
         sessionData.nowNpcInfo = null;
         sessionData.nowNpcIdx++;
 
-        // 게임 종료 시
-        if(sessionData.nowNpcIdx>=sessionData.maxNpcNum)
+        // 게임 상태 복구 후 종료 여부 확인
+        currentGameState = GameState.Playing;
+        CheckNpcExist();
+    }
+
+    /* 정답 여부에 따라 신뢰도를 계산 */
+    public void CalculateTrustPoint(bool _answer)
+    {
+        int _addMoney = staticData.addMoney;
+        CharacterData nowChar = sessionData.npcList[sessionData.nowNpcIdx];
+
+        switch (nowChar.npcType)
         {
-            Debug.Log($"The Game is Over");
-            CalculateResult();
+            case IdentityTypes.T_DEMON:
+                // Pass를 선택했을 시 보상, 그렇지 않으면 패널티
+                sessionData.playerMoney += _answer ? _addMoney : (-1*_addMoney);
+                sessionData.heroCaught += _answer ? 1 : 0;
+                sessionData.trustPoint += _answer ? staticData.addTrustPoint : -staticData.addTrustPoint;
+                break;
+            case IdentityTypes.T_HUMAN:
+                // Eject를 선택했을 시 보상, 그렇지 않으면 패널티
+                sessionData.playerMoney += !_answer ? _addMoney : (-1*_addMoney);
+                sessionData.heroCaught += !_answer ? 1 : 0;
+                sessionData.trustPoint += !_answer ? staticData.addTrustPoint : -staticData.addTrustPoint;
+                break;
+            case IdentityTypes.T_INSPECTOR:
+                // Pass를 선택했을 시 큰 패널티, Eject를 선택했을 시 큰 이득
+                sessionData.playerMoney += _answer ? (-1 * staticData.addMoney_Inspector): staticData.addMoney_Inspector;
+                sessionData.penaltyMoney += _answer ? (-1 * staticData.addMoney_Inspector): 0;
+                sessionData.trustPoint += _answer ? -staticData.addTrustPoint_Inspector: staticData.addTrustPoint_Inspector;
+                break;
+            case IdentityTypes.T_SMUGGLER:
+                // Eject를 선택했을 시 보상, Pass를 선택했을 시 큰 금전적 보상과 큰 신뢰도 하락
+                sessionData.playerMoney += _answer ? staticData.addMoney_Smuggler : (-1 * _addMoney);
+                sessionData.slushFund += _answer ? staticData.addMoney_Smuggler : 0;
+                sessionData.trustPoint += _answer ? -staticData.addTrustPoint_Smuggler : staticData.addTrustPoint_Smuggler;
+                break;
+            default:
+                Debug.LogWarning("알 수 없는 NPC 유형입니다.");
+                break;
+        }
+
+        Debug.Log($"nowChar.isPass: {nowChar.isPass}, 선택한 정답: {_answer}");
+        Debug.Log($"현재 자금: {sessionData.playerMoney}, 신뢰 점수: {sessionData.trustPoint}");
+    }
+
+    /* 결과 선택 시 도장 애니메이션 코루틴 */
+    private IEnumerator StampAnimation(bool _answer)
+    {
+        // UI를 더미 상태로 띄움
+        UIManager.instance.ShowPopup(UIType.Permit);
+        yield return new WaitForSeconds(1.0f);
+        // 도장을 찍음
+        VFXEvents.OnPlayStamp?.Invoke(_answer);
+        yield return new WaitForSeconds(1.0f);
+        // 팝업을 닫음
+        UIManager.instance.ClosePopup();
+        yield return new WaitForSeconds(0.5f);
+        if(!_answer)
+        {
+            VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
+            VFXEvents.OnPlayBulkhead?.Invoke();
+            yield return new WaitForSeconds(1.0f);
+        }
+        // NPC 퇴장 연출
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
+        yield return new WaitForSeconds(1.0f);
+        
+    }
+
+    private IEnumerator NpcWalkInAnimation()
+    {
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
+        yield return new WaitForSeconds(2.0f);
+    }
+
+    private IEnumerator NpcReplaceAnimation()
+    {
+        //Debug.Log("NpcReplaceAnimation");
+        yield return new WaitForSeconds(2.0f);
+    }
+
+    /* 모든 NPC가 처리 되었는지 검사 */
+    public void CheckNpcExist()
+    {
+        // 게임 종료 시 (모든 NPC 검사 완료)
+        if (sessionData.nowNpcIdx >= sessionData.maxNpcNum)
+        {
+            // 아웃트로 상태로 변경
+            currentGameState = GameState.Outro;
+            
+            // 마지막 NPC 대화 종료 후 채팅창 초기화
+            UIManager.instance.ClearChat();
+            UIManager.instance.SetSuperiorDialogue();
             return;
         }
     }
 
     /* 게임 종료시 정산 */
-    private void CalculateResult()
+    public void CalculateResult()
     {
         SceneController.instance.SettlementSceneLoad();
+    }
+
+    public void ChangeGameState(GameState newState)
+    {
+        currentGameState = newState;
     }
 }

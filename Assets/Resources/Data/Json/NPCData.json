@@ -1,0 +1,202 @@
+{
+    "NpcPool": [
+        {
+            "RaceID": "R_ORC",
+            "RaceName": "오크",
+            "RaceImage": "Data/Character/Orc",
+            "IdCardImage": "Sprites/Orc_IDCard",
+            "Prefix": [
+                "기름때",
+                "붉은 송곳니",
+                "땀내 나는",
+                "무쇠 주먹",
+                "애꾸눈"
+            ],
+            "Name": [
+                "그락",
+                "취타",
+                "타르",
+                "모라쉬",
+                "크로가"
+            ],
+            "intelligenceLevel": 2,
+            "maxStress": 100,
+            "position": [
+                {
+                    "PosName": "사설관리팀 현장 용역",
+                    "PurposePool": [
+                        "외벽 노후 부위 시멘트 덧칠 및 보강 작업",
+                        "1층 로비 조경용 식인 식물 특수 영양제 투여",
+                        "지하 저수조 슬라임 증식 억제제 살포 및 청소",
+                        "본관 마력 배관 누수 부위 압착 정비"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_GHOUL",
+            "RaceName": "구울",
+            "RaceImage": "Data/Character/Ghoul",
+            "IdCardImage": "Sprites/Ghoul_IDCard",
+            "Prefix": [
+                "부패한",
+                "질척이는",
+                "악취 나는",
+                "허기진",
+                "무덤 파는"
+            ],
+            "Name": [
+                "척",
+                "툰",
+                "무울",
+                "팩",
+                "칼"
+            ],
+            "intelligenceLevel": 1,
+            "maxStress": 100,
+            "position": [
+                {
+                    "PosName": "시설관리팀 단순 잡부",
+                    "PurposePool": [
+                        "정비용 벽돌 및 자재 현장 운반 보조",
+                        "오염된 시멘트 교반통 세척",
+                        "현장 폐기물 분리수거 및 소각장 상차 작업",
+                        "오크 반장 전용 독초 연초 및 소모품 심부름"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_GOBLIN",
+            "RaceName": "고블린",
+            "RaceImage": "Data/Character/Goblin",
+            "IdCardImage": "Sprites/Goblin_IDCard",
+            "Prefix": [
+                "약삭빠른",
+                "구두쇠",
+                "얍삽한",
+                "먼지투성이",
+                "욕심쟁이"
+            ],
+            "Name": [
+                "깁스",
+                "코인",
+                "스닉",
+                "랙스",
+                "부비"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 100,
+            "position": [
+                {
+                    "PosName": "재무회계팀 자금 경리",
+                    "PurposePool": [
+                        "파손된 던전 함정 수리비 영수증 대조 및 승인",
+                        "마왕님 개인 법인카드 한도 초과 사유 소명 보고",
+                        "분기별 마법 시약 재고 실사 및 손실액 계산",
+                        "전 부서 야간 초과 근무 수당 정산 및 지급 심사"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_DARKELF",
+            "RaceName": "다크 엘프",
+            "RaceImage": "Data/Character/DarkElf",
+            "IdCardImage": "Sprites/DarkElf_IDCard",
+            "Prefix": [
+                "신경질적인",
+                "오만한",
+                "날카로운",
+                "심야의",
+                "수면부족"
+            ],
+            "Name": [
+                "카린",
+                "실베르",
+                "아그렐",
+                "벨라",
+                "나이젤"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 100,
+            "position": [
+                {
+                    "PosName": "전략기획팀 브랜드 마케터",
+                    "PurposePool": [
+                        "인간 왕국 내 '마왕물산' 브랜드 인지도 조사 및 트렌드 분석 보고",
+                        "신규 용역 모집을 위한 대외 홍보 캠페인 성과 지표 검토",
+                        "타 기업 대비 사내 브랜딩 경쟁력 분석 및 개선안 보고",
+                        "마왕님 대외 이미지 제고를 위한 가짜 자선 캠페인 홍보 기획서 작성"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_VAMPIRE",
+            "RaceName": "뱀파이어",
+            "RaceImage": "Data/Character/Vampire",
+            "IdCardImage": "Sprites/Vampire_IDCard",
+            "Prefix": [
+                "창백한",
+                "야근하는",
+                "고결한",
+                "피에 굶주린",
+                "적자"
+            ],
+            "Name": [
+                "블라드",
+                "알루카드",
+                "해리건",
+                "밀라",
+                "드미트리"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 100,
+            "position": [
+                {
+                    "PosName": "전략사업팀 야간 정보원",
+                    "PurposePool": [
+                        "인간 왕국 부패 귀족과의 기밀 정보 매입 협상",
+                        "특수 혈액 보급망 신규 계약 체결 및 물량 확보",
+                        "VIP 고객 전용 특수 관(침대) 샘플 야간 검수 및 최종 선정",
+                        "심야 방송 시간대 마왕물산 브랜드 가치 제고를 위한 홍보 기획"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_LICH",
+            "RaceName": "리치",
+            "RaceImage": "Data/Character/Lich",
+            "IdCardImage": "Sprites/Lich_IDCard",
+            "Prefix": [
+                "불멸의",
+                "심연의",
+                "고서의",
+                "룬이 새겨진",
+                "억겁의"
+            ],
+            "Name": [
+                "아즈라엘",
+                "말라카이",
+                "모르딕",
+                "켈자드",
+                "자르"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 100,
+            "position": [
+                {
+                    "PosName": "마력전산팀 시스템 관리자",
+                    "PurposePool": [
+                        "본관 성벽 마력 결계 균열부 정밀 복구 및 강화",
+                        "고대 스크롤 내 잠입한 저주 바이러스 정밀 검출",
+                        "외부 흑마법 공격 포트 스캔 및 비정상 접근 차단",
+                        "전사적 마력 네트워크 부하 분산 및 시스템 최적화"
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -156,14 +156,23 @@ public class SettlementController : MonoBehaviour
 
     private void GenerateSettlementLog()
     {
-        int basePay = 1000; 
-        int bribe = DataManager.instance.sessionData.slushFund; 
-        int currentTrust = DataManager.instance.sessionData.trustPoint;
-        int fine = currentTrust < 0 ? currentTrust * 50 : 0; 
+        // 데이터 불러오기
+        SessionData _sessionData = DataManager.instance.sessionData;
+        StaticData _staticData = DataManager.instance.staticData;
 
-        calculatedTotal = basePay + bribe + fine; 
+        // 기본 급여: 영웅 검거 수 * 검거 당 지급금 
+        int basePay = _sessionData.heroCaught * _staticData.addMoney;
+        // 뇌물 수수 금액
+        int bribe = _sessionData.slushFund;
+        // 벌금: 감사관을 통과시켰을 때 (차후 작업 예정)
+        int fine = 0;
+        // 세금: 매일 고정적으로 차감되는 금액
+        int tax = _staticData.dayTax;
 
-        fullLogText = $"[ 일 일  정 산 ]\n\n기본급 : {basePay:N0} G\n뇌물 수수 : {bribe:N0} G\n벌금 : {fine:N0} G\n--------------------\n최종 잔액 : {calculatedTotal:N0} G";
+        calculatedTotal = basePay + bribe + fine + tax;
+
+        fullLogText = $"[ 일 일  정 산 ]\n\n기본급 : {basePay:N0} G\n뇌물 수수 : {bribe:N0} G\n벌금 : {fine:N0} G\n세금 : {tax:N0} G\n--------------------\n최종 잔액 : {calculatedTotal:N0} G";
+        _sessionData.playerMoney = calculatedTotal;
     }
 
     private IEnumerator TypeSettlementLog()
@@ -205,26 +214,21 @@ public class SettlementController : MonoBehaviour
     private void LeaveWork()
     {
         Debug.Log("퇴근을 선택했습니다. 다음 일자로 넘어갑니다...");
+        /// 세션 데이터 업데이트 ///
+        // 전체 금액 반영
         DataManager.instance.sessionData.playerMoney += calculatedTotal;
+        // 현재 세션의 일차를 업데이트 (다음 날로)
+        DataManager.instance.sessionData.DayState++;
 
-        SaveData saveData = DataManager.instance.saveData;
-        SessionData session = DataManager.instance.sessionData;
-
-        if(saveData.DayState >= DataManager.instance.staticData.normalModeDate) 
+        if (DataManager.instance.sessionData.DayState > DataManager.instance.staticData.normalModeDate) 
         {
             SceneController.instance.EndCutSceneLoad();
             return;
         }
 
-        saveData.TotalMoney += session.playerMoney;
-        saveData.TotalBribe += session.slushFund;
-        saveData.trustPoint += session.trustPoint;
-        saveData.TotalHeroCaught += session.heroCaught;
-        saveData.DayState++; 
-        Debug.Log($"세이브 데이터의 DayState: {saveData.DayState}, 세션 데이터의 DayState: {session.DayState}");
-        DataManager.instance.sessionData.DayState++; 
-
-        DataManager.instance.SaveGame();
-        SceneManager.LoadScene(nextSceneName); 
+        //Debug.Log($"다음 일자로 넘어갑니다. 현재 일차: {DataManager.instance.saveData.DayState}");
+        // 변경된 세션 데이터를 기반으로 자동 저장 수행
+        DataManager.instance.SaveData();
+        SceneController.instance.GameSceneLoad();
     }
 }
