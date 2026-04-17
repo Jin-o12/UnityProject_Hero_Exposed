@@ -77,11 +77,14 @@ public class NPCChatManager : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_instance != this) return; // 파괴될 예정인 중복 인스턴스면 이벤트 등록 금지
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (_instance != this) return; // 방어 코드
+
         if(scene.name == "GameScene")
         {
             // 컴포넌트 참조 초기화
@@ -97,6 +100,7 @@ public class NPCChatManager : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_instance != this) return; 
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
@@ -152,8 +156,9 @@ public class NPCChatManager : MonoBehaviour
                 DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
                 
                 // UI 업데이트
-                npcWindow.ChangeExpression(currentEmotion.EmotionType);
-                chatUIManager.UpdateChat(currentEmotion.EmotionType);
+                npcWindow.ChangeExpression(EmotionType.Normal);
+                npcWindow.TriggerTalkReaction();
+                chatUIManager.UpdateChat(EmotionType.Normal);
             }
             else
             {
@@ -210,7 +215,8 @@ public class NPCChatManager : MonoBehaviour
 
                 // 대화가 업데이트 되었기 때문에 이벤트 호출
                 npcWindow.ChangeExpression(currentEmotion.EmotionType);
-                chatUIManager.UpdateChat(currentEmotion.EmotionType);
+                npcWindow.TriggerTalkReaction();
+                chatUIManager.UpdateChat(EmotionType.Normal);
             }
         }));
     }
@@ -383,6 +389,7 @@ public class NPCChatManager : MonoBehaviour
 
         return sb.ToString();
     }
+    
     // 현재 NPC의 스트레스 수치를 변화 시키는 메소드
     public void IncreaseStressThreshold(int amount)
     {

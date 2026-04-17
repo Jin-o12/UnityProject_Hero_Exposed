@@ -15,4 +15,41 @@ public static class DOTweenUIExtensions
         t.SetTarget(target);
         return t;
     }
+
+    public static TweenerCore<Vector2, Vector2, VectorOptions> DOAnchorPos(this RectTransform target, Vector2 endValue, float duration)
+    {
+        TweenerCore<Vector2, Vector2, VectorOptions> t = DOTween.To(() => target.anchoredPosition, x => target.anchoredPosition = x, endValue, duration);
+        t.SetTarget(target);
+        return t;
+    }
+
+    public static TweenerCore<float, float, FloatOptions> DOAnchorPosX(this RectTransform target, float endValue, float duration)
+    {
+        TweenerCore<float, float, FloatOptions> t = DOTween.To(
+            () => target.anchoredPosition.x, 
+            x => 
+            {
+                Vector2 pos = target.anchoredPosition;
+                pos.x = x;
+                target.anchoredPosition = pos;
+            }, 
+            endValue, duration);
+        t.SetTarget(target);
+        return t;
+    }
+
+    public static TweenerCore<float, float, FloatOptions> DOAnchorPosY(this RectTransform target, float endValue, float duration)
+    {
+        TweenerCore<float, float, FloatOptions> t = DOTween.To(
+            () => target.anchoredPosition.y, 
+            y => 
+            {
+                Vector2 pos = target.anchoredPosition;
+                pos.y = y;
+                target.anchoredPosition = pos;
+            }, 
+            endValue, duration);
+        t.SetTarget(target);
+        return t;
+    }
 }

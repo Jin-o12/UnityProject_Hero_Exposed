@@ -32,6 +32,7 @@ public class SessionData
     [SerializeField] [DataSync("TotalMoney", accumulateOnSave: false, loadToSession: true)] public int playerMoney;              // 보유 자금
     [SerializeField] [DataSync("trustPoint", accumulateOnSave: true, loadToSession: false)] public int trustPoint;               // 현재 신뢰 포인트
     [SerializeField] [DataSync("TotalBribe", accumulateOnSave: true, loadToSession: false)] public int slushFund;                // 현재 비자금
+    [SerializeField] [DataSync("TotalPenalty", accumulateOnSave: true, loadToSession: false)] public int penaltyMoney;            // 현재 벌금
     
 
     public SessionData()
@@ -48,6 +49,7 @@ public class SessionData
         playerMoney = 0;                                // 세션 자금
         trustPoint = 0;                                 // 세션 신뢰 포인트
         slushFund = 0;                                  // 세션 비자금
+        penaltyMoney = 0;                               // 세션 벌금
         heroCaught = 0;                                 // 세션 영웅 검거 수
 
         maxInventorySize = 3;                           // 인벤토리 최대 크기 설정

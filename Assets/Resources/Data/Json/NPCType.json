@@ -3,6 +3,7 @@
         {
             "TypeID": "T_DEMON",
             "TypeName": "마족",
+            "isPass": true,
             "dailyCount": [
                 3,
                 2,
@@ -14,6 +15,7 @@
         {
             "TypeID": "T_HUMAN",
             "TypeName": "인간",
+            "isPass": false,
             "dailyCount": [
                 2,
                 2,
@@ -25,6 +27,7 @@
         {
             "TypeID": "T_SMUGGLER",
             "TypeName": "뇌물꾼",
+            "isPass": false,
             "dailyCount": [
                 0,
                 1,
@@ -36,6 +39,7 @@
         {
             "TypeID": "T_INSPECTOR",
             "TypeName": "감사관",
+            "isPass": true,
             "dailyCount": [
                 0,
                 0,

@@ -55,7 +55,7 @@ public class PermitPopup : DataConector, IPopupBase
             // ID card 인스턴스 생성
             var idCardInstance = Instantiate(idCardDisplay, idCardDisplayPos.transform);
             // 출입 목적 출력
-            npcPurposeText.text = $"출입 목적: {npcInfo.purpose}";
+            npcPurposeText.text = $"{npcInfo.purpose}";
         }
     }
 }
