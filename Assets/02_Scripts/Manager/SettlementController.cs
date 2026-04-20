@@ -165,14 +165,15 @@ public class SettlementController : MonoBehaviour
         // 뇌물 수수 금액
         int bribe = _sessionData.slushFund;
         // 벌금: 감사관을 통과시켰을 때 (차후 작업 예정)
-        int fine = 0;
+        int fine = _sessionData.passInspector * _staticData.addMoney_Inspector;
         // 세금: 매일 고정적으로 차감되는 금액
         int tax = _staticData.dayTax;
 
         calculatedTotal = basePay + bribe + fine + tax;
 
         fullLogText = $"[ 일 일  정 산 ]\n\n기본급 : {basePay:N0} G\n뇌물 수수 : {bribe:N0} G\n벌금 : {fine:N0} G\n세금 : {tax:N0} G\n--------------------\n최종 잔액 : {calculatedTotal:N0} G";
-        _sessionData.playerMoney = calculatedTotal;
+        // 벌금과 세금 차감
+        DataManager.instance.sessionData.playerMoney -= tax;
     }
 
     private IEnumerator TypeSettlementLog()
@@ -216,7 +217,7 @@ public class SettlementController : MonoBehaviour
         Debug.Log("퇴근을 선택했습니다. 다음 일자로 넘어갑니다...");
         /// 세션 데이터 업데이트 ///
         // 전체 금액 반영
-        DataManager.instance.sessionData.playerMoney += calculatedTotal;
+        //DataManager.instance.sessionData.playerMoney += calculatedTotal;
         // 현재 세션의 일차를 업데이트 (다음 날로)
         DataManager.instance.sessionData.DayState++;
 

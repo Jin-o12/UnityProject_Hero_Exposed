@@ -5,7 +5,10 @@ using UnityEngine;
 
 public class StaticData
 {
-    public int normalModeDate;
+    // 현재 게임의 상황과 관련된 변수
+    public int normalModeDate;                      // 일반 모드의 최대 날짜
+
+    // 결과에 따른 자금 변경 수치
     public int addMoney;                            // 자금 추가량
     public int addMoney_Smuggler;                   // 밀수업자와 거래 시 자금 추가량
     public int addMoney_Inspector;                  // 감사관 검거 시 자금 추가량

@@ -69,9 +69,4 @@ public class DataConector : MonoBehaviour
         else
             return GameState.Intro; // 기본값으로 Intro 상태 반환
     }
-    
-    public void ResetGame()
-    {
-        OnResetGameRequested?.Invoke();
-    }
 }
