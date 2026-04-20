@@ -1864,6 +1864,7 @@ MonoBehaviour:
     DayState: 1
     heroCaught: 0
     wrongDecision: 0
+    passInspector: 0
     playerItems: []
     playerMoney: 0
     trustPoint: 0
@@ -5244,6 +5245,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: GlobalUIManager
       objectReference: {fileID: 0}
+    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
+      propertyPath: popupData.Array.size
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
+      propertyPath: popupData.Array.data[9].uiType
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5724406700264828774, guid: 3b1d8c9b47cf62049a59a797afb885a9, type: 3}
+      propertyPath: popupData.Array.data[9].uiObject
+      value: 
+      objectReference: {fileID: 4925183370636586649, guid: 2d9f428c55985204eb9bd9d688844269, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
