@@ -20,6 +20,9 @@ public class CutSceneManager : MonoBehaviour
     [Header("Cutscene Data")]
     [SerializeField] private List<CutsceneStep> cutscenes;
 
+    // 씬 전환 전에 예약된 컷씬 타입 (씬 로드 후 자동 재생)
+    private CutSceneType? pendingCutType = null;
+
     private void Awake()
     {
         if (_instance == null)
@@ -60,12 +63,27 @@ public class CutSceneManager : MonoBehaviour
         if (cutscenePlayer == null)
         {
             Debug.LogWarning("[CutSceneManager] CutscenePlayer를 찾을 수 없습니다.");
+            return;
+        }
+
+        // 씬 전환 전에 예약된 컷씬이 있으면 자동 재생
+        if (pendingCutType.HasValue)
+        {
+            ChooseCutScene(pendingCutType.Value);
+            pendingCutType = null;
         }
     }
 
     /* 어떤 컷씬을 재생할지 선택하여 재생 */
     public void ChooseCutScene(CutSceneType cutType)
     {
+        // CutscenePlayer가 없으면 씬 로드 후 재생하도록 예약만 하고 종료
+        if (cutscenePlayer == null)
+        {
+            pendingCutType = cutType;
+            return;
+        }
+
         var selectedCutscene = cutscenes.Find(c => c.sceneType == cutType);
 
         if (selectedCutscene == null)
@@ -79,12 +97,6 @@ public class CutSceneManager : MonoBehaviour
 
     private void PlayCutscene(CutsceneStep cutscene)
     {
-        if (cutscenePlayer == null)
-        {
-            Debug.LogWarning("[CutSceneManager] CutscenePlayer가 없어 컷씬을 재생할 수 없습니다.");
-            return;
-        }
-
         cutscenePlayer.PlayCutscene(cutscene);
     }
 

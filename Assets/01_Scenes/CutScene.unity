@@ -589,30 +589,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: SceneManager
       objectReference: {fileID: 0}
-    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-      propertyPath: cutscenes.Array.size
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-      propertyPath: cutscenes.Array.data[0]
-      value: 
-      objectReference: {fileID: 11400000, guid: a65e015aa23521e48ab2a0f9562aa7ad, type: 2}
-    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-      propertyPath: cutscenes.Array.data[1]
-      value: 
-      objectReference: {fileID: 11400000, guid: a8ed7469a724ead408b26759e685500c, type: 2}
-    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-      propertyPath: cutscenes.Array.data[2]
-      value: 
-      objectReference: {fileID: 11400000, guid: b3a2ee60c5b23404498708ea786d46df, type: 2}
-    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-      propertyPath: cutscenes.Array.data[3]
-      value: 
-      objectReference: {fileID: 11400000, guid: 02f53015d8cf3504383203f90cec5afb, type: 2}
-    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-      propertyPath: cutscenes.Array.data[4]
-      value: 
-      objectReference: {fileID: 11400000, guid: 59b63e4a4ee597b48bc19cb06a03dbf7, type: 2}
     - target: {fileID: 7944519722091140968, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 898.421

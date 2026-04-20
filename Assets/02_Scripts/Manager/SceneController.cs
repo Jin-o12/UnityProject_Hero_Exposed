@@ -26,9 +26,8 @@ public class SceneController : MonoBehaviour
 
     [Header("Scenes")]
     [SerializeField] private string mainScene;          // 메인 씬
-    [SerializeField] private string introCutScene;      // 인트로 컷씬
     [SerializeField] private string gameScene;          // 게임 씬
-    [SerializeField] private string endCutScene;        // 엔딩 컷씬
+    [SerializeField] private string cutScene;        // 엔딩 컷씬
     [SerializeField] private string settlementScene;    // 정산 씬
     [SerializeField] private string endScene;           // 엔딩 씬
 
@@ -89,7 +88,8 @@ public class SceneController : MonoBehaviour
     // 인트로 컷씬 로드
     public void IntroCutSceneLoad()
     {
-        SceneManager.LoadScene(introCutScene, LoadSceneMode.Single);
+        CutSceneManager.instance.ChooseCutScene(CutSceneType.Intro);
+        SceneManager.LoadScene(cutScene, LoadSceneMode.Single);
     }
 
     // 스테이지 로드
@@ -122,7 +122,7 @@ public class SceneController : MonoBehaviour
     // 엔딩 컷씬 로드
     public void EndCutSceneLoad()
     {
-        SceneManager.LoadScene(endCutScene, LoadSceneMode.Single);
+        SceneManager.LoadScene(cutScene, LoadSceneMode.Single);
     }
 
     public void SettlementSceneLoad()

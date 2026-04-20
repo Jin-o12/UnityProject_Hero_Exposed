@@ -49,7 +49,7 @@ MonoBehaviour:
   mainScene: MainScene
   introCutScene: IntroCutScene
   gameScene: GameScene
-  endCutScene: EndCutScene
+  endCutScene: CutScene
   settlementScene: SettlementScene
   endScene: EndScene
 --- !u!114 &8206637340256391517
@@ -76,4 +76,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55b85f57383f41f44b67d898e1f685bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cutscenePlayer: {fileID: 0}
+  cutscenes:
+  - {fileID: 11400000, guid: a65e015aa23521e48ab2a0f9562aa7ad, type: 2}
+  - {fileID: 11400000, guid: a8ed7469a724ead408b26759e685500c, type: 2}
+  - {fileID: 11400000, guid: b3a2ee60c5b23404498708ea786d46df, type: 2}
+  - {fileID: 11400000, guid: 02f53015d8cf3504383203f90cec5afb, type: 2}
+  - {fileID: 11400000, guid: 59b63e4a4ee597b48bc19cb06a03dbf7, type: 2}

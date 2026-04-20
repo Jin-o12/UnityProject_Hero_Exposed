@@ -38,7 +38,7 @@ public class SessionData
     [SerializeField] public readonly int maxInventorySize;      // 인벤토리 최대 크기
     [SerializeField] [DataSync("TotalMoney", accumulateOnSave: true, loadToSession: true)] public int playerMoney;              // 보유 자금
     [SerializeField] [DataSync("trustPoint", accumulateOnSave: true, loadToSession: true)] public int trustPoint;               // 현재 신뢰 포인트
-    [SerializeField] [DataSync("TotalBribe", accumulateOnSave: true, loadToSession: false)] public int slushFund;                // 현재 비자금
+    [SerializeField] [DataSync("TotalBribe", accumulateOnSave: true, loadToSession: false)] public int slushFund;               // 현재 비자금
     
     public SessionData()
     {
