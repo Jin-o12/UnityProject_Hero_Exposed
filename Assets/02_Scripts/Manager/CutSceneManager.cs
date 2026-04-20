@@ -1,51 +1,103 @@
 /// <summary>
 /// Cutscene들을 저장하고 상황에 맞춰 재생하는 관리자입니다.
+/// CutScene 씬에 진입하면 씬 내의 CutscenePlayer를 찾아 컷씬을 재생합니다.
 /// </summary>
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
-[System.Serializable]
-public class CutData
-{
-    public Sprite cutImage;       
-    
-    [TextArea(3, 5)] 
-    public string scriptText;     
-    
-    public float typingSpeed = 0.05f;
-}
-
-public enum CutSceneType
-{
-    Intro,
-    Ending_Normal,  // 일반 엔딩 (아래의 조건을 충족하지 않고 일차 모두 클리어)
-    Ending_Bribe,   // 뇌물 엔딩 (누적 뇌물 n원 이상)
-    Ending_Ejects,  // 철권 통치 엔딩 (신뢰도 n점 이상일 시)
-    Ending_Fire     // 해고 엔딩 (소지금이 0원 미만이 되었을 시)
-}
+using UnityEngine.SceneManagement;
 
 public class CutSceneManager : MonoBehaviour
 {
-    public static CutSceneManager _instance;
+    #region Singleton
+    private static CutSceneManager _instance;
     public static CutSceneManager instance => _instance;
+    #endregion
 
-    [Header("Cutscene References")]
-    public CutscenePlayer cutscenePlayer;
+    [Header("Cutscene Player (런타임에 자동 할당)")]
+    private CutscenePlayer cutscenePlayer;
 
     [Header("Cutscene Data")]
-    public Dictionary<CutSceneType, List<CutData>> cutScenes;
+    [SerializeField] private List<CutsceneStep> cutscenes;
 
-    public List<CutData> currentCutScene;
-
-    public void Initialize()
+    private void Awake()
     {
-
+        if (_instance == null)
+        {
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
     }
 
-    /* 어떤 컷씬을 재생할지 선택 */
-    public void ChooseCutScene(CutSceneType _cutTType)
+    private void OnEnable()
     {
-        currentCutScene = cutScenes[_cutTType];
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "CutScene")
+        {
+            Initialize();
+        }
+    }
+
+    private void Initialize()
+    {
+        // 현재 씬의 CutscenePlayer를 자동으로 찾아 할당
+        cutscenePlayer = FindFirstObjectByType<CutscenePlayer>();
+
+        if (cutscenePlayer == null)
+        {
+            Debug.LogWarning("[CutSceneManager] CutscenePlayer를 찾을 수 없습니다.");
+        }
+    }
+
+    /* 어떤 컷씬을 재생할지 선택하여 재생 */
+    public void ChooseCutScene(CutSceneType cutType)
+    {
+        var selectedCutscene = cutscenes.Find(c => c.sceneType == cutType);
+
+        if (selectedCutscene == null)
+        {
+            Debug.LogWarning($"[CutSceneManager] {cutType} 타입의 컷씬을 찾을 수 없습니다.");
+            return;
+        }
+
+        PlayCutscene(selectedCutscene);
+    }
+
+    private void PlayCutscene(CutsceneStep cutscene)
+    {
+        if (cutscenePlayer == null)
+        {
+            Debug.LogWarning("[CutSceneManager] CutscenePlayer가 없어 컷씬을 재생할 수 없습니다.");
+            return;
+        }
+
+        cutscenePlayer.PlayCutscene(cutscene);
+    }
+
+    // ==========================
+    // 테스트용: 키보드 입력으로 컷씬 재생
+    // 1: Intro / 2: Ending_Normal / 3: Ending_Bribe / 4: Ending_Ejects / 5: Ending_Fire
+    // ==========================
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Alpha1)) ChooseCutScene(CutSceneType.Intro);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) ChooseCutScene(CutSceneType.Ending_Normal);
+        if (Input.GetKeyDown(KeyCode.Alpha3)) ChooseCutScene(CutSceneType.Ending_Bribe);
+        if (Input.GetKeyDown(KeyCode.Alpha4)) ChooseCutScene(CutSceneType.Ending_Ejects);
+        if (Input.GetKeyDown(KeyCode.Alpha5)) ChooseCutScene(CutSceneType.Ending_Fire);
     }
 }

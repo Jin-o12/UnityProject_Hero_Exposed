@@ -589,6 +589,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: SceneManager
       objectReference: {fileID: 0}
+    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
+      propertyPath: cutscenes.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
+      propertyPath: cutscenes.Array.data[0]
+      value: 
+      objectReference: {fileID: 11400000, guid: a65e015aa23521e48ab2a0f9562aa7ad, type: 2}
+    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
+      propertyPath: cutscenes.Array.data[1]
+      value: 
+      objectReference: {fileID: 11400000, guid: a8ed7469a724ead408b26759e685500c, type: 2}
+    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
+      propertyPath: cutscenes.Array.data[2]
+      value: 
+      objectReference: {fileID: 11400000, guid: b3a2ee60c5b23404498708ea786d46df, type: 2}
+    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
+      propertyPath: cutscenes.Array.data[3]
+      value: 
+      objectReference: {fileID: 11400000, guid: 02f53015d8cf3504383203f90cec5afb, type: 2}
+    - target: {fileID: 3265445723264046060, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
+      propertyPath: cutscenes.Array.data[4]
+      value: 
+      objectReference: {fileID: 11400000, guid: 59b63e4a4ee597b48bc19cb06a03dbf7, type: 2}
     - target: {fileID: 7944519722091140968, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 898.421
@@ -632,42 +656,14 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 74651215070942338, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1835578109}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
---- !u!1 &1835578108 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 74651215070942338, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
-  m_PrefabInstance: {fileID: 1835578107}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1835578109
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1835578108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55b85f57383f41f44b67d898e1f685bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cutscenePlayer: {fileID: 0}
-  currentCutScene:
-  - cutImage: {fileID: 0}
-    scriptText: 
-    typingSpeed: 0
-  - cutImage: {fileID: 0}
-    scriptText: 
-    typingSpeed: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1835578107}
   - {fileID: 1371910097}
+  - {fileID: 1183116491}
   - {fileID: 1637871141}
   - {fileID: 10270800}
-  - {fileID: 1183116491}

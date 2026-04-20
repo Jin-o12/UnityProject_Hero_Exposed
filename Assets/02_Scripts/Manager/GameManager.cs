@@ -38,6 +38,7 @@ public class GameManager : MonoBehaviour
     public GameState currentGameState;   // 현재 게임 상태
 
     private KeyCode openPauseKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
+    private KeyCode openTutorialKey = KeyCode.Tab;
 
     private void Awake()
     {
@@ -142,6 +143,10 @@ public class GameManager : MonoBehaviour
         if (Input.GetKeyDown(openPauseKey))
         {
             UIManager.instance.ShowPopup(UIType.Pause);
+        }
+        if(Input.GetKeyDown(openTutorialKey))
+        {
+            UIManager.instance.ShowPopup(UIType.Tutorial);
         }
     }
 

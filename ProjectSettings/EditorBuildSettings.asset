@@ -9,14 +9,11 @@ EditorBuildSettings:
     path: Assets/01_Scenes/MainScene.unity
     guid: 223532872a4a5154cb40c536df595027
   - enabled: 1
-    path: Assets/01_Scenes/IntroCutScene.unity
-    guid: 0123edf55751a1148bcdbcc37924de34
+    path: Assets/01_Scenes/CutScene.unity
+    guid: e99762e2231ba86439687015fb8f3c8f
   - enabled: 1
     path: Assets/01_Scenes/GameScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
-  - enabled: 1
-    path: Assets/01_Scenes/EndCutScene.unity
-    guid: 4e60205956f781b499cf19ce115b7513
   - enabled: 1
     path: Assets/01_Scenes/SettlementScene.unity
     guid: 41dc8b31462dc3f4bac26c52e44c3a39
