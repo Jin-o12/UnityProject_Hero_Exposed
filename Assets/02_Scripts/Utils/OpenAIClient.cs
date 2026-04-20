@@ -21,6 +21,12 @@ public class OpenAIClient : MonoBehaviour
     private OpenAIApi openAI;               // open AI와 소통하기 위한 클래스
     private float currentTemp = 0.3f;       // AI 대답의 복잡도
 
+    private const float RESPONSE_TIMEOUT_SEC = 8.0f;  // 응답 타임아웃 시간 (초)
+    private const int MAX_RETRY_COUNT = 5;            // 최대 재시도 횟수
+
+    /* 동시 요청 방지 플래그 */
+    public bool IsProcessing { get; private set; } = false;
+
     /* 채팅 기록: ChatMessage 형식으로 저장된 채팅 기록 */
     [SerializeField] private List<ChatMessage> chatMessage = new List<ChatMessage>();
 
@@ -33,6 +39,13 @@ public class OpenAIClient : MonoBehaviour
     /* 프롬프트 세팅 후 응답 리턴 */
     public async Task<AIResponseData> SetSystemPrompt(string prompt)
     {
+        // 이미 요청 처리 중이라면 중단
+        if (IsProcessing)
+        {
+            Debug.LogWarning("[OpenAIClient] 이미 AI 요청이 처리 중입니다. 중복 요청을 무시합니다.");
+            return null;
+        }
+
         if(chatMessage.Count == 0)
         {
             chatMessage.Add(new ChatMessage { Role = "system", Content = prompt });
@@ -48,6 +61,13 @@ public class OpenAIClient : MonoBehaviour
     /* 플레이어의 채팅을 받아 대화 기록에 추가하고 AI로부터 대답을 리턴 */
     public async Task<AIResponseData> SendMessage(string message)
     {
+        // 이미 요청 처리 중이라면 중단
+        if (IsProcessing)
+        {
+            Debug.LogWarning("[OpenAIClient] 이미 AI 요청이 처리 중입니다. 중복 요청을 무시합니다.");
+            return null;
+        }
+
         // 플레이어의 메세지 대화 기록에 추가
         chatMessage.Add(new ChatMessage { Role = "user", Content = message });
         // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
@@ -59,19 +79,31 @@ public class OpenAIClient : MonoBehaviour
     public void ClearChatMessage()
     {
         chatMessage.Clear();
+        IsProcessing = false;   // 초기화 시 처리 플래그도 리셋
     }
 
-    /* AI의 응답을 처리 (응답 전송 및 답변 추출) */
+    /* AI의 응답을 처리 (응답 전송 및 답변 추출) - 타임아웃 시 자동 재시도 */
     private async Task<AIResponseData> ProcessAIResponse()
     {
-        // AI에게 전문(대화 기록 하나의 string으로 변환) 전송 후 답장 받음
-        string aiResponse = await SendMessageToAI();
+        IsProcessing = true;
 
-        // 파싱하기 전에 원본 문자열을 로그로 출력하여 확인
-        Debug.Log($"[OpenAIManager] AI 원본 응답:\n{aiResponse}");
-
-        if(!string.IsNullOrEmpty(aiResponse))
+        try
         {
+        for (int attempt = 1; attempt <= MAX_RETRY_COUNT; attempt++)
+        {
+            // AI에게 전문(대화 기록 하나의 string으로 변환) 전송 후 답장 받음
+            string aiResponse = await SendMessageToAI();
+
+            // 타임아웃으로 인해 빈 응답이 온 경우 재시도
+            if (string.IsNullOrEmpty(aiResponse))
+            {
+                Debug.LogWarning($"[OpenAIManager] 응답 실패 (시도 {attempt}/{MAX_RETRY_COUNT}). 재시도합니다...");
+                continue;
+            }
+
+            // 파싱하기 전에 원본 문자열을 로그로 출력하여 확인
+            Debug.Log($"[OpenAIManager] AI 원본 응답 (시도 {attempt}/{MAX_RETRY_COUNT}):\n{aiResponse}");
+
             try
             {
                 // 강력하게 제어하기 위해 {} 사이의 내용만 잘라내어 추출
@@ -92,18 +124,22 @@ public class OpenAIClient : MonoBehaviour
                 }
                 else
                 {
-                    Debug.LogError($"[OpenAIManager] 응답에서 JSON 데이터(중괄호)를 찾을 수 없습니다.\n원본 응답: {aiResponse}");
-                    return null;
+                    Debug.LogWarning($"[OpenAIManager] JSON 파싱 실패 (시도 {attempt}/{MAX_RETRY_COUNT}). 재시도합니다...\n원본 응답: {aiResponse}");
                 }
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"JSON 파싱 오류! AI의 응답이 올바르지 않습니다.\n에러: {e.Message}\n원본 응답: {aiResponse}");
-                return null;
+                Debug.LogWarning($"[OpenAIManager] JSON 파싱 오류 (시도 {attempt}/{MAX_RETRY_COUNT}). 재시도합니다.\n에러: {e.Message}");
             }
         }
 
+        Debug.LogError($"[OpenAIManager] 최대 재시도 횟수({MAX_RETRY_COUNT}회)를 초과하여 응답을 받지 못했습니다.");
         return null;
+        }
+        finally
+        {
+            IsProcessing = false;   // 성공/실패 관계없이 반드시 플래그 해제
+        }
     }
 
     /* AI에게 채팅 내용(str)을 입력하고 이에 대한 출력을 받아 반환 */
@@ -139,16 +175,33 @@ public class OpenAIClient : MonoBehaviour
         return request;
     }
 
-    /* 메세지를 API로 전송하는 메소드 */
+    /* 메세지를 API로 전송하는 메소드 (타임아웃 적용) */
     private async Task<CreateChatCompletionResponse> SendServerChat(CreateChatCompletionRequest rq)
     {
+        using var cts = new System.Threading.CancellationTokenSource();
+
         try
         {
-            return await openAI.CreateChatCompletion(rq);
+            Task<CreateChatCompletionResponse> apiTask = openAI.CreateChatCompletion(rq);
+            Task timeoutTask = Task.Delay(System.TimeSpan.FromSeconds(RESPONSE_TIMEOUT_SEC), cts.Token);
+
+            // API 응답과 타임아웃 중 먼저 완료되는 쪽을 대기
+            Task completedTask = await Task.WhenAny(apiTask, timeoutTask);
+
+            if (completedTask == timeoutTask)
+            {
+                // 타임아웃 발생: 진행 중인 API 호출의 결과는 무시
+                Debug.LogWarning($"[OpenAIManager] {RESPONSE_TIMEOUT_SEC}초 내에 응답이 없어 타임아웃 처리합니다.");
+                return default;
+            }
+
+            // 타임아웃 Task 취소 (정상 응답 받은 경우)
+            cts.Cancel();
+            return await apiTask;
         }
         catch (System.Exception e)
         {
-            Debug.Log($"API키 오류!: {e.Message}");
+            Debug.Log($"API 오류!: {e.Message}");
             return default;
         }
     }

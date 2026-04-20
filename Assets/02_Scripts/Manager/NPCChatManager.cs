@@ -184,6 +184,13 @@ public class NPCChatManager : MonoBehaviour
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
     public async void SendPlayerMessage(string message)
     {    
+        // 이전 AI 요청이 아직 완료되지 않았다면 무시
+        if (openAIClient != null && openAIClient.IsProcessing)
+        {
+            Debug.LogWarning("[NPCChatManager] AI가 이미 응답 중입니다. 대화가 완료된 후 다시 시도해주세요.");
+            return;
+        }
+
         await openAIClient.SetSystemPrompt(MakePrompt());
 
         // 세션 데이터에 플레이어의 채팅 내용 추가

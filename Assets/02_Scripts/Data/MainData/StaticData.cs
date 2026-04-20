@@ -16,7 +16,6 @@ public class StaticData
     public int addTrustPoint_Smuggler;             // 밀수업자 검거의 경우 신뢰 포인트 증감량
     public int addTrustPoint_Inspector;            // 감사관 검거의 경우 신뢰 포인트 증감량
 
-
     public List<ItemData> itemDataList;             // 아이템 데이터 리스트
     public List<MemoData> memoDataList;             // 메모 데이터 리스트
     public MenualData menualData;                   // 매뉴얼 데이터

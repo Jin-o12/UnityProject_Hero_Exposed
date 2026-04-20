@@ -13,7 +13,6 @@ public class CutData
     [TextArea(3, 5)] 
     public string scriptText;     
     
-    public AudioClip voiceSound;  
     public float typingSpeed = 0.05f;
 }
 
