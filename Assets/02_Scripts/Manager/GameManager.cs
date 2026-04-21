@@ -38,7 +38,6 @@ public class GameManager : MonoBehaviour
     public GameState currentGameState;   // 현재 게임 상태
 
     private KeyCode openPauseKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
-    private bool playAnimation = false; // 연출 재생 중인지 여부를 나타내는 플래그
 
     private void Awake()
     {
@@ -164,6 +163,9 @@ public class GameManager : MonoBehaviour
     /* 결과 처리 전체 흐름을 순서대로 실행하는 코루틴 */
     private IEnumerator DecisionResultProcess(bool _answer)
     {
+        // 입력 방지 팝업 띄우기 (블록 팝업)
+        UIManager.instance.ShowPopup(UIType.Block);
+
         // 1. 도장 애니메이션 완료까지 대기
         yield return StartCoroutine(StampAnimation(_answer));
 
@@ -231,12 +233,11 @@ public class GameManager : MonoBehaviour
     /* 스트레스 지수가 120에 도달 했을 시 NPC가 자발적으로 퇴장 */
     public IEnumerator TriggerAngryMovement()
     {
-        playAnimation = true;
         VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
         yield return new WaitForSeconds(1.0f);
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, -1.0f);
         yield return new WaitForSeconds(3.0f);
-        playAnimation = false;
+        
         ReadyNextNPC();
     }
 
@@ -251,6 +252,7 @@ public class GameManager : MonoBehaviour
         yield return new WaitForSeconds(1.0f);
         // 팝업을 닫음
         UIManager.instance.ClosePopup();
+        UIManager.instance.ShowPopup(UIType.Block);
         yield return new WaitForSeconds(0.5f);
         // 정답이 틀렸다면 화면 흔들기와 벌크헤드 효과 재생
         if(!_answer)
@@ -262,14 +264,17 @@ public class GameManager : MonoBehaviour
         // NPC 퇴장 연출
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, 1f);
         yield return new WaitForSeconds(1.0f);
+        
     }
 
     /* NPC 입장 애니메이션 */
     private IEnumerator NpcWalkInAnimation()
     {
+        UIManager.instance.ShowPopup(UIType.Block);
         // NPC 입장 연출 (화면 밖에서 들어오기 때문에 위치를 -600으로 시작)
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f, 1f);
         yield return new WaitForSeconds(2.0f);
+        UIManager.instance.ClosePopup();
     }
 
     /* NPC 교체 애니메이션: 기존 NPC 퇴장 + 새 NPC 입장 */

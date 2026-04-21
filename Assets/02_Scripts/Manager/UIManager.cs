@@ -162,8 +162,10 @@ public class UIManager : MonoBehaviour
     /* NPC 입장 연출 공통 로직 */
     private IEnumerator NpcWalkInAnimation()
     {
+        ShowPopup(UIType.Block);
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f, 1f);
         yield return new WaitForSeconds(2.0f);
+        ClosePopup();
     }
 
     /* 상급자 대사 종료 처리 공통 로직 */
@@ -203,18 +205,11 @@ public class UIManager : MonoBehaviour
         chatUIManager.SetSkipHintVisible(false);
 
         // NPC 퇴장 연출
+        ShowPopup(UIType.Block);
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, 1f);
         yield return new WaitForSeconds(3.0f);
         StartNpcChat();
-    }
-
-    private void Update()
-    {
-        // Playing 상태가 아닐 때 인게임 UI들의 입력 무시
-        if(GameManager.instance != null && GameManager.instance.currentGameState != GameState.Playing)
-            LockUI();
-        else
-            UnlockUI();
+        ClosePopup();
     }
 
     public void UpdateNPCUI()
@@ -230,26 +225,9 @@ public class UIManager : MonoBehaviour
         NPCChatManager.Instance.SendPrompt();            
     }
 
-    /* UI 조작 이벤트 모두 차단 */
-    public void LockUI()
-    {
-        if (UnityEngine.EventSystems.EventSystem.current != null)
-            UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = false;
-    }
-
-    /* UI 조작 가능하게 이벤트 복구 */
-    public void UnlockUI()
-    {
-        if (UnityEngine.EventSystems.EventSystem.current != null)
-            UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = true;
-    }
-
     /* 팝업 출력 */
     public void ShowPopup(UIType _type)
     {
-        // 연출 중이면 조작 무시
-        if (isAnimating) return;
-
         // 이미 존재하는(생성된) UI면 해당 UI를 활성화하고 Stack에 적재
         if(UIDictionary.TryGetValue(_type, out GameObject targetUI))
         {
@@ -392,5 +370,12 @@ public class UIManager : MonoBehaviour
     {
         if (chatUIManager != null)
             chatUIManager.ClearChat();
+    }
+
+    /* 연출 중 플래그 설정 */
+    public void SetIsAnimating(bool _isAnimating)
+    {
+        if(isAnimating!= _isAnimating)
+            isAnimating = _isAnimating;
     }
 }
