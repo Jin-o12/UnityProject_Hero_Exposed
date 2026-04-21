@@ -45,4 +45,16 @@ public interface IPanelBase
     {
         OnPopupRequested?.Invoke(UIType.NoticeNewGame);
     }
+
+    /* 일시 정지 창 열기 */
+    public void OnPauseButton()
+    {
+        OnPopupRequested?.Invoke(UIType.Pause);
+    }
+
+    /* 튜토리얼 창 열기 */
+    public void OnTutorialButton()
+    {
+        OnPopupRequested?.Invoke(UIType.Tutorial);
+    }
 }

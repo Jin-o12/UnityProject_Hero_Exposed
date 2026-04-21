@@ -19,6 +19,8 @@ public class GameUIController : DataConector, IPanelBase
     [Header("Buttons")]
     [SerializeField] private Button permitButton; // 출입 증명서 버튼
     [SerializeField] private Button manualButton; // 메뉴얼 버튼
+    [SerializeField] private Button pauseButton;   // Pass 버튼
+    [SerializeField] private Button tutorialButton;  // Eject 버튼
 
     [Header("Content")]
     [SerializeField] public RectTransform npcWindow;   // NPC 스프라이트 이미지
@@ -45,6 +47,8 @@ public class GameUIController : DataConector, IPanelBase
         // 버튼 이벤트 연결 (유니티 이벤트 리플렉션 호출 우회를 위한 람다식 사용)
         permitButton.onClick.AddListener(() => ((IPanelBase)this).OnPermitButton());
         manualButton.onClick.AddListener(() => ((IPanelBase)this).OnManualButton());
+        pauseButton.onClick.AddListener(() => ((IPanelBase)this).OnPauseButton());
+        tutorialButton.onClick.AddListener(() => ((IPanelBase)this).OnTutorialButton());
     }
 
     /* Pass 버튼을 눌렀을 시 */
@@ -58,6 +62,4 @@ public class GameUIController : DataConector, IPanelBase
     {
         OnDecideResult?.Invoke(false);
     }
-
-    
 }

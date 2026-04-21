@@ -87,6 +87,7 @@ public class ShopUIManager : DataConector, IPopupBase
         hypnosisAppImage.sprite = staticData.GetItemDataByName(hypnosisAppName).icon;
 
         UpdateMoneyText();
+        UpdateInventoryUI();
     }
 
     void Start()
