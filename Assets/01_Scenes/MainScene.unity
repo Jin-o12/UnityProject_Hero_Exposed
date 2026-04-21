@@ -1677,6 +1677,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SceneManager
       objectReference: {fileID: 0}
+    - target: {fileID: 2496475126220553460, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
+      propertyPath: cutScene
+      value: CutScene
+      objectReference: {fileID: 0}
     - target: {fileID: 7944519722091140968, guid: 9b7909ad0a809de439e80b80729573f1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 898.421

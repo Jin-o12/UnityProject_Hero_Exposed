@@ -102,7 +102,7 @@ public class OpenAIClient : MonoBehaviour
             }
 
             // 파싱하기 전에 원본 문자열을 로그로 출력하여 확인
-            Debug.Log($"[OpenAIManager] AI 원본 응답 (시도 {attempt}/{MAX_RETRY_COUNT}):\n{aiResponse}");
+            //Debug.Log($"[OpenAIManager] AI 원본 응답 (시도 {attempt}/{MAX_RETRY_COUNT}):\n{aiResponse}");
 
             try
             {

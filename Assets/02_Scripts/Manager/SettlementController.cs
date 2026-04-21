@@ -173,7 +173,7 @@ public class SettlementController : MonoBehaviour
 
         fullLogText = $"[ 일 일  정 산 ]\n\n기본급 : {basePay:N0} G\n뇌물 수수 : {bribe:N0} G\n벌금 : {fine:N0} G\n세금 : {tax:N0} G\n--------------------\n최종 잔액 : {calculatedTotal:N0} G";
         // 벌금과 세금 차감
-        DataManager.instance.sessionData.playerMoney -= tax;
+        DataManager.instance.sessionData.playerMoney += tax;
     }
 
     private IEnumerator TypeSettlementLog()
@@ -215,21 +215,41 @@ public class SettlementController : MonoBehaviour
     private void LeaveWork()
     {
         Debug.Log("퇴근을 선택했습니다. 다음 일자로 넘어갑니다...");
-        /// 세션 데이터 업데이트 ///
-        // 전체 금액 반영
-        //DataManager.instance.sessionData.playerMoney += calculatedTotal;
         // 현재 세션의 일차를 업데이트 (다음 날로)
         DataManager.instance.sessionData.DayState++;
+        // 변경된 세션 데이터를 기반으로 자동 저장 수행
+        DataManager.instance.SaveData();
 
-        if (DataManager.instance.sessionData.DayState > DataManager.instance.staticData.normalModeDate) 
+        // 먄일 자금이 모두 떨어졌을 경우 게임 패배 씬 재생
+        if(DataManager.instance.saveData.TotalMoney < 0)
         {
+            // 게임 패배 씬 로드
+            CutSceneManager.instance.ChooseCutScene(CutSceneType.Ending_Fire);
             SceneController.instance.EndCutSceneLoad();
             return;
         }
 
-        //Debug.Log($"다음 일자로 넘어갑니다. 현재 일차: {DataManager.instance.saveData.DayState}");
-        // 변경된 세션 데이터를 기반으로 자동 저장 수행
-        DataManager.instance.SaveData();
+        if (DataManager.instance.sessionData.DayState > DataManager.instance.staticData.normalModeDate) 
+        {
+            // 엔딩 조건 판별
+            CutSceneType endingType = DetermineEndingType();
+            
+            // CutSceneManager에 어떤 엔딩인지 알려두고 씬 이동
+            CutSceneManager.instance.ChooseCutScene(endingType); // ← 씬 로드 전에 예약
+            SceneController.instance.EndCutSceneLoad();
+            return;
+        }
+
         SceneController.instance.GameSceneLoad();
+    }
+
+    private CutSceneType DetermineEndingType()
+    {
+        var saveData = DataManager.instance.saveData;
+        var staticData = DataManager.instance.staticData;
+        if (saveData.TotalBribe >= staticData.brideThreshold)     return CutSceneType.Ending_Bribe;
+        if (saveData.trustPoint >= staticData.ejectsThreshold)   return CutSceneType.Ending_Ejects;
+        if (saveData.TotalMoney < 0)                            return CutSceneType.Ending_Fire;
+        return CutSceneType.Ending_Normal;
     }
 }

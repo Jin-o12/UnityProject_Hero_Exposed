@@ -245,7 +245,7 @@ public class NPCChatManager : MonoBehaviour
         string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보 (Daily Rule)
         string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보 (Intelligence + Stress)
 
-        Debug.Log($"[NPCChatManager] NPC 정보 프롬프트: {basicInfoPrompt}");
+        //Debug.Log($"[NPCChatManager] NPC 정보 프롬프트: {basicInfoPrompt}");
         Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{npcTypeInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
 
         return informationPrompt + "\n" + basicInfoPrompt + "\n" + npcTypeInfoPrompt + "\n" + raceInfoPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
@@ -278,6 +278,7 @@ public class NPCChatManager : MonoBehaviour
         {
             Debug.LogWarning($"[NPCChatManager] {profile.npcType} 타입에 해당하는 NpcTypePrompt를 찾지 못했습니다.");
         }
+        Debug.Log($"NPC type? : {profile.npcType}");
 
         return sb.ToString();
     }

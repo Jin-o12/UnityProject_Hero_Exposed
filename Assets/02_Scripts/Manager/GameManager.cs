@@ -210,9 +210,9 @@ public class GameManager : MonoBehaviour
                 break;
             case IdentityTypes.T_SMUGGLER:
                 // Eject를 선택했을 시 보상, Pass를 선택했을 시 큰 금전적 보상과 큰 신뢰도 하락
-                sessionData.playerMoney += _answer ? staticData.addMoney_Smuggler : (-1 * _addMoney);
+                sessionData.playerMoney += _answer ? staticData.addMoney_Smuggler : _addMoney;
                 sessionData.slushFund += _answer ? staticData.addMoney_Smuggler : 0;
-                sessionData.trustPoint += _answer ? staticData.addTrustPoint_Smuggler : -staticData.addTrustPoint_Smuggler;
+                sessionData.trustPoint += _answer ? -staticData.addTrustPoint_Smuggler : staticData.addTrustPoint_Smuggler;
                 break;
             default:
                 Debug.LogWarning("알 수 없는 NPC 유형입니다.");

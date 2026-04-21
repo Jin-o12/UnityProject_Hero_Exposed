@@ -50,3 +50,4 @@ MonoBehaviour:
     scriptText: "\uC6A9\uC0AC \uD55C \uB188 \uB193\uCE60 \uB54C\uB9C8\uB2E4 \uB124
       \uC6D4\uAE09\uC5D0\uC11C \uAE54 \uD14C\uB2C8\uAE4C \uB611\uBC14\uB85C \uD574.
       <br>\uC790, \uBCF4\uC548 \uB370\uC2A4\uD06C \uADFC\uBB34 \uC2DC\uC791\uD574."
+  backgroundMusic: {fileID: 8300000, guid: 61b65977fd94a264b80467eda2f885ab, type: 3}

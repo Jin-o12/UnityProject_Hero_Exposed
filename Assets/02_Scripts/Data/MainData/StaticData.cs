@@ -24,6 +24,10 @@ public class StaticData
     public MenualData menualData;                   // 매뉴얼 데이터
     public List<SuperiorLogData> superiorLogs;      // 상관 대사 로그 리스트
 
+    // 엔딩 조건
+    public int brideThreshold = 1500;               // 뇌물 수수 엔딩 조건 수치
+    public int ejectsThreshold = 5;                 // 철통 방어 엔딩 조건 수치
+
     /* 생성자 */
     public StaticData()
     {

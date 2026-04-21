@@ -7,6 +7,7 @@ public class CutsceneStep: ScriptableObject
 {
     public CutSceneType sceneType;
     public List<CutData> cutScene;
+    public AudioClip backgroundMusic;
 }
 
 [System.Serializable]
