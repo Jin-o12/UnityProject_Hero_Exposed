@@ -286,6 +286,17 @@ public class NPCChatManager : MonoBehaviour
     /* NPC의 기본적인 정보를 정의하는 프롬프트 생성 */
     private string MakeBasicInfoPrompt()
     {
+        // 기본 정보 부재 유형일 경우 정보를 아예 제거 (단, 스트레스 지수는 유지)
+        if (profile.knowledgeType == KnowledgeType.MissingBasicInfo || 
+            profile.knowledgeType == KnowledgeType.CompleteFake)
+        {
+            StringBuilder emptySb = new StringBuilder();
+            emptySb.AppendLine("<NPC 기본 정보>");
+            emptySb.AppendLine("현재 자신의 기본적인 신상 정보(이름, 직책 등)가 기억나지 않는 상태입니다.");
+            emptySb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
+            return emptySb.ToString();
+        }
+
         StringBuilder sb = new StringBuilder();
         sb.AppendLine("<NPC 기본 정보>");
         sb.AppendLine($"이름: {profile.name}");
@@ -347,8 +358,11 @@ public class NPCChatManager : MonoBehaviour
         {
             sb.AppendLine(dailyMemoPrompt.memoDescription);
             
-            // 통과 가능 여부(isPass)에 따라 실제 정보와 가짜 정보를 분리하여 제공
-            string memoContent = profile.isPass ? dailyMemoPrompt.realMemoContent : dailyMemoPrompt.fakeMemoContent;
+            // 지식 유형에 따라 실제 정보와 가짜 정보를 선택
+            bool useRealInfo = (profile.knowledgeType == KnowledgeType.PerfectTruth || 
+                               profile.knowledgeType == KnowledgeType.MissingBasicInfo);
+                               
+            string memoContent = useRealInfo ? dailyMemoPrompt.realMemoContent : dailyMemoPrompt.fakeMemoContent;
             sb.AppendLine(memoContent);
         }
         else

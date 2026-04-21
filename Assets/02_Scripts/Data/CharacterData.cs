@@ -6,6 +6,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
+public enum KnowledgeType
+{
+    PerfectTruth,       // 모든 정보를 알고 있음
+    MissingBasicInfo,    // 기본 정보를 모름
+    FakeDailyInfo,      // 일차별 정보를 잘못 알고 있음
+    CompleteFake        // 기본 정보 부재 + 일차 정보 오류
+}
+
 public class CharacterData
 {
     public string name;                         // 이름
@@ -22,5 +30,6 @@ public class CharacterData
     public IdentityTypes npcType;               // NPC 유형
     public string npcTypeId;                    // NPC 유형 ID
     public bool isPass;                         // 통과 가능 여부
+    public KnowledgeType knowledgeType;         // 지식 유형
 }
 

@@ -78,6 +78,10 @@ public class LoadCharacterData : MonoBehaviour
     [SerializeField] private string npcInfoPath;
     [SerializeField] private string npcTypePath;
 
+    [Header("Generation Settings")]
+    [Tooltip("진짜 NPC(T_DEMON)가 불완전한 정보를 가질 확률")]
+    private float imperfectChance = 0.25f;
+
     void Awake()
     {
         // 인스턴스 생성
@@ -205,6 +209,9 @@ public class LoadCharacterData : MonoBehaviour
 
         newChar.npcTypeId = selected.TypeID;
         newChar.isPass = selected.isPass;
+        
+        // 지식 유형 할당
+        newChar.knowledgeType = AssignKnowledgeType(selected.TypeID, selected.isPass);
 
         sessionData.npcList.Add(newChar);
         sessionData.maxNpcNum = sessionData.npcList.Count;
@@ -262,9 +269,36 @@ public class LoadCharacterData : MonoBehaviour
 
             newChar.npcTypeId = typeData.TypeID;
             newChar.isPass = typeData.isPass;
+
+            // 지식 유형 할당
+            newChar.knowledgeType = AssignKnowledgeType(typeData.TypeID, typeData.isPass);
+            
             dailyPool.Add(newChar);
         }
 
         return dailyPool;
+    }
+
+    /* 타입 및 패스 여부에 따른 지식 유형 판정 */
+    private KnowledgeType AssignKnowledgeType(string typeId, bool isPass)
+    {
+        if (typeId == "T_DEMON" && isPass)
+        {
+            // 진짜 마족일 경우 일정 확률로 불완전한 정보 부여
+            if (Random.value < imperfectChance)
+            {
+                // 50% 확률로 기본 정보 부재 또는 일차 정보 오류 중 하나 선택
+                return (Random.value < 0.5f) ? KnowledgeType.MissingBasicInfo : KnowledgeType.FakeDailyInfo;
+            }
+            return KnowledgeType.PerfectTruth;
+        }
+        else if (typeId == "T_HUMAN" && !isPass)
+        {
+            // 인간일 경우 무조건 완전한 가짜 (기본 정보 부재 + 가짜 일차 정보)
+            return KnowledgeType.CompleteFake;
+        }
+
+        // 그 외 타입(감사관, 뇌물꾼 등)은 기존 Pass 여부에 따라 기본값 할당
+        return isPass ? KnowledgeType.PerfectTruth : KnowledgeType.CompleteFake;
     }
 }
