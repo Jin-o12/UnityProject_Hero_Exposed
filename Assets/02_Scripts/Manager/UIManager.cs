@@ -162,7 +162,7 @@ public class UIManager : MonoBehaviour
     /* NPC 입장 연출 공통 로직 */
     private IEnumerator NpcWalkInAnimation()
     {
-        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f, 1f);
         yield return new WaitForSeconds(2.0f);
     }
 
@@ -203,7 +203,7 @@ public class UIManager : MonoBehaviour
         chatUIManager.SetSkipHintVisible(false);
 
         // NPC 퇴장 연출
-        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, 1f);
         yield return new WaitForSeconds(3.0f);
         StartNpcChat();
     }

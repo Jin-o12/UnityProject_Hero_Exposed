@@ -27,8 +27,9 @@ public static class VFXEvents
     // 화면 흔들림 연출 (target, duration, strength)
     public static Action<float, float> OnShakeScreen;
 
-    // NPC 걷기 연출 (npcRect)
-    public static Action<RectTransform, float> OnNpcWalkOut;
+    // NPC 걷기 연출 (npcRect, startXOffset, directionX)
+    // directionX: 1 = move to positive X (right), -1 = move to negative X (left)
+    public static Action<RectTransform, float, float> OnNpcWalkOut;
 
     // 격벽 내려오기 연출
     public static Action OnPlayBulkhead;

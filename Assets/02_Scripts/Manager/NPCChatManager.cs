@@ -46,6 +46,7 @@ public class NPCChatManager : MonoBehaviour
     public CharacterData profile;                   // 인물 정보
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
     private bool isUseTruthItem = false;             // 진실 요구 아이템 사용 여부
+    private const int MAX_STRESS = 120;                   // 최대 스트레스 수치 (예시값, 필요에 따라 조정)
 
     private void Awake()
     {
@@ -148,7 +149,7 @@ public class NPCChatManager : MonoBehaviour
             {
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
-                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
                 
                 // 감정 상태 즉시 업데이트
                 UpdateEmotionType();
@@ -160,6 +161,10 @@ public class NPCChatManager : MonoBehaviour
                 npcWindow.ChangeExpression(EmotionType.Normal);
                 npcWindow.TriggerTalkReaction();
                 chatUIManager.UpdateChat(EmotionType.Normal);
+
+                // 진실을 말하는 아이템 효과를 한 번만 적용하기 위해 리셋
+                isUseTruthItem = false;
+                
             }
             else
             {
@@ -213,7 +218,7 @@ public class NPCChatManager : MonoBehaviour
             {
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
-                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
 
                 // 감정 상태 즉시 업데이트
                 UpdateEmotionType();
@@ -232,6 +237,7 @@ public class NPCChatManager : MonoBehaviour
         }));
     }
 
+    #region 프롬프트 생성 메서드
     /* 프롬프트를 추합하여 하나의 프롬프트 생성 */
     private string MakePrompt()
     {
@@ -406,14 +412,13 @@ public class NPCChatManager : MonoBehaviour
         #endregion
 
         #region 압박감 상태
-        float stressRatio = 0f; 
-        if (profile.maxStress > 0)
-            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100;
+        // 절대값 기준 스트레스 수치 사용 (비율이 아닌 실제 값으로 비교)
+        float stressValue = currentEmotion.stressThreshold;
 
         string stressText = "압박감 상태를 알 수 없음."; 
         foreach (var stat in commonPrompt.stressPrompts)
         {
-            if (stressRatio >= stat.threshold)
+            if (stressValue >= stat.threshold)
             {
                 stressText = stat.promptText;
                 break; 
@@ -457,25 +462,25 @@ public class NPCChatManager : MonoBehaviour
 
         currentEmotion.stressThreshold += amount;
 
-        // 0~100 범위로 값을 제한
-        currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+        // 0~MAX_STRESS 범위로 값을 제한
+        currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
 
         // 감정 상태 업데이트 및 이벤트 호출
         UpdateEmotionType();
     }
+    #endregion
 
     /* 감정 상태를 갱신하는 메서드 */
     private void UpdateEmotionType()
     {
         if (profile == null || commonPrompt == null || currentEmotion == null) return;
 
-        float stressRatio = 0f;
-        if (profile.maxStress > 0)
-            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100;
+        // 절대값 기준 스트레스 수치 사용: commonPrompt의 threshold는 이제 절대값으로 해석됩니다.
+        float stressValue = currentEmotion.stressThreshold;
 
         foreach (var stat in commonPrompt.stressPrompts)
         {
-            if (stressRatio >= stat.threshold)
+            if (stressValue >= stat.threshold)
             {
                 currentEmotion.EmotionType = stat.emotionType;
                 break;
@@ -484,6 +489,12 @@ public class NPCChatManager : MonoBehaviour
 
         // 감정 변화 이벤트 호출
         currentEmotion.OnEmotionChanged?.Invoke();
+
+        // 스트레스가 최대치에 도달한 경우 중앙에서 한 번만 처리
+        if (currentEmotion.stressThreshold >= MAX_STRESS)
+        {
+            StartCoroutine(GameManager.instance?.TriggerAngryMovement());
+        }
     }
 }
 
@@ -491,7 +502,7 @@ public class NPCChatManager : MonoBehaviour
 [System.Serializable]
 public class NPCEmotionState
 {
-    [Range(0, 100)] public int stressThreshold;     // 스트레스 수치
+    [Range(0, 120)] public int stressThreshold;     // 스트레스 수치
     public EmotionType EmotionType;                 // 감정 상태
 
     // 값이 변할 때마다 호출할 이벤트

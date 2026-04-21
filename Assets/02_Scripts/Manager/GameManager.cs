@@ -38,7 +38,7 @@ public class GameManager : MonoBehaviour
     public GameState currentGameState;   // 현재 게임 상태
 
     private KeyCode openPauseKey = KeyCode.Escape;   // 설정 UI를 열기 위한 키
-    private KeyCode openTutorialKey = KeyCode.Tab;
+    private bool playAnimation = false; // 연출 재생 중인지 여부를 나타내는 플래그
 
     private void Awake()
     {
@@ -173,6 +173,11 @@ public class GameManager : MonoBehaviour
         // 3. 모든 연출 완료 후 데이터 처리
         CalculateTrustPoint(_answer);
 
+        ReadyNextNPC();
+    }
+
+    private void ReadyNextNPC()
+    {
         // 다음 NPC로 이동 준비
         sessionData.nowNpcInfo = null;
         sessionData.nowNpcIdx++;
@@ -223,6 +228,18 @@ public class GameManager : MonoBehaviour
         Debug.Log($"현재 자금: {sessionData.playerMoney}, 신뢰 점수: {sessionData.trustPoint}");
     }
 
+    /* 스트레스 지수가 120에 도달 했을 시 NPC가 자발적으로 퇴장 */
+    public IEnumerator TriggerAngryMovement()
+    {
+        playAnimation = true;
+        VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
+        yield return new WaitForSeconds(1.0f);
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, -1.0f);
+        yield return new WaitForSeconds(3.0f);
+        playAnimation = false;
+        ReadyNextNPC();
+    }
+
     /* 결과 선택 시 도장 애니메이션 코루틴 */
     private IEnumerator StampAnimation(bool _answer)
     {
@@ -235,6 +252,7 @@ public class GameManager : MonoBehaviour
         // 팝업을 닫음
         UIManager.instance.ClosePopup();
         yield return new WaitForSeconds(0.5f);
+        // 정답이 틀렸다면 화면 흔들기와 벌크헤드 효과 재생
         if(!_answer)
         {
             VFXEvents.OnShakeScreen?.Invoke(0.3f, 40f);
@@ -242,20 +260,21 @@ public class GameManager : MonoBehaviour
             yield return new WaitForSeconds(1.0f);
         }
         // NPC 퇴장 연출
-        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, 1f);
         yield return new WaitForSeconds(1.0f);
-        
     }
 
+    /* NPC 입장 애니메이션 */
     private IEnumerator NpcWalkInAnimation()
     {
-        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
+        // NPC 입장 연출 (화면 밖에서 들어오기 때문에 위치를 -600으로 시작)
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f, 1f);
         yield return new WaitForSeconds(2.0f);
     }
 
+    /* NPC 교체 애니메이션: 기존 NPC 퇴장 + 새 NPC 입장 */
     private IEnumerator NpcReplaceAnimation()
     {
-        //Debug.Log("NpcReplaceAnimation");
         yield return new WaitForSeconds(2.0f);
     }
 
@@ -281,6 +300,7 @@ public class GameManager : MonoBehaviour
         SceneController.instance.SettlementSceneLoad();
     }
 
+    /* 게임 상태 변경 */
     public void ChangeGameState(GameState newState)
     {
         currentGameState = newState;
