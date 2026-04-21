@@ -87,6 +87,7 @@ public class ShopUIManager : DataConector, IPopupBase
         hypnosisAppImage.sprite = staticData.GetItemDataByName(hypnosisAppName).icon;
 
         UpdateMoneyText();
+        UpdateInventoryUI();
     }
 
     void Start()
@@ -158,12 +159,13 @@ public class ShopUIManager : DataConector, IPopupBase
 
         for (int i = 0; i < playerItems.Length; i++)
         {
-            if (i < playerItems.Length)
+            ItemData item = playerItems[i];
+            if (item != null)
             {
-                ItemData item = playerItems[i];
-                if (item != null)
+                inventoryImage[i].sprite = item.icon;
+                if(item.icon==null)
                 {
-                    inventoryImage[i].sprite = item.icon;
+                    inventoryImage[i].sprite = null;
                 }
             }
         }

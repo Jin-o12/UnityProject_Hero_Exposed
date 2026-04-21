@@ -45,6 +45,7 @@ public class NPCChatManager : MonoBehaviour
 
     public CharacterData profile;                   // 인물 정보
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
+    private bool isUseTruthItem = false;             // 진실 요구 아이템 사용 여부
 
     private void Awake()
     {
@@ -224,6 +225,9 @@ public class NPCChatManager : MonoBehaviour
                 npcWindow.ChangeExpression(currentEmotion.EmotionType);
                 npcWindow.TriggerTalkReaction();
                 chatUIManager.UpdateChat(EmotionType.Normal);
+                
+                // 진실을 말하는 아이템 효과를 한 번만 적용하기 위해 리셋
+                isUseTruthItem = false;
             }
         }));
     }
@@ -246,9 +250,18 @@ public class NPCChatManager : MonoBehaviour
         string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보 (Intelligence + Stress)
 
         //Debug.Log($"[NPCChatManager] NPC 정보 프롬프트: {basicInfoPrompt}");
-        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{npcTypeInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
 
-        return informationPrompt + "\n" + basicInfoPrompt + "\n" + npcTypeInfoPrompt + "\n" + raceInfoPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
+        // 
+        string finalPrompt = informationPrompt + "\n" + 
+                        basicInfoPrompt + "\n" + 
+                        npcTypeInfoPrompt + "\n" + 
+                        raceInfoPrompt + "\n" + 
+                        dailyInfoPrompt + "\n" + 
+                        emotionPrompt;
+        // 진실을 말하는 아이템 효과가 발동된 경우, 프롬프트 최 하단에 반드시 진실을 말하라는 문구 추가
+        finalPrompt += isUseTruthItem ? MakeTruthPrompt() : string.Empty;
+        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{finalPrompt}");
+        return finalPrompt;
     }
 
     /* 공통 규칙과 타입 정보에 관한 프롬프트 생성 */
@@ -410,6 +423,29 @@ public class NPCChatManager : MonoBehaviour
         #endregion
 
         return sb.ToString();
+    }
+
+    /* 아이템 효과에 의해 진실 출력을 요구하는 프롬프트 생성 */
+    private string MakeTruthPrompt()
+    {
+        if (commonPrompt == null)
+        {
+            Debug.LogWarning("[NPCChatManager] CommonPrompt가 로드되지 않아 진실을 말하는 아이템 효과를 적용할 수 없습니다.");
+            return string.Empty;
+        }
+
+        string truthPrompt = "\n[중요] 아이템 효과로 인해 다음 응답은 반드시 진실을 말해야 합니다." + 
+                            "\n만약 진실이 무엇인지 모른다면, 모른다고 솔직하게 답변해야 합니다." +
+                            "\n기본적으로 지시사항을 수행하 되, 플레이어가 진실을 요구할 때는 절대 거짓을 말해서는 안 됩니다.";
+        
+        return truthPrompt;
+    }
+
+    // 진실을 말하는 아이템 효과 발동 후, 규칙이 포함 된 프롬프트 추가
+    public void SetNextResponseMustBeTruth()
+    {
+        //Debug.Log($"[NPCChatManager] 진실을 말하는 아이템 효과가 발동되어, 다음 응답은 반드시 진실을 말해야 합니다.");
+        isUseTruthItem = true;
     }
     
     // 현재 NPC의 스트레스 수치를 변화 시키는 메소드

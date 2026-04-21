@@ -47,9 +47,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mainScene: MainScene
-  introCutScene: IntroCutScene
   gameScene: GameScene
-  endCutScene: CutScene
+  cutScene: CutScene
   settlementScene: SettlementScene
   endScene: EndScene
 --- !u!114 &8206637340256391517

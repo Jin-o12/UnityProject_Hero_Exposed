@@ -78,7 +78,6 @@ public class ItemManager : MonoBehaviour
                     shopUIManager = FindFirstObjectByType<ShopUIManager>();
                     if (shopUIManager != null) shopUIManager.UpdateInventoryUI();
                 }
-                
                 return;
             }
         }
@@ -86,7 +85,6 @@ public class ItemManager : MonoBehaviour
         Debug.Log("아이템 슬롯이 가득 찼습니다.");
         return;
     }
-
     /* 아이템 사용 */
     public void UseItem(ItemData itemToUse)
     {
@@ -120,11 +118,12 @@ public class ItemManager : MonoBehaviour
     /* 실질적인 아이템 발동 로직 */
     private void TriggerItemEffect(ItemData item)
     {
+        NPCChatManager npcChatManager = FindFirstObjectByType<NPCChatManager>();
         // 아이템 효과 발동 로직 구현
         switch (item.effects)
         {
+            // 사용시 아이템 효과만큼 스트레스 수치 증가하는 아이템 효과 발동
             case ItemEffectType.IncreaseStress:
-                NPCChatManager npcChatManager = FindFirstObjectByType<NPCChatManager>();
                 if (npcChatManager == null)
                 {
                     Debug.LogWarning("[ItemManager] NPCChatManager을 찾을 수 없어 stressThreshold를 올릴 수 없습니다.");
@@ -133,11 +132,20 @@ public class ItemManager : MonoBehaviour
                 // NPCChatManager에게 스트레스 수치 증가 요청
                 npcChatManager.IncreaseStressThreshold(item.effectValue);
                 break;
+            // 아이템 사용 후 다음 질문에 반드시 진실을 말하는 아이템 효과 발동
             case ItemEffectType.RevealTruth:
                 Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isPass: {DataManager.instance.sessionData.nowNpcInfo.isPass}");
+                // 기존 프롬프트에서 반드시 진실을 말하라는 프롬프트가 추가
+                npcChatManager = FindFirstObjectByType<NPCChatManager>();
+                if (npcChatManager == null)
+                {
+                    Debug.LogWarning("[ItemManager] NPCChatManager을 찾을 수 없어 진실을 말하는 아이템 효과를 적용할 수 없습니다.");
+                    break;
+                }
+                npcChatManager.SetNextResponseMustBeTruth();
                 break;
+            // 아이템 효과만큼 마족/인간 1:1 확률로 보너스 NPC를 추가하는 아이템 효과 발동
             case ItemEffectType.AddWorkTime:
-                // 아이템 효과만큼 마족/인간 1:1 확률로 보너스 NPC를 추가
                 for (int i = 0; i < item.effectValue; i++)
                     LoadCharacterData.instance.AddBonusNpc(DataManager.instance.sessionData);
                 break;

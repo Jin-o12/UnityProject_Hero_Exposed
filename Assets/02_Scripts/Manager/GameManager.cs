@@ -144,10 +144,10 @@ public class GameManager : MonoBehaviour
         {
             UIManager.instance.ShowPopup(UIType.Pause);
         }
-        if(Input.GetKeyDown(openTutorialKey))
-        {
-            UIManager.instance.ShowPopup(UIType.Tutorial);
-        }
+        // if(Input.GetKeyDown(openTutorialKey))
+        // {
+        //     UIManager.instance.ShowPopup(UIType.Tutorial);
+        // }
     }
 
     /* 결과 선택에 대해 pass는 true, eject는 false로 받아 정답 유무를 계산 */
