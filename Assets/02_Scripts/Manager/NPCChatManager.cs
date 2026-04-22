@@ -493,7 +493,7 @@ public class NPCChatManager : MonoBehaviour
         // 스트레스가 최대치에 도달한 경우 중앙에서 한 번만 처리
         if (currentEmotion.stressThreshold >= MAX_STRESS)
         {
-            StartCoroutine(GameManager.instance?.TriggerAngryMovement());
+            GameManager.instance?.TriggerAngryMovement();
         }
     }
 }

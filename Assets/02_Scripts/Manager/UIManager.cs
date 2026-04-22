@@ -81,7 +81,7 @@ public class UIManager : MonoBehaviour
 
     private void OnDisable()
     {
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     /* 씬 로드 시 UI 초기화 */
@@ -125,7 +125,7 @@ public class UIManager : MonoBehaviour
         // 아이템 테이블 UI 초기화
         itemTableUI.Initialize(DataManager.instance.sessionData.playerItems);
         // UIManager 초기화 후 상급자 대사 설정
-        UIManager.instance.SetSuperiorDialogue();
+        SetSuperiorDialogue();
     }
 
     /* 상급자 대사 출력 */
@@ -148,7 +148,7 @@ public class UIManager : MonoBehaviour
             SpriteAtlas superiorImage = Resources.Load<SpriteAtlas>($"Data/Character/Superior");
             npcWindow.SetNPCImage(superiorImage);
             // NPC 입장 연출
-            StartCoroutine(NpcWalkInAnimation());
+            StartCoroutine(GameManager.instance.NpcWalkInAnimation());
 
             // 상관 대사 리스트를 코루틴으로 넘겨줌
             StartCoroutine(ShowDialogueWithDelay(superiorLogs));
@@ -157,15 +157,6 @@ public class UIManager : MonoBehaviour
         {
             StartNpcChat();
         }
-    }
-
-    /* NPC 입장 연출 공통 로직 */
-    private IEnumerator NpcWalkInAnimation()
-    {
-        ShowPopup(UIType.Block);
-        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f, 1f);
-        yield return new WaitForSeconds(2.0f);
-        ClosePopup();
     }
 
     /* 상급자 대사 종료 처리 공통 로직 */
@@ -205,11 +196,9 @@ public class UIManager : MonoBehaviour
         chatUIManager.SetSkipHintVisible(false);
 
         // NPC 퇴장 연출
-        ShowPopup(UIType.Block);
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, 1f);
         yield return new WaitForSeconds(3.0f);
         StartNpcChat();
-        ClosePopup();
     }
 
     public void UpdateNPCUI()

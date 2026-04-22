@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
-using UnityEngine.U2D;
+using UnityEngine.EventSystems;
 
 public class GameUIController : DataConector, IPanelBase
 {
@@ -19,8 +19,18 @@ public class GameUIController : DataConector, IPanelBase
     [Header("Buttons")]
     [SerializeField] private Button permitButton; // 출입 증명서 버튼
     [SerializeField] private Button manualButton; // 메뉴얼 버튼
-    [SerializeField] private Button pauseButton;   // Pass 버튼
-    [SerializeField] private Button tutorialButton;  // Eject 버튼
+    [SerializeField] private Button passButton;   // Pass 버튼
+    [SerializeField] private Button ejectButton;  // Eject 버튼
+    [SerializeField] private Button pauseButton;   // 일시정지 버튼
+    [SerializeField] private Button tutorialButton;  // 튜토리얼 버튼
+
+    private bool isInputBlocked = false;        // 입력 차단 여부
+
+    // 리스너 참조 저장 (제거/추가를 위해) - UnityAction 타입 사용
+    private UnityEngine.Events.UnityAction permitListener;
+    private UnityEngine.Events.UnityAction manualListener;
+    private UnityEngine.Events.UnityAction passListener;
+    private UnityEngine.Events.UnityAction ejectListener;
 
     [Header("Content")]
     [SerializeField] public RectTransform npcWindow;   // NPC 스프라이트 이미지
@@ -32,6 +42,7 @@ public class GameUIController : DataConector, IPanelBase
     {
         menualPopup = FindObjectOfType<MenualPopup>();
         idCardDisplay = FindObjectOfType<IDCardDisplay>();
+        InitPanel();
     }
 
     public void Start()
@@ -44,9 +55,16 @@ public class GameUIController : DataConector, IPanelBase
     {
         idCardDisplay.UpdateNPCInfo(); // NPC 정보 업데이트
         
-        // 버튼 이벤트 연결 (유니티 이벤트 리플렉션 호출 우회를 위한 람다식 사용)
-        permitButton.onClick.AddListener(() => ((IPanelBase)this).OnPermitButton());
-        manualButton.onClick.AddListener(() => ((IPanelBase)this).OnManualButton());
+        // 버튼 이벤트 연결 (리스너를 필드에 저장하고 등록)
+        permitListener = () => ((IPanelBase)this).OnPermitButton();
+        manualListener = () => ((IPanelBase)this).OnManualButton();
+        passListener = OnPassButton;
+        ejectListener = OnEjectButton;
+        
+        permitButton.onClick.AddListener(permitListener);
+        manualButton.onClick.AddListener(manualListener);
+        passButton.onClick.AddListener(passListener);
+        ejectButton.onClick.AddListener(ejectListener);
         pauseButton.onClick.AddListener(() => ((IPanelBase)this).OnPauseButton());
         tutorialButton.onClick.AddListener(() => ((IPanelBase)this).OnTutorialButton());
     }
@@ -54,12 +72,43 @@ public class GameUIController : DataConector, IPanelBase
     /* Pass 버튼을 눌렀을 시 */
     public void OnPassButton()
     {
+        if(isInputBlocked) return; // 입력이 차단된 경우 동작하지 않음
         OnDecideResult?.Invoke(true);
     }
 
     /* Eject 버튼을 눌렀을 시 */
     public void OnEjectButton()
-    {
+    {   
+        if(isInputBlocked) return; // 입력이 차단된 경우 동작하지 않음
         OnDecideResult?.Invoke(false);
+    }
+
+    public void BlockInput(bool isBlocked)
+    {
+        isInputBlocked = isBlocked;
+
+        // InitPanel이 호출되지 않았으면 리스너가 null이므로 체크
+        if (permitListener == null || manualListener == null || passListener == null || ejectListener == null)
+        {
+            Debug.LogWarning("리스너가 초기화되지 않았습니다. InitPanel이 호출되었는지 확인하세요.");
+            return;
+        }
+
+        if (isBlocked)
+        {
+            // 리스너 제거 (버튼은 보이지만 이벤트만 못 듣게 함)
+            permitButton.onClick.RemoveListener(permitListener);
+            manualButton.onClick.RemoveListener(manualListener);
+            passButton.onClick.RemoveListener(passListener);
+            ejectButton.onClick.RemoveListener(ejectListener);
+        }
+        else
+        {
+            // 리스너 다시 추가
+            permitButton.onClick.AddListener(permitListener);
+            manualButton.onClick.AddListener(manualListener);
+            passButton.onClick.AddListener(passListener);
+            ejectButton.onClick.AddListener(ejectListener);
+        }
     }
 }
