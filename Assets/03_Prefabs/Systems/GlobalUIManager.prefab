@@ -69,3 +69,7 @@ MonoBehaviour:
     uiObject: {fileID: 5559579204456025106, guid: e3cba42155edab045941a86184d950f3, type: 3}
   - uiType: 8
     uiObject: {fileID: 9003449968673516619, guid: 956eb64e2931b0e49b810931488a1f68, type: 3}
+  - uiType: 9
+    uiObject: {fileID: 4925183370636586649, guid: 2d9f428c55985204eb9bd9d688844269, type: 3}
+  - uiType: 10
+    uiObject: {fileID: 3297315472583558594, guid: f000d06bb3fcb58429a551503608b4fb, type: 3}

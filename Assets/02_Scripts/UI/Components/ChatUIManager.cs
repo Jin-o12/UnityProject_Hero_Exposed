@@ -15,18 +15,21 @@ public class ChatUIManager : DataConector
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;          // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;     // 대화를 입력하기 위한 InputField
-    // [SerializeField] private GameObject bubbleMessage;              // BubbleMessage를 띄우기 위한 패널
-    // [SerializeField] private TMP_Text bubbleText;
+    [SerializeField] private GameObject bubbleMessage;          // BubbleMessage를 띄우기 위한 패널
+    [SerializeField] private TMP_Text bubbleText;
     [SerializeField] private TMP_Text skipHintText;             // "Enter로 넘기기" 안내 문구
     [SerializeField] private float blinkInterval = 1.0f;        // 깜빡임 속도 (인스펙터 조절)
+    [SerializeField] private float bubbleMaxWidth = 600;        // 말풍선의 최대 너비
+    private int bubbleMessageVersion = 0;                       // 말풍선 취소 토큰 (새 메시지 도착 시 증가)
 
     [Header("Data")]  
     [SerializeField] private SessionData sessionData;           // 세션 데이터 (대화 기록 포함)
     private List<string> chatHistory;                           // 채팅 기록
 
     [Header("Audio References")]
-    public AudioSource sfxSource;
-    public AudioClip typingSound;
+    public AudioSource sfxSource;                               // 효과음 재생용 AudioSource
+    public AudioClip typingSound;                               // 타이핑 효과음
+    public AudioClip[] messageSounds;                           // 메시지 도착 효과음
 
     /// 상태 변수 /// 
     private bool isWaiting;                                     // 무언가를 기다려 입력이 불가능한 상태인지 체크
@@ -113,12 +116,12 @@ public class ChatUIManager : DataConector
         chatInputField.interactable = true;
         // 대기 애니메이션 초기화
         StartCoroutine(WaitMessageAnimation());
-        // 말풍선 텍스트 초기화
-        //bubbleMessage.SetActive(false);
+        //말풍선 텍스트 초기화
+        bubbleMessage.SetActive(false);
     }
 
     /* AI에 대한 응답으로 변한 감정 상태를 반영한 출력 */
-    public void UpdateChat(EmotionType emotionType)
+    public void UpdateChat()
     {
         // 답변이 도착 했으므로 대기 상태 해제
         SetIsWaiting(false);
@@ -142,12 +145,7 @@ public class ChatUIManager : DataConector
 
         // 현재 NPC 이름 가져오기
         string npcName = sessionData.npcList[sessionData.nowNpcIdx].name;
-        // 새로운 메시지를 채팅창에 추가
-        chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
-
-        // // 말풍선 메시지 출력 시작
-        //if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
-        //bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, latestMessage.Content));
+        UpdateChatMessage(npcName, latestMessage.Content);
     }
 
     /* 메세지만 출력하는 경우 */
@@ -155,55 +153,157 @@ public class ChatUIManager : DataConector
     {
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {message}\n";
-        // // 새로운 메세지를 말풍선으로 출력
-        // if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
-        // bubbleCoroutine = StartCoroutine(ShowBubbleMessage(npcName, message));
+        
+        // 버전 증가로 이전 타이핑을 취소 표시
+        bubbleMessageVersion++;
+        int myVersion = bubbleMessageVersion;
+        
+        // 현재 타이핑 중인 말풍선이 있다면 중단 및 사운드 정리
+        if (bubbleCoroutine != null)
+        {
+            StopCoroutine(bubbleCoroutine);
+            bubbleCoroutine = null;
+        }
+        if (sfxSource != null)
+        {
+            sfxSource.Stop();
+            sfxSource.loop = false;
+        }
+        
+        // 말풍선 텍스트 초기화 (새로운 메시지를 위해 이전 텍스트 제거) 및 활성화
+        if (bubbleText != null) bubbleText.text = "";
+        if (bubbleMessage != null) bubbleMessage.SetActive(true);
+        
+        // 새로운 메세지를 말풍선으로 출력(버전 토큰 전달)
+        bubbleCoroutine = StartCoroutine(ShowBubbleMessage(message, myVersion));
+        // 메시지 도착 효과음 랜덤하게 재생
+        if (sfxSource != null && messageSounds != null && messageSounds.Length > 0)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, messageSounds.Length);
+            sfxSource.PlayOneShot(messageSounds[randomIndex]);
+        }
     }
 
-    // /* 말풍선 메시지 코루틴 */
-    // IEnumerator ShowBubbleMessage(string npcName, string message)
-    // {
-    //     // 말풍선 패널 활성화
-    //     if (bubbleMessage != null) bubbleMessage.SetActive(true);
+    /* 말풍선 메시지 코루틴 */
+    IEnumerator ShowBubbleMessage(string message, int version = 0)
+    {
+        int myVersion = version;
         
-    //     // 타이핑 효과 실행 및 끝날 때까지 대기
-    //     yield return StartCoroutine(TypeText(message, 0.05f));
+        // 말풍선 패널 활성화
+        if (bubbleMessage != null) bubbleMessage.SetActive(true);
         
-    //     // 타이핑 완료 후 3초 대기
-    //     yield return new WaitForSeconds(3f);
+        // 말풍선 텍스트 초기화
+        if (bubbleText != null) bubbleText.text = "";
         
-    //     // 말풍선 패널 비활성화
-    //     if (bubbleMessage != null) bubbleMessage.SetActive(false);
-    //     bubbleCoroutine = null;
-    // }
+        // 타이핑 효과 실행 및 끝날 때까지 대기 (TypeText는 버전 불일치 시 조기종료)
+        yield return StartCoroutine(TypeText(message, 0.05f, myVersion));
+        
+        // 만약 중간에 새로운 메시지가 들어와 버전이 변경되었다면 종료
+        if (myVersion != bubbleMessageVersion)
+            yield break;
+        
+        // 타이핑 완료 후 3초 대기
+        yield return new WaitForSeconds(3f);
+        
+        // 대기 중에 새로운 메시지가 들어왔는지 다시 확인
+        if (myVersion != bubbleMessageVersion)
+            yield break;
+        
+        // 말풍선 패널 비활성화
+        if (bubbleMessage != null) bubbleMessage.SetActive(false);
+        
+        // 말풍선 텍스트 초기화 (다음 메시지 출력을 위해)
+        if (bubbleText != null) bubbleText.text = "";
+        
+        // 현재 코루틴 참조를 정리 (현재 버전일 때만)
+        if (bubbleCoroutine != null) bubbleCoroutine = null;
+    }
 
-    // IEnumerator TypeText(string text, float speed)
-    // {
-    //     isTyping = true;
-    //     //if (bubbleText != null) bubbleText.text = "";
+    /* 타이핑 효과 코루틴 */
+    IEnumerator TypeText(string text, float speed, int version = 0)
+    {
+        isTyping = true;
+        //if (bubbleText != null) bubbleText.text = "";
         
-    //     // 타이핑 사운드 시작
-    //     if (sfxSource != null && typingSound != null)
-    //     {
-    //         sfxSource.clip = typingSound;
-    //         sfxSource.loop = true;
-    //         sfxSource.Play();
-    //     }
+        // 타이핑 사운드 시작
+        if (sfxSource != null && typingSound != null)
+        {
+            sfxSource.clip = typingSound;
+            sfxSource.loop = true;
+            sfxSource.Play();
+        }
 
-    //     foreach (char letter in text.ToCharArray())
-    //     {
-    //         if (bubbleText != null) bubbleText.text += letter;
-    //         yield return new WaitForSeconds(speed);
-    //     }
+        foreach (char letter in text.ToCharArray())
+        {
+            // 취소 토큰 확인: 다른 메시지가 왔다면 조기 종료
+            if (version != bubbleMessageVersion)
+            {
+                if (sfxSource != null)
+                {
+                    sfxSource.Stop();
+                    sfxSource.loop = false;
+                }
+                isTyping = false;
+                yield break;
+            }
 
-    //     // 타이핑 완료 후 사운드 중지
-    //     if (sfxSource != null)
-    //     {
-    //         sfxSource.Stop();
-    //         sfxSource.loop = false;
-    //     }
-    //     isTyping = false;
-    // }
+            if (bubbleText != null)
+            {
+                bubbleText.text += letter;
+                
+                // 텍스트 너비 확인 및 최대 너비 초과 시 줄바꿈 처리
+                if (IsTextExceedingMaxWidth())
+                {
+                    // 마지막 문자가 공백이 아니면, 마지막 단어를 다음 줄로 이동
+                    if (letter != ' ')
+                    {
+                        HandleLineBreak();
+                    }
+                }
+            }
+            yield return new WaitForSeconds(speed);
+        }
+
+        // 타이핑 완료 후 사운드 중지
+        if (sfxSource != null)
+        {
+            sfxSource.Stop();
+            sfxSource.loop = false;
+        }
+        isTyping = false;
+    }
+
+    /* 텍스트가 최대 너비를 초과하는지 확인 */
+    private bool IsTextExceedingMaxWidth()
+    {
+        if (bubbleText == null || bubbleText.textInfo == null)
+            return false;
+
+        // 선호하는 너비(preferred width) 계산
+        bubbleText.ForceMeshUpdate();
+        float preferredWidth = bubbleText.GetPreferredValues().x;
+
+        return preferredWidth > bubbleMaxWidth;
+    }
+
+    /* 최대 너비 초과 시 줄바꿈 처리 */
+    private void HandleLineBreak()
+    {
+        if (bubbleText == null || string.IsNullOrEmpty(bubbleText.text))
+            return;
+
+        string currentText = bubbleText.text;
+        int lastSpaceIndex = currentText.LastIndexOf(' ');
+
+        // 현재 줄에서 마지막 공백을 찾아서 그 위치에 줄바꿈 삽입
+        if (lastSpaceIndex > 0 && lastSpaceIndex < currentText.Length - 1)
+        {
+            // 공백 이후의 텍스트를 다음 줄로 이동
+            string beforeBreak = currentText.Substring(0, lastSpaceIndex);
+            string afterBreak = currentText.Substring(lastSpaceIndex + 1);
+            bubbleText.text = beforeBreak + "\n" + afterBreak;
+        }
+    }
 
     /* 채팅창 초기화 */
     public void ClearChat()
@@ -249,7 +349,7 @@ public class ChatUIManager : DataConector
         string originalChat = chatDisplayText.text;
         
         int dotCount = 0;
-        
+            
         // AI의 답변이 도착하기 전(isWaitingForAI == true)까지 계속 무한반복
         while (isWaiting)
         {

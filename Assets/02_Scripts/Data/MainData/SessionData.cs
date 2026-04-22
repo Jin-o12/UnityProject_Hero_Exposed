@@ -20,21 +20,26 @@ public class SessionData
     [SerializeField] public CharacterData nowNpcInfo;       // 현재 NPC에 대한 정보
     [SerializeField] public List<Message> chatHistory;      // NPC와의 대화 기록: 게임 내에서 보여지는 대화 기록
 
-
+    /// <summary>
+    /// > DataSync 어트리뷰트 설명
+    /// accumulateOnSave: true -> 저장 시 누적
+    /// accumulateOnSave: false -> 저장 시 초기화
+    /// loadToSession: true -> 로드 시 세션 데이터로 불러옴
+    /// loadToSession: false -> 로드 시 세션 데이터에 반영하지 않음
+    /// </summary>
     [Header("게임 진행에 필요한 정보: 한 세션에서만 사용 되는 데이터")]
     [SerializeField] [DataSync("DayState", accumulateOnSave: false, loadToSession: true)] public int DayState;                  // 현재 스테이지
-    [SerializeField] [DataSync("TotalHeroCaught", accumulateOnSave: true, loadToSession: false)] public int heroCaught;         // 영웅 검거 수
+    [SerializeField] [DataSync("TotalCorrectCounts", accumulateOnSave: true, loadToSession: false)] public int correctCounts;   // 정답 횟수
     [SerializeField] [DataSync("TotalWrongDecision", accumulateOnSave: true, loadToSession: false)] public int wrongDecision;   // 오판 수
+    [SerializeField] [DataSync("TotalPassInspector", accumulateOnSave: true, loadToSession: false)] public int passInspector;   // 감사관을 보내 준(오판한) 수
 
     [Header("플레이어 데이터: 게임 전체에 걸쳐 유지되는 데이터")]
     [SerializeField] public ItemData[] playerItems;             // 플레이어가 보유한 아이템 리스트
     [SerializeField] public readonly int maxInventorySize;      // 인벤토리 최대 크기
-    [SerializeField] [DataSync("TotalMoney", accumulateOnSave: false, loadToSession: true)] public int playerMoney;              // 보유 자금
-    [SerializeField] [DataSync("trustPoint", accumulateOnSave: true, loadToSession: false)] public int trustPoint;               // 현재 신뢰 포인트
-    [SerializeField] [DataSync("TotalBribe", accumulateOnSave: true, loadToSession: false)] public int slushFund;                // 현재 비자금
-    [SerializeField] [DataSync("TotalPenalty", accumulateOnSave: true, loadToSession: false)] public int penaltyMoney;            // 현재 벌금
+    [SerializeField] [DataSync("TotalMoney", accumulateOnSave: true, loadToSession: true)] public int playerMoney;              // 보유 자금
+    [SerializeField] [DataSync("trustPoint", accumulateOnSave: true, loadToSession: true)] public int trustPoint;               // 현재 신뢰 포인트
+    [SerializeField] [DataSync("TotalBribe", accumulateOnSave: true, loadToSession: false)] public int slushFund;               // 현재 비자금
     
-
     public SessionData()
     {
         DayState = 1;
@@ -49,8 +54,9 @@ public class SessionData
         playerMoney = 0;                                // 세션 자금
         trustPoint = 0;                                 // 세션 신뢰 포인트
         slushFund = 0;                                  // 세션 비자금
-        penaltyMoney = 0;                               // 세션 벌금
-        heroCaught = 0;                                 // 세션 영웅 검거 수
+        correctCounts = 0;                                 // 세션 영웅 검거 수
+        passInspector = 0;                              // 세션 감사관을 보내 준 수
+        wrongDecision = 0;                              // 세션 오판 수
 
         maxInventorySize = 3;                           // 인벤토리 최대 크기 설정
         playerItems = new ItemData[maxInventorySize];   // 플레이어가 보유한 아이템 리스트 초기화

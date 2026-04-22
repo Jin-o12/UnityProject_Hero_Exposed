@@ -78,6 +78,10 @@ public class LoadCharacterData : MonoBehaviour
     [SerializeField] private string npcInfoPath;
     [SerializeField] private string npcTypePath;
 
+    [Header("Generation Settings")]
+    [Tooltip("진짜 NPC(T_DEMON)가 불완전한 정보를 가질 확률")]
+    private float imperfectChance = 0.25f;
+
     void Awake()
     {
         // 인스턴스 생성
@@ -205,6 +209,9 @@ public class LoadCharacterData : MonoBehaviour
 
         newChar.npcTypeId = selected.TypeID;
         newChar.isPass = selected.isPass;
+        
+        // 지식 유형 할당
+        newChar.knowledgeType = AssignKnowledgeType(selected.TypeID, selected.isPass);
 
         sessionData.npcList.Add(newChar);
         sessionData.maxNpcNum = sessionData.npcList.Count;
@@ -250,9 +257,28 @@ public class LoadCharacterData : MonoBehaviour
         }
 
         // 3. 섞인 덱 순서대로 기반 캐릭터 만들고 Identity 속성 입히기
+        //    가능한 경우 서로 다른 종족을 갖도록 재생성 시도 (단, 시도 횟수 제한 및 종족 수 고려)
+        HashSet<string> usedRaces = new HashSet<string>();
+        int availableRaceCount = (npcInfoDatabase != null && npcInfoDatabase.NpcPool != null) ? npcInfoDatabase.NpcPool.Count : 0;
+        const int MAX_ATTEMPTS = 30;
+
         foreach (var typeData in typeDeck)
         {
-            CharacterData newChar = GenerateCharacterBase();
+            CharacterData newChar = null;
+            int attempts = 0;
+
+            // 가능한 경우 중복되지 않은 종족을 얻을 때까지 재생성 시도
+            do
+            {
+                newChar = GenerateCharacterBase();
+                attempts++;
+                if (newChar == null) break;
+            }
+            while (!string.IsNullOrEmpty(newChar.race)
+                   && usedRaces.Contains(newChar.race)
+                   && usedRaces.Count < availableRaceCount
+                   && attempts < MAX_ATTEMPTS);
+
             if (newChar == null) continue;
 
             if (System.Enum.TryParse(typeData.TypeID, out IdentityTypes parsedType))
@@ -262,9 +288,42 @@ public class LoadCharacterData : MonoBehaviour
 
             newChar.npcTypeId = typeData.TypeID;
             newChar.isPass = typeData.isPass;
+
+            // 지식 유형 할당
+            newChar.knowledgeType = AssignKnowledgeType(typeData.TypeID, typeData.isPass);
+
+            // 사용된 종족 목록에 추가 (가능한 경우)
+            if (!string.IsNullOrEmpty(newChar.race) && !usedRaces.Contains(newChar.race))
+                usedRaces.Add(newChar.race);
+            else if (usedRaces.Count >= availableRaceCount)
+                Debug.LogWarning("[LoadCharacterData] 사용 가능한 모든 종족을 사용했습니다. 중복이 허용됩니다.");
+
             dailyPool.Add(newChar);
         }
 
         return dailyPool;
+    }
+
+    /* 타입 및 패스 여부에 따른 지식 유형 판정 */
+    private KnowledgeType AssignKnowledgeType(string typeId, bool isPass)
+    {
+        if (typeId == "T_DEMON" && isPass)
+        {
+            // 진짜 마족일 경우 일정 확률로 불완전한 정보 부여
+            if (Random.value < imperfectChance)
+            {
+                // 50% 확률로 기본 정보 부재 또는 일차 정보 오류 중 하나 선택
+                return (Random.value < 0.5f) ? KnowledgeType.MissingBasicInfo : KnowledgeType.FakeDailyInfo;
+            }
+            return KnowledgeType.PerfectTruth;
+        }
+        else if (typeId == "T_HUMAN" && !isPass)
+        {
+            // 인간일 경우 무조건 완전한 가짜 (기본 정보 부재 + 가짜 일차 정보)
+            return KnowledgeType.CompleteFake;
+        }
+
+        // 그 외 타입(감사관, 뇌물꾼 등)은 기존 Pass 여부에 따라 기본값 할당
+        return isPass ? KnowledgeType.PerfectTruth : KnowledgeType.CompleteFake;
     }
 }

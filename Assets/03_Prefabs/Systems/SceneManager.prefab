@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7944519722091140968}
   - component: {fileID: 2496475126220553460}
   - component: {fileID: 8206637340256391517}
+  - component: {fileID: 3265445723264046060}
   m_Layer: 0
   m_Name: SceneManager
   m_TagString: Untagged
@@ -46,9 +47,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mainScene: MainScene
-  introCutScene: IntroCutScene
   gameScene: GameScene
-  endCutScene: EndCutScene
+  cutScene: CutScene
   settlementScene: SettlementScene
   endScene: EndScene
 --- !u!114 &8206637340256391517
@@ -63,4 +63,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af05e3c82c11e354b897866ca23fdd51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  loadingCanvas: {fileID: 2065263850643186512, guid: b286f8f491bada640b8f2ce27d120561, type: 3}
+--- !u!114 &3265445723264046060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 74651215070942338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55b85f57383f41f44b67d898e1f685bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cutscenes:
+  - {fileID: 11400000, guid: a65e015aa23521e48ab2a0f9562aa7ad, type: 2}
+  - {fileID: 11400000, guid: a8ed7469a724ead408b26759e685500c, type: 2}
+  - {fileID: 11400000, guid: b3a2ee60c5b23404498708ea786d46df, type: 2}
+  - {fileID: 11400000, guid: 02f53015d8cf3504383203f90cec5afb, type: 2}
+  - {fileID: 11400000, guid: 59b63e4a4ee597b48bc19cb06a03dbf7, type: 2}

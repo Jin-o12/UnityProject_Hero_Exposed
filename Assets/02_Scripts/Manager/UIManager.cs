@@ -81,7 +81,7 @@ public class UIManager : MonoBehaviour
 
     private void OnDisable()
     {
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     /* 씬 로드 시 UI 초기화 */
@@ -125,7 +125,7 @@ public class UIManager : MonoBehaviour
         // 아이템 테이블 UI 초기화
         itemTableUI.Initialize(DataManager.instance.sessionData.playerItems);
         // UIManager 초기화 후 상급자 대사 설정
-        UIManager.instance.SetSuperiorDialogue();
+        SetSuperiorDialogue();
     }
 
     /* 상급자 대사 출력 */
@@ -148,7 +148,7 @@ public class UIManager : MonoBehaviour
             SpriteAtlas superiorImage = Resources.Load<SpriteAtlas>($"Data/Character/Superior");
             npcWindow.SetNPCImage(superiorImage);
             // NPC 입장 연출
-            StartCoroutine(NpcWalkInAnimation());
+            StartCoroutine(GameManager.instance.NpcWalkInAnimation());
 
             // 상관 대사 리스트를 코루틴으로 넘겨줌
             StartCoroutine(ShowDialogueWithDelay(superiorLogs));
@@ -157,13 +157,6 @@ public class UIManager : MonoBehaviour
         {
             StartNpcChat();
         }
-    }
-
-    /* NPC 입장 연출 공통 로직 */
-    private IEnumerator NpcWalkInAnimation()
-    {
-        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f);
-        yield return new WaitForSeconds(2.0f);
     }
 
     /* 상급자 대사 종료 처리 공통 로직 */
@@ -203,18 +196,9 @@ public class UIManager : MonoBehaviour
         chatUIManager.SetSkipHintVisible(false);
 
         // NPC 퇴장 연출
-        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 0.0f);
+        VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, 1.0f, 1f);
         yield return new WaitForSeconds(3.0f);
         StartNpcChat();
-    }
-
-    private void Update()
-    {
-        // Playing 상태가 아닐 때 인게임 UI들의 입력 무시
-        if(GameManager.instance != null && GameManager.instance.currentGameState != GameState.Playing)
-            LockUI();
-        else
-            UnlockUI();
     }
 
     public void UpdateNPCUI()
@@ -230,26 +214,9 @@ public class UIManager : MonoBehaviour
         NPCChatManager.Instance.SendPrompt();            
     }
 
-    /* UI 조작 이벤트 모두 차단 */
-    public void LockUI()
-    {
-        if (UnityEngine.EventSystems.EventSystem.current != null)
-            UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = false;
-    }
-
-    /* UI 조작 가능하게 이벤트 복구 */
-    public void UnlockUI()
-    {
-        if (UnityEngine.EventSystems.EventSystem.current != null)
-            UnityEngine.EventSystems.EventSystem.current.sendNavigationEvents = true;
-    }
-
     /* 팝업 출력 */
     public void ShowPopup(UIType _type)
     {
-        // 연출 중이면 조작 무시
-        if (isAnimating) return;
-
         // 이미 존재하는(생성된) UI면 해당 UI를 활성화하고 Stack에 적재
         if(UIDictionary.TryGetValue(_type, out GameObject targetUI))
         {
@@ -392,5 +359,12 @@ public class UIManager : MonoBehaviour
     {
         if (chatUIManager != null)
             chatUIManager.ClearChat();
+    }
+
+    /* 연출 중 플래그 설정 */
+    public void SetIsAnimating(bool _isAnimating)
+    {
+        if(isAnimating!= _isAnimating)
+            isAnimating = _isAnimating;
     }
 }

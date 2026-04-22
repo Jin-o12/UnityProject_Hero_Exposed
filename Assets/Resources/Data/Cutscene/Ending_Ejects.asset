@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 182b9b2f792a26c45a4caea1bbbde656, type: 3}
+  m_Name: Ending_Ejects
+  m_EditorClassIdentifier: 
+  sceneType: 3
+  cutScene:
+  - cutImage: {fileID: 21300000, guid: 770533dbd08622f4a9a3580f0a02b357, type: 3}
+    scriptText: "\uD68C\uC0AC\uC758 \uBCF4\uC548\uC740 \uC644\uBCBD\uD558\uAC8C \uC9C0\uCF30\uC2B5\uB2C8\uB2E4!\n\uADF8\uB7EC\uBA74\uC11C
+      \uB4B7\uB3C8\uB9CC \uAD50\uBB18\uD558\uAC8C \uBE7C\uB3CC\uB9B0 \uC644\uBCBD\uD55C
+      \uC904\uD0C0\uAE30!"
+  - cutImage: {fileID: 21300000, guid: c1a6f4b259f526548a86978c256d206f, type: 3}
+    scriptText: "\uB2F9\uC2E0\uC740 \uB9C8\uC655\uBB3C\uC0B0\uC744 \uB4A4\uD1B5\uC218\uCE58\uACE0
+      \uCC59\uAE34 \uBE44\uC790\uAE08\uC73C\uB85C \uCD08\uD638\uD654 \uAC1C\uC778
+      \uB358\uC804\uC744 \uCC28\uB838\uC2B5\uB2C8\uB2E4!"
+  - cutImage: {fileID: 21300000, guid: 7ee5d1e3d7f974b40942b5204b8bf4d2, type: 3}
+    scriptText: "\uCCAD\uCD98\uC744 \uBC14\uCE60 \uD544\uC694 \uC788\uB098\uC694?
+      \uB3C8\uC774 \uCD5C\uACE0\uC8E0. \n\uC131\uACF5\uC801\uC778 '\uC644\uBCBD\uD55C
+      \uC5D1\uC2DC\uD2B8'\uB97C \uCD95\uD558\uD569\uB2C8\uB2E4!"
+  backgroundMusic: {fileID: 8300000, guid: da5a39585c7ca0c4c87ecdf03694f0f1, type: 3}

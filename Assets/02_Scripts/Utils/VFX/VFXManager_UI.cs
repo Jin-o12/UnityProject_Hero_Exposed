@@ -258,7 +258,7 @@ public class VFXManager_UI : MonoBehaviour
         if (bulkheadImage != null)
             bulkheadOriginalPos = bulkheadImage.anchoredPosition;
 
-        Debug.Log($"[Bulkhead] InitBulkhead - 검색 이름: '{bulkheadObjectName}', 결과: {(bulkheadImage != null ? $"OK ({bulkheadImage.name})" : "null")}");
+        //Debug.Log($"[Bulkhead] InitBulkhead - 검색 이름: '{bulkheadObjectName}', 결과: {(bulkheadImage != null ? $"OK ({bulkheadImage.name})" : "null")}");
     }
 
     public void PlayBulkheadEffect()
@@ -267,7 +267,7 @@ public class VFXManager_UI : MonoBehaviour
         if (bulkheadImage == null)
             InitBulkhead();
 
-        Debug.Log($"[Bulkhead] PlayBulkheadEffect 호출 - bulkheadImage: {(bulkheadImage != null ? bulkheadImage.name : "null")}");
+        //Debug.Log($"[Bulkhead] PlayBulkheadEffect 호출 - bulkheadImage: {(bulkheadImage != null ? bulkheadImage.name : "null")}");
         if (bulkheadImage == null) return;
 
         // 혹시 진행 중인 트윈이 있으면 강제 종료 후 원위치

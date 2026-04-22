@@ -45,6 +45,8 @@ public class NPCChatManager : MonoBehaviour
 
     public CharacterData profile;                   // 인물 정보
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
+    private bool isUseTruthItem = false;             // 진실 요구 아이템 사용 여부
+    private const int MAX_STRESS = 120;                   // 최대 스트레스 수치 (예시값, 필요에 따라 조정)
 
     private void Awake()
     {
@@ -147,7 +149,7 @@ public class NPCChatManager : MonoBehaviour
             {
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
-                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
                 
                 // 감정 상태 즉시 업데이트
                 UpdateEmotionType();
@@ -158,7 +160,11 @@ public class NPCChatManager : MonoBehaviour
                 // UI 업데이트
                 npcWindow.ChangeExpression(EmotionType.Normal);
                 npcWindow.TriggerTalkReaction();
-                chatUIManager.UpdateChat(EmotionType.Normal);
+                chatUIManager.UpdateChat();
+
+                // 진실을 말하는 아이템 효과를 한 번만 적용하기 위해 리셋
+                isUseTruthItem = false;
+                
             }
             else
             {
@@ -184,6 +190,13 @@ public class NPCChatManager : MonoBehaviour
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
     public async void SendPlayerMessage(string message)
     {    
+        // 이전 AI 요청이 아직 완료되지 않았다면 무시
+        if (openAIClient != null && openAIClient.IsProcessing)
+        {
+            Debug.LogWarning("[NPCChatManager] AI가 이미 응답 중입니다. 대화가 완료된 후 다시 시도해주세요.");
+            return;
+        }
+
         await openAIClient.SetSystemPrompt(MakePrompt());
 
         // 세션 데이터에 플레이어의 채팅 내용 추가
@@ -205,7 +218,7 @@ public class NPCChatManager : MonoBehaviour
             {
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
-                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
 
                 // 감정 상태 즉시 업데이트
                 UpdateEmotionType();
@@ -216,11 +229,15 @@ public class NPCChatManager : MonoBehaviour
                 // 대화가 업데이트 되었기 때문에 이벤트 호출
                 npcWindow.ChangeExpression(currentEmotion.EmotionType);
                 npcWindow.TriggerTalkReaction();
-                chatUIManager.UpdateChat(EmotionType.Normal);
+                chatUIManager.UpdateChat();
+                
+                // 진실을 말하는 아이템 효과를 한 번만 적용하기 위해 리셋
+                isUseTruthItem = false;
             }
         }));
     }
 
+    #region 프롬프트 생성 메서드
     /* 프롬프트를 추합하여 하나의 프롬프트 생성 */
     private string MakePrompt()
     {
@@ -238,10 +255,19 @@ public class NPCChatManager : MonoBehaviour
         string dailyInfoPrompt = MakeDailyInfoPrompt();         // 오늘의 정보 (Daily Rule)
         string emotionPrompt = MakeEmotionPrompt();             // 감정 상태에 따른 정보 (Intelligence + Stress)
 
-        Debug.Log($"[NPCChatManager] NPC 정보 프롬프트: {basicInfoPrompt}");
-        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{informationPrompt}\n{basicInfoPrompt}\n{npcTypeInfoPrompt}\n{raceInfoPrompt}\n{dailyInfoPrompt}\n{emotionPrompt}");
+        //Debug.Log($"[NPCChatManager] NPC 정보 프롬프트: {basicInfoPrompt}");
 
-        return informationPrompt + "\n" + basicInfoPrompt + "\n" + npcTypeInfoPrompt + "\n" + raceInfoPrompt + "\n" + dailyInfoPrompt + "\n" + emotionPrompt;
+        // 
+        string finalPrompt = informationPrompt + "\n" + 
+                        basicInfoPrompt + "\n" + 
+                        npcTypeInfoPrompt + "\n" + 
+                        raceInfoPrompt + "\n" + 
+                        dailyInfoPrompt + "\n" + 
+                        emotionPrompt;
+        // 진실을 말하는 아이템 효과가 발동된 경우, 프롬프트 최 하단에 반드시 진실을 말하라는 문구 추가
+        finalPrompt += isUseTruthItem ? MakeTruthPrompt() : string.Empty;
+        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{finalPrompt}");
+        return finalPrompt;
     }
 
     /* 공통 규칙과 타입 정보에 관한 프롬프트 생성 */
@@ -271,6 +297,7 @@ public class NPCChatManager : MonoBehaviour
         {
             Debug.LogWarning($"[NPCChatManager] {profile.npcType} 타입에 해당하는 NpcTypePrompt를 찾지 못했습니다.");
         }
+        Debug.Log($"NPC type? : {profile.npcType}");
 
         return sb.ToString();
     }
@@ -278,6 +305,17 @@ public class NPCChatManager : MonoBehaviour
     /* NPC의 기본적인 정보를 정의하는 프롬프트 생성 */
     private string MakeBasicInfoPrompt()
     {
+        // 기본 정보 부재 유형일 경우 정보를 아예 제거 (단, 스트레스 지수는 유지)
+        if (profile.knowledgeType == KnowledgeType.MissingBasicInfo || 
+            profile.knowledgeType == KnowledgeType.CompleteFake)
+        {
+            StringBuilder emptySb = new StringBuilder();
+            emptySb.AppendLine("<NPC 기본 정보>");
+            emptySb.AppendLine("현재 자신의 기본적인 신상 정보(이름, 직책 등)가 기억나지 않는 상태입니다.");
+            emptySb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
+            return emptySb.ToString();
+        }
+
         StringBuilder sb = new StringBuilder();
         sb.AppendLine("<NPC 기본 정보>");
         sb.AppendLine($"이름: {profile.name}");
@@ -339,8 +377,11 @@ public class NPCChatManager : MonoBehaviour
         {
             sb.AppendLine(dailyMemoPrompt.memoDescription);
             
-            // 통과 가능 여부(isPass)에 따라 실제 정보와 가짜 정보를 분리하여 제공
-            string memoContent = profile.isPass ? dailyMemoPrompt.realMemoContent : dailyMemoPrompt.fakeMemoContent;
+            // 지식 유형에 따라 실제 정보와 가짜 정보를 선택
+            bool useRealInfo = (profile.knowledgeType == KnowledgeType.PerfectTruth || 
+                               profile.knowledgeType == KnowledgeType.MissingBasicInfo);
+                               
+            string memoContent = useRealInfo ? dailyMemoPrompt.realMemoContent : dailyMemoPrompt.fakeMemoContent;
             sb.AppendLine(memoContent);
         }
         else
@@ -371,14 +412,13 @@ public class NPCChatManager : MonoBehaviour
         #endregion
 
         #region 압박감 상태
-        float stressRatio = 0f; 
-        if (profile.maxStress > 0)
-            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100;
+        // 절대값 기준 스트레스 수치 사용 (비율이 아닌 실제 값으로 비교)
+        float stressValue = currentEmotion.stressThreshold;
 
         string stressText = "압박감 상태를 알 수 없음."; 
         foreach (var stat in commonPrompt.stressPrompts)
         {
-            if (stressRatio >= stat.threshold)
+            if (stressValue >= stat.threshold)
             {
                 stressText = stat.promptText;
                 break; 
@@ -388,6 +428,27 @@ public class NPCChatManager : MonoBehaviour
         #endregion
 
         return sb.ToString();
+    }
+
+    /* 아이템 효과에 의해 진실 출력을 요구하는 프롬프트 생성 */
+    private string MakeTruthPrompt()
+    {
+        if (commonPrompt == null)
+        {
+            Debug.LogWarning("[NPCChatManager] CommonPrompt가 로드되지 않아 진실을 말하는 아이템 효과를 적용할 수 없습니다.");
+            return string.Empty;
+        }
+
+        string truthPrompt = "\n[TruthItem] On";
+        
+        return truthPrompt;
+    }
+
+    // 진실을 말하는 아이템 효과 발동 후, 규칙이 포함 된 프롬프트 추가
+    public void SetNextResponseMustBeTruth()
+    {
+        //Debug.Log($"[NPCChatManager] 진실을 말하는 아이템 효과가 발동되어, 다음 응답은 반드시 진실을 말해야 합니다.");
+        isUseTruthItem = true;
     }
     
     // 현재 NPC의 스트레스 수치를 변화 시키는 메소드
@@ -399,25 +460,25 @@ public class NPCChatManager : MonoBehaviour
 
         currentEmotion.stressThreshold += amount;
 
-        // 0~100 범위로 값을 제한
-        currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, 100);
+        // 0~MAX_STRESS 범위로 값을 제한
+        currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
 
         // 감정 상태 업데이트 및 이벤트 호출
         UpdateEmotionType();
     }
+    #endregion
 
     /* 감정 상태를 갱신하는 메서드 */
     private void UpdateEmotionType()
     {
         if (profile == null || commonPrompt == null || currentEmotion == null) return;
 
-        float stressRatio = 0f;
-        if (profile.maxStress > 0)
-            stressRatio = (currentEmotion.stressThreshold / (float)profile.maxStress) * 100;
+        // 절대값 기준 스트레스 수치 사용: commonPrompt의 threshold는 이제 절대값으로 해석됩니다.
+        float stressValue = currentEmotion.stressThreshold;
 
         foreach (var stat in commonPrompt.stressPrompts)
         {
-            if (stressRatio >= stat.threshold)
+            if (stressValue >= stat.threshold)
             {
                 currentEmotion.EmotionType = stat.emotionType;
                 break;
@@ -426,6 +487,12 @@ public class NPCChatManager : MonoBehaviour
 
         // 감정 변화 이벤트 호출
         currentEmotion.OnEmotionChanged?.Invoke();
+
+        // 스트레스가 최대치에 도달한 경우 중앙에서 한 번만 처리
+        if (currentEmotion.stressThreshold >= MAX_STRESS)
+        {
+            GameManager.instance?.TriggerAngryMovement();
+        }
     }
 }
 
@@ -433,7 +500,7 @@ public class NPCChatManager : MonoBehaviour
 [System.Serializable]
 public class NPCEmotionState
 {
-    [Range(0, 100)] public int stressThreshold;     // 스트레스 수치
+    [Range(0, 120)] public int stressThreshold;     // 스트레스 수치
     public EmotionType EmotionType;                 // 감정 상태
 
     // 값이 변할 때마다 호출할 이벤트

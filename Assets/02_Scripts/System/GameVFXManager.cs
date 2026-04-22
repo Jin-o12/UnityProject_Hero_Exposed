@@ -117,7 +117,7 @@ public class GameVFXManager : MonoBehaviour
 
     private void HandlePlayBulkhead()
     {
-        Debug.Log($"[Bulkhead] HandlePlayBulkhead 호출 - vfxManagerUI: {(vfxManagerUI != null ? "OK" : "null")}");
+        //Debug.Log($"[Bulkhead] HandlePlayBulkhead 호출 - vfxManagerUI: {(vfxManagerUI != null ? "OK" : "null")}");
         if (vfxManagerUI != null)
         {
             vfxManagerUI.PlayBulkheadEffect();

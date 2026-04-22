@@ -5,18 +5,6 @@ using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
 
-[System.Serializable]
-public class CutData
-{
-    public Sprite cutImage;       
-    
-    [TextArea(3, 5)] 
-    public string scriptText;     
-    
-    public AudioClip voiceSound;  
-    public float typingSpeed = 0.05f;
-}
-
 public class CutscenePlayer : DataConector, IPanelBase
 {
     [Header("UI References")]
@@ -36,18 +24,20 @@ public class CutscenePlayer : DataConector, IPanelBase
 
     [Header("Cutscene Data")]
     public List<CutData> cuts; 
-    public string nextSceneName; 
+    public CutSceneType currentSceneType; 
 
     private int currentCutIndex = 0;
     private bool isTyping = false;
     private Coroutine typingCoroutine;
+    private float typingSpeed = 0.05f;
     
     // 씬이 종료되었는지 체크하는 변수
     private bool isEnding = false; 
 
     void Start()
     {
-        if (musicSource != null) 
+        // musicSource가 존재하고, 아직 재생 중이 아닐 때만(예: Inspector에서 직접 할당된 경우) 실행
+        if (musicSource != null && !musicSource.isPlaying) 
         {
             musicSource.Play();
             StartCoroutine(FadeInMusic(1.0f)); 
@@ -57,7 +47,38 @@ public class CutscenePlayer : DataConector, IPanelBase
         {
             btnSkipAll.onClick.AddListener(SkipAllCutscene);
         }
-        
+
+        // Inspector에 cuts가 직접 할당된 경우에만 자동 재생
+        if (cuts != null && cuts.Count > 0)
+        {
+            PlayCut(0);
+        }
+    }
+
+    public void PlayCutscene(CutsceneStep _cutscene)
+    {
+        if (_cutscene == null || _cutscene.cutScene == null || _cutscene.cutScene.Count == 0)
+        {
+            Debug.LogWarning("[CutscenePlayer] 재생할 컷씬 데이터가 없습니다.");
+            return;
+        }
+
+        // 외부에서 받은 컷씬 데이터로 교체 후 처음부터 재생
+        cuts = _cutscene.cutScene;
+        currentSceneType = _cutscene.sceneType;
+        currentCutIndex = 0;
+        isEnding = false;
+
+        // BGM 처리: 새로운 배경음악이 설정되어 있다면 재생
+        if (musicSource != null && _cutscene.backgroundMusic != null)
+        {
+            musicSource.Stop();
+            musicSource.clip = _cutscene.backgroundMusic;
+            musicSource.loop = true;
+            musicSource.Play();
+            StartCoroutine(FadeInMusic(1.0f));
+        }
+
         PlayCut(0);
     }
 
@@ -118,7 +139,7 @@ public class CutscenePlayer : DataConector, IPanelBase
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
         
         string textToType = string.IsNullOrEmpty(currentCut.scriptText) ? " " : currentCut.scriptText;
-        typingCoroutine = StartCoroutine(TypeText(textToType, currentCut.typingSpeed));
+        typingCoroutine = StartCoroutine(TypeText(textToType, typingSpeed));
     }
 
     IEnumerator TypeText(string text, float speed)
@@ -192,17 +213,13 @@ public class CutscenePlayer : DataConector, IPanelBase
         // 씬 이동을 시도하는 즉시 상태를 잠금  
         isEnding = true; 
 
-        if (!string.IsNullOrEmpty(nextSceneName) && nextSceneName == "GameScene")
+        if (currentSceneType == CutSceneType.Intro)
         {
             DataConector.RequestLoadGame();
         }
-        else if (!string.IsNullOrEmpty(nextSceneName) && nextSceneName == "EndScene")
-        {
-            DataConector.RequestLoadEnd();
-        }
         else
         {
-            Debug.Log("씬 이름이 입력되지 않아 컷씬이 종료되었습니다. (더 이상 조작을 받지 않습니다.)");
+            DataConector.RequestLoadEnd();
         }
     }
 }

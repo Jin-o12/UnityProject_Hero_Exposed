@@ -14,7 +14,7 @@ public class ItemTableUI : DataConector
 {
     public Transform[] itemSlots;                           // 아이템 슬롯 위치를 지정
     private ItemData[] items;                               // 플레이어가 보유한 아이템 리스트
-    public static Action<ItemData> OnItemClickedEvent;      // 아이템 클릭 이벤트
+    public static Action<int> OnItemClickedEvent;      // 아이템 클릭 이벤트 (슬롯 인덱스 전달)
 
     public void Initialize(ItemData[] _items)
     {
@@ -42,9 +42,8 @@ public class ItemTableUI : DataConector
                     if (index < items.Length)
                     {
                         // 인덱스 번호에 해당하는 아이템 가져오기
-                        ItemData selectedItem = items[index];
-                        // 아이템 효과 발동
-                        OnItemClickedEvent?.Invoke(selectedItem);
+                        // 클릭된 슬롯의 인덱스를 전달(해당 슬롯에서 사용/소모 처리하도록)
+                        OnItemClickedEvent?.Invoke(index);
                     }
                     break;
                 }

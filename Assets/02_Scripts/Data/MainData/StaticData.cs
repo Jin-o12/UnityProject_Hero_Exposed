@@ -5,7 +5,10 @@ using UnityEngine;
 
 public class StaticData
 {
-    public int normalModeDate;
+    // 현재 게임의 상황과 관련된 변수
+    public int normalModeDate;                      // 일반 모드의 최대 날짜
+
+    // 결과에 따른 자금 변경 수치
     public int addMoney;                            // 자금 추가량
     public int addMoney_Smuggler;                   // 밀수업자와 거래 시 자금 추가량
     public int addMoney_Inspector;                  // 감사관 검거 시 자금 추가량
@@ -16,11 +19,14 @@ public class StaticData
     public int addTrustPoint_Smuggler;             // 밀수업자 검거의 경우 신뢰 포인트 증감량
     public int addTrustPoint_Inspector;            // 감사관 검거의 경우 신뢰 포인트 증감량
 
-
     public List<ItemData> itemDataList;             // 아이템 데이터 리스트
     public List<MemoData> memoDataList;             // 메모 데이터 리스트
     public MenualData menualData;                   // 매뉴얼 데이터
     public List<SuperiorLogData> superiorLogs;      // 상관 대사 로그 리스트
+
+    // 엔딩 조건
+    public int brideThreshold = 2000;               // 뇌물 수수 엔딩 조건 수치
+    public int ejectsThreshold = 15;                 // 철통 방어 엔딩 조건 수치
 
     /* 생성자 */
     public StaticData()
