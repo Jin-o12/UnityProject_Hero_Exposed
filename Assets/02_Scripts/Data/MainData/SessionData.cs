@@ -29,7 +29,7 @@ public class SessionData
     /// </summary>
     [Header("게임 진행에 필요한 정보: 한 세션에서만 사용 되는 데이터")]
     [SerializeField] [DataSync("DayState", accumulateOnSave: false, loadToSession: true)] public int DayState;                  // 현재 스테이지
-    [SerializeField] [DataSync("TotalHeroCaught", accumulateOnSave: true, loadToSession: false)] public int heroCaught;         // 영웅 검거 수
+    [SerializeField] [DataSync("TotalCorrectCounts", accumulateOnSave: true, loadToSession: false)] public int correctCounts;   // 정답 횟수
     [SerializeField] [DataSync("TotalWrongDecision", accumulateOnSave: true, loadToSession: false)] public int wrongDecision;   // 오판 수
     [SerializeField] [DataSync("TotalPassInspector", accumulateOnSave: true, loadToSession: false)] public int passInspector;   // 감사관을 보내 준(오판한) 수
 
@@ -54,7 +54,7 @@ public class SessionData
         playerMoney = 0;                                // 세션 자금
         trustPoint = 0;                                 // 세션 신뢰 포인트
         slushFund = 0;                                  // 세션 비자금
-        heroCaught = 0;                                 // 세션 영웅 검거 수
+        correctCounts = 0;                                 // 세션 영웅 검거 수
         passInspector = 0;                              // 세션 감사관을 보내 준 수
         wrongDecision = 0;                              // 세션 오판 수
 

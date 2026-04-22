@@ -159,14 +159,21 @@ public class ShopUIManager : DataConector, IPopupBase
 
         for (int i = 0; i < playerItems.Length; i++)
         {
+            // 안전 검사: inventoryImage 배열 범위를 벗어나면 건너뜁니다.
+            if (i >= inventoryImage.Length) continue;
+
             ItemData item = playerItems[i];
-            if (item != null)
+            if (item != null && item.icon != null)
             {
+                // 아이템이 있고 아이콘이 유효하면 아이콘 설정 및 불투명(알파=1)
                 inventoryImage[i].sprite = item.icon;
-                if(item.icon==null)
-                {
-                    inventoryImage[i].sprite = null;
-                }
+                inventoryImage[i].color = new Color(1f, 1f, 1f, 1f);
+            }
+            else
+            {
+                // 아이템이 없거나 아이콘이 없으면 스프라이트 제거 및 투명(알파=0)
+                inventoryImage[i].sprite = null;
+                inventoryImage[i].color = new Color(1f, 1f, 1f, 0f);
             }
         }
     }

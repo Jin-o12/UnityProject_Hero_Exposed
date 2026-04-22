@@ -16,7 +16,7 @@ public class SaveData
     public int TotalMoney;              // 자금
     public int trustPoint;              // 신뢰 포인트
     public int TotalBribe;              // 비자금
-    public int TotalHeroCaught;         // 영웅 검거 수
+    public int TotalCorrectCounts;      // 정답 횟수
     public int TotalWrongDecision;      // 오판 수
 
     // [추가] 플레이어 보유 데이터 (이름 형식으로 저장)
@@ -29,7 +29,7 @@ public class SaveData
         TotalMoney = 0;
         trustPoint = 0;
         TotalBribe = 0;
-        TotalHeroCaught = 0;
+        TotalCorrectCounts = 0;
         TotalWrongDecision = 0;
 
         playerItemNames = new List<string>();
