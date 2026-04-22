@@ -434,9 +434,7 @@ public class NPCChatManager : MonoBehaviour
             return string.Empty;
         }
 
-        string truthPrompt = "\n[중요] 아이템 효과로 인해 다음 응답은 반드시 진실을 말해야 합니다." + 
-                            "\n만약 진실이 무엇인지 모른다면, 모른다고 솔직하게 답변해야 합니다." +
-                            "\n기본적으로 지시사항을 수행하 되, 플레이어가 진실을 요구할 때는 절대 거짓을 말해서는 안 됩니다.";
+        string truthPrompt = "\n[TruthItem] On";
         
         return truthPrompt;
     }
