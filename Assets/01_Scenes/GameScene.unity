@@ -2011,8 +2011,14 @@ MonoBehaviour:
     playerMoney: 0
     trustPoint: 0
     slushFund: 0
-  sfxSource: {fileID: 0}
+  sfxSource: {fileID: 1669408696}
   typingSound: {fileID: 0}
+  messageSounds:
+  - {fileID: 8300000, guid: f0e88b0486323c3408ceef5857a9826c, type: 3}
+  - {fileID: 8300000, guid: a94b9bbfce71dd149a13a086baa3ded2, type: 3}
+  - {fileID: 8300000, guid: 89b597f9569f1ef4c8e439267045f359, type: 3}
+  - {fileID: 8300000, guid: 5fa04f92eb9d1aa4e845548de4e505d1, type: 3}
+  - {fileID: 8300000, guid: 860e715bc1e5d4748a67248a585de2de, type: 3}
   isTyping: 0
 --- !u!114 &256901444
 MonoBehaviour:
@@ -3873,8 +3879,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -13, y: -462}
-  m_SizeDelta: {x: 246, y: 119}
+  m_AnchoredPosition: {x: 17, y: -471}
+  m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &980497793
 MonoBehaviour:
@@ -3952,7 +3958,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4e4b63cb0266d444994899e5c7b3cfec, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4594,8 +4600,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -220.8, y: -444.4}
-  m_SizeDelta: {x: 143, y: 222}
+  m_AnchoredPosition: {x: -187, y: -444.4}
+  m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1419764844
 MonoBehaviour:
@@ -4673,7 +4679,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c109c656a06087d449fb273ee4ce833a, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4864,7 +4870,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 252, y: -462}
-  m_SizeDelta: {x: 270, y: 166}
+  m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1469581436
 MonoBehaviour:
@@ -4942,7 +4948,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 78c1c4d7899565744babf16917f948fb, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5492,6 +5498,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1621501090}
   m_CullTransparentMesh: 1
+--- !u!82 &1669408696 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 2692231190682946499, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+  m_PrefabInstance: {fileID: 81856073}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1725170567 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6910434898887454700, guid: 4687af20ec403d34f94aca4feb3fad4b, type: 3}
