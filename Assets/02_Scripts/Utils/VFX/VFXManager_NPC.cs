@@ -46,7 +46,7 @@ public class VFXManager_NPC : MonoBehaviour
     [SerializeField] private float bobbingHeight; 
     [SerializeField] private int steps;            
 
-    public void HandleNpcWalkOut(RectTransform npcRect, float startX)
+    public void HandleNpcWalkOut(RectTransform npcRect, float startX, float walkDirection)
     {
         npcRect.DOKill();
 
@@ -66,7 +66,7 @@ public class VFXManager_NPC : MonoBehaviour
         npcRect.anchoredPosition = new Vector2(curX, curY);
 
         // 3. 목표 X 위치 계산
-        float targetX = curX + moveDistance;
+        float targetX = curX + moveDistance * walkDirection;
 
         Sequence walkSeq = DOTween.Sequence();
 
