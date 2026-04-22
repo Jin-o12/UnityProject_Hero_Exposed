@@ -14,8 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sceneType: 2
   cutScene:
-  - cutImage: {fileID: 21300000, guid: 9733bb175007cb2499dcdd28b86bd962, type: 3}
-    scriptText: "\uB1CC\uBB3C \uC5D4\uB529\uC5D0 \uB300\uD55C \uCEF7\uC52C \uC7AC\uC0DD1"
-  - cutImage: {fileID: 21300000, guid: 9733bb175007cb2499dcdd28b86bd962, type: 3}
-    scriptText: "\uB1CC\uBB3C \uC5D4\uB529\uC5D0 \uB300\uD55C \uCEF7\uC52C \uC7AC\uC0DD2"
+  - cutImage: {fileID: 21300000, guid: a416171c241003f40a3d163f29404669, type: 3}
+    scriptText: "\uBE44\uC790\uAE08\uC744 \uB450\uB451\uD558\uAC8C \uCC59\uACBC\uAD70\uC694.
+      \n\uC544, \uC774\uC81C \uADF8 \uB3C8\uC740 \uC544\uBB34\uC9DD\uC5D0\uB3C4 \uC4F8\uBAA8\uC5C6\uB294
+      \uD734\uC9C0\uC870\uAC01 \uC774\uC9C0\uB9CC\uC694!"
+  - cutImage: {fileID: 21300000, guid: 97068cc421a8f9a44bbdc05426befcfc, type: 3}
+    scriptText: "\uC6A9\uC0AC\uC640 \uB1CC\uBB3C\uC744 \uAC74\uB128 \uB140\uC11D\uB4E4\uC774
+      \uB9C8\uC655\uBB3C\uC0B0\uC744 \uBB34\uB108\uB728\uB9AC\uACE0 \uCE74\uB974\uD154\uC744
+      \uC138\uC6E0\uC2B5\uB2C8\uB2E4!"
+  - cutImage: {fileID: 21300000, guid: 6a3cef3746b0c654cad62fa6aaaa0437, type: 3}
+    scriptText: "\uC544, \uC644\uBCBD\uD55C \uC5D1\uC2DC\uD2B8\uC758 \uAFC8\uC740
+      \uB0A0\uC544\uAC14\uC2B5\uB2C8\uB2E4..\n\uADF8\uB7FC, \uB2E4\uC2DC \uD658\uC601\uD569\uB2C8\uB2E4!
+      \uCE74\uB974\uD154\uC758 '\uBB34\uAE09 \uB178\uC608 2\uD68C\uCC28'\uB2D8!"
   backgroundMusic: {fileID: 8300000, guid: da5a39585c7ca0c4c87ecdf03694f0f1, type: 3}
