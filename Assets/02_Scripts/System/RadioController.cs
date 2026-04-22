@@ -21,6 +21,8 @@ public class RadioController : MonoBehaviour
 
     private int currentIndex = 0;
     private bool isPaused = false;
+    private bool isOperating = false; // [추가] 조작 중 중복 클릭 방지
+    private float responseDelay = 0.4f; // [추가] 구형 기기 반응 지연 시간
 
     private void Awake()
     {
@@ -52,13 +54,26 @@ public class RadioController : MonoBehaviour
             return;
         }
 
-        // 버튼 리스너 등록 (클릭 후 포커스를 해제하여 키보드 입력을 방지합니다)
-        if (prevButton != null) prevButton.onClick.AddListener(() => { PlayPrevious(); DeselectButton(); });
-        if (playPauseButton != null) playPauseButton.onClick.AddListener(() => { TogglePlayPause(); DeselectButton(); });
-        if (nextButton != null) nextButton.onClick.AddListener(() => { PlayNext(); DeselectButton(); });
+        // 버튼 리스너 등록 (지연 시간을 두어 구형 기기 느낌을 냅니다)
+        if (prevButton != null) prevButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(PlayPrevious)); DeselectButton(); });
+        if (playPauseButton != null) playPauseButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(TogglePlayPause)); DeselectButton(); });
+        if (nextButton != null) nextButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(PlayNext)); DeselectButton(); });
 
         // 모든 곡을 미리 메모리에 로드하여 전환 시 렉 방지
         StartCoroutine(PreloadAllAudioClips());
+    }
+
+    /// <summary>
+    /// 구형 기기의 반응 속도를 시뮬레이션합니다.
+    /// </summary>
+    private IEnumerator DelayedAction(System.Action action)
+    {
+        if (isOperating) yield break;
+
+        isOperating = true;
+        yield return new WaitForSeconds(responseDelay);
+        action.Invoke();
+        isOperating = false;
     }
 
     /// <summary>
