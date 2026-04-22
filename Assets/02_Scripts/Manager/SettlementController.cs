@@ -161,7 +161,7 @@ public class SettlementController : MonoBehaviour
         StaticData _staticData = DataManager.instance.staticData;
 
         // 기본 급여: 영웅 검거 수 * 검거 당 지급금 
-        int basePay = _sessionData.heroCaught * _staticData.addMoney;
+        int basePay = _sessionData.correctCounts * _staticData.addMoney;
         // 뇌물 수수 금액
         int bribe = _sessionData.slushFund;
         // 벌금: 감사관을 통과시켰을 때 (차후 작업 예정)
@@ -171,7 +171,14 @@ public class SettlementController : MonoBehaviour
 
         calculatedTotal = basePay + bribe + fine + tax;
 
-        fullLogText = $"[ 일 일  정 산 ]\n\n기본급 : {basePay:N0} G\n뇌물 수수 : {bribe:N0} G\n벌금 : {fine:N0} G\n세금 : {tax:N0} G\n--------------------\n최종 잔액 : {calculatedTotal:N0} G";
+        fullLogText = $"[ 일 일  정 산 ]\n\n" + 
+                      $"성공 보수 : {_staticData.addMoney:N0}*{_sessionData.correctCounts:N0} = {basePay:N0} G\n" +
+                      $"뇌물 수수 : {bribe:N0} G\n" +
+                      $"감사 벌금 : {fine:N0} G\n" +
+                      $"세금        : {tax:N0} G\n" + 
+                      $"--------------------\n" +
+                      $"최종 잔액 : {calculatedTotal:N0} G";
+
         // 벌금과 세금 차감
         DataManager.instance.sessionData.playerMoney += tax;
     }
@@ -247,9 +254,13 @@ public class SettlementController : MonoBehaviour
     {
         var saveData = DataManager.instance.saveData;
         var staticData = DataManager.instance.staticData;
-        if (saveData.TotalBribe >= staticData.brideThreshold)     return CutSceneType.Ending_Bribe;
-        if (saveData.trustPoint >= staticData.ejectsThreshold)   return CutSceneType.Ending_Ejects;
-        if (saveData.TotalMoney < 0)                            return CutSceneType.Ending_Fire;
+        if (saveData.TotalBribe >= staticData.brideThreshold && saveData.trustPoint >= staticData.ejectsThreshold)     
+            return CutSceneType.Ending_True;
+        else if (saveData.TotalBribe >= staticData.brideThreshold && saveData.trustPoint < staticData.ejectsThreshold)   
+            return CutSceneType.Ending_Bad;
+        else if (saveData.TotalBribe < staticData.brideThreshold && saveData.trustPoint >= staticData.ejectsThreshold)   
+            return CutSceneType.Ending_Normal;
+        else if (saveData.TotalBribe < staticData.brideThreshold && saveData.trustPoint < staticData.ejectsThreshold && saveData.TotalMoney < 0)                            return CutSceneType.Ending_Fire;
         return CutSceneType.Ending_Normal;
     }
 }

@@ -104,12 +104,12 @@ public class CutSceneManager : MonoBehaviour
     // 테스트용: 키보드 입력으로 컷씬 재생
     // 1: Intro / 2: Ending_Normal / 3: Ending_Bribe / 4: Ending_Ejects / 5: Ending_Fire
     // ==========================
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Alpha1)) ChooseCutScene(CutSceneType.Intro);
-        if (Input.GetKeyDown(KeyCode.Alpha2)) ChooseCutScene(CutSceneType.Ending_Normal);
-        if (Input.GetKeyDown(KeyCode.Alpha3)) ChooseCutScene(CutSceneType.Ending_Bribe);
-        if (Input.GetKeyDown(KeyCode.Alpha4)) ChooseCutScene(CutSceneType.Ending_Ejects);
-        if (Input.GetKeyDown(KeyCode.Alpha5)) ChooseCutScene(CutSceneType.Ending_Fire);
-    }
+    // private void Update()
+    // {
+    //     if (Input.GetKeyDown(KeyCode.Alpha1)) ChooseCutScene(CutSceneType.Intro);
+    //     if (Input.GetKeyDown(KeyCode.Alpha2)) ChooseCutScene(CutSceneType.Ending_Normal);
+    //     if (Input.GetKeyDown(KeyCode.Alpha3)) ChooseCutScene(CutSceneType.Ending_Bad);
+    //     if (Input.GetKeyDown(KeyCode.Alpha4)) ChooseCutScene(CutSceneType.Ending_True);
+    //     if (Input.GetKeyDown(KeyCode.Alpha5)) ChooseCutScene(CutSceneType.Ending_Fire);
+    // }
 }
