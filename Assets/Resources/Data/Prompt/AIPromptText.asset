@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77166a0d701f2304f871841aed51fe83, type: 3}
   m_Name: AIPromptText
   m_EditorClassIdentifier: 
+  promptType: 0
   chatRulePrompt: "<\uC138\uACC4\uAD00 \uBC0F \uB2F9\uC2E0\uC758 \uC5ED\uD560>\r\n\uB2F9\uC2E0\uC740
     \uC545\uB355 \uBAAC\uC2A4\uD130 \uAE30\uC5C5 '\uB9C8\uC655\uBB3C\uC0B0'\uC758
     \uBCF4\uC548 \uAC80\uC0C9\uB300\uC5D0\uC11C \uC2EC\uBB38\uC744 \uBC1B\uACE0 \uC788\uB294
@@ -126,6 +127,7 @@ MonoBehaviour:
     \uC885\uC871\uC774\uB098 \uBAA9\uC801\uC744 \uAE30\uACC4\uC801\uC73C\uB85C \uC904\uC904
     \uC124\uBA85\uD558\uC9C0 \uB9C8\uC2ED\uC2DC\uC624.\r\n5. \uB2E8\uB2F5\uD615 \uD551\uD401
     \uB300\uD654\uB97C \uC720\uC9C0\uD558\uC2ED\uC2DC\uC624."
+  dailyInfoNoticePrompt: 
   responseRulePrompt: "[\uC911\uC694] \uB2F9\uC2E0\uC758 \uBAA8\uB4E0 \uB300\uB2F5\uC740
     \uC624\uC9C1 \uC544\uB798\uC758 JSON \uAC1D\uCCB4 \uD615\uC2DD\uB9CC \uBC18\uD658\uD574\uC57C
     \uD569\uB2C8\uB2E4. \uB2E4\uB978 \uC5B4\uB5A4 \uC124\uBA85\uC774\uB098 \uD14D\uC2A4\uD2B8\uB3C4
@@ -137,21 +139,12 @@ MonoBehaviour:
     '\uC778\uAC04 \uC6A9\uC0AC'\uC784. \uC778\uAC04\uC778 \uAC83\uC744 \uB4E4\uD0A4\uC9C0
     \uC54A\uAC8C \uB178\uB825\uD574\uC57C\uD568)"
   intelligencePrompts:
-  - threshold: 30
-    emotionType: 0
-    promptText: "\uAE34 \uBB38\uC7A5\uC744 \uAD6C\uC0AC\uD558\uC9C0 \uBABB\uD568."
-  - threshold: 50
-    emotionType: 0
-    promptText: "\uC77C\uC0C1\uC801\uC778 \uB300\uD654\uAC00 \uAC00\uB2A5\uD568."
-  - threshold: 70
-    emotionType: 0
-    promptText: "\uD50C\uB808\uC774\uC5B4\uC758 \uB9D0 \uC2E4\uC218\uC5D0 \uB300\uD574
-      \uB17C\uB9AC\uC801\uC73C\uB85C \uBC18\uBC15\uD560 \uC218 \uC788\uC74C"
-  - threshold: 99
-    emotionType: 0
-    promptText: "\uBCF5\uC7A1\uD55C \uBB38\uC7A5\uC744 \uAD6C\uC0AC\uD560 \uC218
-      \uC788\uACE0 \uB300\uD654\uC758 \uD750\uB984\uC744 \uC8FC\uB3C4\uD560 \uC218
-      \uC788\uC74C"
+  - level: 1
+    promptText: 
+  - level: 2
+    promptText: 
+  - level: 3
+    promptText: 
   stressPrompts:
   - threshold: 0.8
     emotionType: 1
