@@ -110,15 +110,18 @@ public class GameManager : MonoBehaviour
         currentGameState = GameState.Intro;
     }
 
+
     public void Update()
     {
-        // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
-        if(currentGameState == GameState.Playing)
+    // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
+    if(currentGameState == GameState.Playing)
+
             CheckNPCHere();
-        
+
         // UI 팝업 키 입력은 연출 재생 시를 제외하면 언제나 체크 가능
         if(currentGameState != GameState.Finishing)
             OnPressUIPopupKey();
+
 
         // 특정 게임 모드에서 입력 모두 차단
         if(gameUIController && (currentGameState == GameState.Intro || currentGameState == GameState.Outro || currentGameState == GameState.Finishing))
