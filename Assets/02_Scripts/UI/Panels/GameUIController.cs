@@ -56,17 +56,35 @@ public class GameUIController : DataConector, IPanelBase
         idCardDisplay.UpdateNPCInfo(); // NPC 정보 업데이트
         
         // 버튼 이벤트 연결 (리스너를 필드에 저장하고 등록)
-        permitListener = () => ((IPanelBase)this).OnPermitButton();
-        manualListener = () => ((IPanelBase)this).OnManualButton();
-        passListener = OnPassButton;
-        ejectListener = OnEjectButton;
-        
+        permitListener = () => {
+            ((IPanelBase)this).OnPermitButton();
+            DeselectButton();
+        };
+        manualListener = () => {
+            ((IPanelBase)this).OnManualButton();
+            DeselectButton();
+        };
+        passListener = () => {
+            OnPassButton();
+            DeselectButton();
+        };
+        ejectListener = () => {
+            OnEjectButton();
+            DeselectButton();
+        };
+
         permitButton.onClick.AddListener(permitListener);
         manualButton.onClick.AddListener(manualListener);
         passButton.onClick.AddListener(passListener);
         ejectButton.onClick.AddListener(ejectListener);
-        pauseButton.onClick.AddListener(() => ((IPanelBase)this).OnPauseButton());
-        tutorialButton.onClick.AddListener(() => ((IPanelBase)this).OnTutorialButton());
+        pauseButton.onClick.AddListener(() => {
+            ((IPanelBase)this).OnPauseButton();
+            DeselectButton();
+        });
+        tutorialButton.onClick.AddListener(() => {
+            ((IPanelBase)this).OnTutorialButton();
+            DeselectButton();
+        });
     }
 
     /* Pass 버튼을 눌렀을 시 */
@@ -81,6 +99,15 @@ public class GameUIController : DataConector, IPanelBase
     {   
         if(isInputBlocked) return; // 입력이 차단된 경우 동작하지 않음
         OnDecideResult?.Invoke(false);
+    }
+
+    /// 클릭 후 버튼의 포커스를 해제합니다.
+    private void DeselectButton()
+    {
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 
     public void BlockInput(bool isBlocked)

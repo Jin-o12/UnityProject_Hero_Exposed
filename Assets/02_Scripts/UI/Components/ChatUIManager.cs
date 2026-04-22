@@ -15,7 +15,7 @@ public class ChatUIManager : DataConector
     [Header("chat UI")]
     [SerializeField] private TMP_Text chatDisplayText;          // 채팅창 텍스트
     [SerializeField] private TMP_InputField chatInputField;     // 대화를 입력하기 위한 InputField
-    [SerializeField] private GameObject bubbleMessage;              // BubbleMessage를 띄우기 위한 패널
+    [SerializeField] private GameObject bubbleMessage;          // BubbleMessage를 띄우기 위한 패널
     [SerializeField] private TMP_Text bubbleText;
     [SerializeField] private TMP_Text skipHintText;             // "Enter로 넘기기" 안내 문구
     [SerializeField] private float blinkInterval = 1.0f;        // 깜빡임 속도 (인스펙터 조절)
@@ -27,8 +27,9 @@ public class ChatUIManager : DataConector
     private List<string> chatHistory;                           // 채팅 기록
 
     [Header("Audio References")]
-    public AudioSource sfxSource;
-    public AudioClip typingSound;
+    public AudioSource sfxSource;                               // 효과음 재생용 AudioSource
+    public AudioClip typingSound;                               // 타이핑 효과음
+    public AudioClip[] messageSounds;                           // 메시지 도착 효과음
 
     /// 상태 변수 /// 
     private bool isWaiting;                                     // 무언가를 기다려 입력이 불가능한 상태인지 체크
@@ -115,12 +116,12 @@ public class ChatUIManager : DataConector
         chatInputField.interactable = true;
         // 대기 애니메이션 초기화
         StartCoroutine(WaitMessageAnimation());
-        // 말풍선 텍스트 초기화
-        //bubbleMessage.SetActive(false);
+        //말풍선 텍스트 초기화
+        bubbleMessage.SetActive(false);
     }
 
     /* AI에 대한 응답으로 변한 감정 상태를 반영한 출력 */
-    public void UpdateChat(EmotionType emotionType)
+    public void UpdateChat()
     {
         // 답변이 도착 했으므로 대기 상태 해제
         SetIsWaiting(false);
@@ -145,12 +146,6 @@ public class ChatUIManager : DataConector
         // 현재 NPC 이름 가져오기
         string npcName = sessionData.npcList[sessionData.nowNpcIdx].name;
         UpdateChatMessage(npcName, latestMessage.Content);
-        // // 새로운 메시지를 채팅창에 추가
-        // chatDisplayText.text += $"{npcName}: {latestMessage.Content}\n";
-
-        // // // 말풍선 메시지 출력 시작
-        // if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
-        //     bubbleCoroutine = StartCoroutine(ShowBubbleMessage(latestMessage.Content));
     }
 
     /* 메세지만 출력하는 경우 */
@@ -181,6 +176,12 @@ public class ChatUIManager : DataConector
         
         // 새로운 메세지를 말풍선으로 출력(버전 토큰 전달)
         bubbleCoroutine = StartCoroutine(ShowBubbleMessage(message, myVersion));
+        // 메시지 도착 효과음 랜덤하게 재생
+        if (sfxSource != null && messageSounds != null && messageSounds.Length > 0)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, messageSounds.Length);
+            sfxSource.PlayOneShot(messageSounds[randomIndex]);
+        }
     }
 
     /* 말풍선 메시지 코루틴 */
