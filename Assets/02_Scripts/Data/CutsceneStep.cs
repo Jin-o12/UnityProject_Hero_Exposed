@@ -23,8 +23,8 @@ public class CutData
 public enum CutSceneType
 {
     Intro,
-    Ending_Normal,  // 일반 엔딩 (아래의 조건을 충족하지 않고 일차 모두 클리어)
-    Ending_Bribe,   // 뇌물 엔딩 (누적 뇌물 n원 이상)
-    Ending_Ejects,  // 철권 통치 엔딩 (신뢰도 n점 이상일 시)
-    Ending_Fire     // 해고 엔딩 (소지금이 0원 미만이 되었을 시)
+    Ending_Normal,  // 이달의 우수 사축 엔딩     (뇌물 부족, 신뢰도 충족)
+    Ending_Bad,     // 카르텔                  (뇌물 충족, 신뢰도 부족)
+    Ending_True,    // 영앤 리치 엔딩           (뇌물 충족, 신뢰도 충족)
+    Ending_Fire     // 해고 엔딩               (뇌물 부족, 신뢰도 부족 혹은 5일차 이하에서 소지 금액 부족)
 }

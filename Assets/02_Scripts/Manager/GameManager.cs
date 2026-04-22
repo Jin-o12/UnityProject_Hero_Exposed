@@ -111,22 +111,22 @@ public class GameManager : MonoBehaviour
     }
 
 
-public void Update()
-{
-// Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
-if(currentGameState == GameState.Playing)
+    public void Update()
+    {
+    // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
+    if(currentGameState == GameState.Playing)
 
-        CheckNPCHere();
-    
-    // UI 팝업 키 입력은 연출 재생 시를 제외하면 언제나 체크 가능
-    if(currentGameState != GameState.Finishing)
-        OnPressUIPopupKey();
+            CheckNPCHere();
+
+        // UI 팝업 키 입력은 연출 재생 시를 제외하면 언제나 체크 가능
+        if(currentGameState != GameState.Finishing)
+            OnPressUIPopupKey();
 
 
-    // 특정 게임 모드에서 입력 모두 차단
-    if(gameUIController && (currentGameState == GameState.Intro || currentGameState == GameState.Outro || currentGameState == GameState.Finishing))
-        gameUIController.BlockInput(true);
-}
+        // 특정 게임 모드에서 입력 모두 차단
+        if(gameUIController && (currentGameState == GameState.Intro || currentGameState == GameState.Outro || currentGameState == GameState.Finishing))
+            gameUIController.BlockInput(true);
+    }
 
     /* 게임 진행 상태를 계속 관리 및 체크: 현재 대화하고 있는 NPC가 없고 대기중인 인원이 있다면 다음 NPC와의 대화 시작 */
     private void CheckNPCHere()
@@ -215,13 +215,13 @@ if(currentGameState == GameState.Playing)
             case IdentityTypes.T_DEMON:
                 // Pass를 선택했을 시 보상, 그렇지 않으면 패널티
                 sessionData.playerMoney += _answer ? _addMoney : (-1*_addMoney);
-                sessionData.heroCaught += _answer ? 1 : 0;
+                sessionData.correctCounts += _answer ? 1 : 0;
                 sessionData.trustPoint += _answer ? _addTrustPoint : -_addTrustPoint;
                 break;
             case IdentityTypes.T_HUMAN:
                 // Eject를 선택했을 시 보상, 그렇지 않으면 패널티
                 sessionData.playerMoney += _answer ? (-1*_addMoney) : _addMoney;
-                sessionData.heroCaught += _answer ? 0 : 1;
+                sessionData.correctCounts += _answer ? 0 : 1;
                 sessionData.trustPoint += _answer ? -_addTrustPoint : _addTrustPoint;
                 break;
             case IdentityTypes.T_INSPECTOR:

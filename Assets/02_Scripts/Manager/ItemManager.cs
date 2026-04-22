@@ -86,33 +86,33 @@ public class ItemManager : MonoBehaviour
         return;
     }
     /* 아이템 사용 */
-    public void UseItem(ItemData itemToUse)
+    public void UseItem(int slotIndex)
     {
-        ItemData item = null;
-        for (int i = 0; i < DataManager.instance.sessionData.playerItems.Length; i++)
-        {
-            if (DataManager.instance.sessionData.playerItems[i] == itemToUse)
-            {
-                item = DataManager.instance.sessionData.playerItems[i];
-                break;
-            }
-        }
+        var playerItems = DataManager.instance.sessionData.playerItems;
 
-        if (item == null)
+        // 인덱스 유효성 검사
+        if (slotIndex < 0 || slotIndex >= playerItems.Length)
         {
-            Debug.Log("해당 아이템이 슬롯에 없습니다.");
+            Debug.LogWarning($"[ItemManager] 유효하지 않은 슬롯 인덱스입니다: {slotIndex}");
             return;
         }
 
-        // 아이템 효과 발동
-        TriggerItemEffect(itemToUse);
+        ItemData item = playerItems[slotIndex];
+        if (item == null)
+        {
+            Debug.Log("해당 슬롯에 아이템이 없습니다.");
+            return;
+        }
 
-        // 인벤토리에 아이템 제거
-        RemoveItem(itemToUse);
-        Debug.Log($"{itemToUse.itemName}을(를) 사용했습니다.");
+        // 아이템 효과 발동 (선택된 슬롯의 아이템 사용)
+        TriggerItemEffect(item);
 
-        // 아이템이 변동 되었음을 알리는 이벤트 호출
-       itemTableUI.UpdateUI();
+        // 해당 슬롯의 아이템 제거
+        RemoveItemAt(slotIndex);
+        Debug.Log($"{item.itemName}을(를) 사용했습니다.");
+
+        // UI 갱신
+        if (itemTableUI != null) itemTableUI.UpdateUI();
     }
 
     /* 실질적인 아이템 발동 로직 */
@@ -155,20 +155,16 @@ public class ItemManager : MonoBehaviour
         }
     }
 
-    /* 아이템 제거 */
-    public void RemoveItem(ItemData itemToRemove)
+    /* 아이템 제거 (슬롯 인덱스 기반) */
+    public void RemoveItemAt(int index)
     {
-        // 인벤토리에 아이템 제거
-        for (int i = 0; i < DataManager.instance.sessionData.playerItems.Length; i++)
-        {
-            if (DataManager.instance.sessionData.playerItems[i] == itemToRemove)
-            {
-                DataManager.instance.sessionData.playerItems[i] = null;
-                // 아이템이 변동 되었음을 알리는 이벤트 호출
-                OnInventoryChanged?.Invoke();
-                Debug.Log($"{itemToRemove.itemName}이(가) 인벤토리에서 제거되었습니다.");
-                break;
-            }
-        }
+        var playerItems = DataManager.instance.sessionData.playerItems;
+        if (index < 0 || index >= playerItems.Length) return;
+
+        ItemData removed = playerItems[index];
+        playerItems[index] = null;
+        // 아이템이 변동 되었음을 알리는 이벤트 호출
+        OnInventoryChanged?.Invoke();
+        Debug.Log($"{removed?.itemName}이(가) 인벤토리에서 제거되었습니다.");
     }
 }
