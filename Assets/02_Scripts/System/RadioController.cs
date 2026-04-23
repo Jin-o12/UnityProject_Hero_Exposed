@@ -174,7 +174,7 @@ public class RadioController : MonoBehaviour
         
         if (animator != null) animator.speed = 1f; // 새 곡 재생 시 애니메이션 활성화
         
-        Debug.Log($"Radio: Now Playing - {playlist[currentIndex].name}");
+        //Debug.Log($"Radio: Now Playing - {playlist[currentIndex].name}");
     }
 }
 

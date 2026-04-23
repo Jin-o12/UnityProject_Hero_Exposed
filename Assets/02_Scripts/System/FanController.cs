@@ -62,7 +62,7 @@ public class FanController : MonoBehaviour
         isOn = !isOn;
         ApplyFanState();
 
-        Debug.Log($"Fan: {(isOn ? "On" : "Off")}");
+        //Debug.Log($"Fan: {(isOn ? "On" : "Off")}");
         isOperating = false;
     }
 

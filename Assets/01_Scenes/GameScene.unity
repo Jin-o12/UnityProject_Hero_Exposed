@@ -2196,7 +2196,7 @@ MonoBehaviour:
     playerMoney: 0
     trustPoint: 0
     slushFund: 0
-  sfxSource: {fileID: 1669408696}
+  sfxSource: {fileID: 0}
   typingSound: {fileID: 0}
   messageSounds:
   - {fileID: 8300000, guid: f0e88b0486323c3408ceef5857a9826c, type: 3}
@@ -2204,6 +2204,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 89b597f9569f1ef4c8e439267045f359, type: 3}
   - {fileID: 8300000, guid: 5fa04f92eb9d1aa4e845548de4e505d1, type: 3}
   - {fileID: 8300000, guid: 860e715bc1e5d4748a67248a585de2de, type: 3}
+  - {fileID: 8300000, guid: 823dbafba88c1b24987588f80641486b, type: 3}
   isTyping: 0
 --- !u!114 &256901444
 MonoBehaviour:
@@ -5683,11 +5684,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1621501090}
   m_CullTransparentMesh: 1
---- !u!82 &1669408696 stripped
-AudioSource:
-  m_CorrespondingSourceObject: {fileID: 2692231190682946499, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
-  m_PrefabInstance: {fileID: 81856073}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1725170567 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6910434898887454700, guid: 4687af20ec403d34f94aca4feb3fad4b, type: 3}
