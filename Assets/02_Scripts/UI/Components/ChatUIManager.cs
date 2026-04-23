@@ -54,8 +54,8 @@ public class ChatUIManager : DataConector
             chatInputField.onSubmit.AddListener(OnSubmitChat);
 
         // 컴포넌트 초기화
-        if (sfxSource == null && VFXManager_UI.Instance != null)
-            sfxSource = VFXManager_UI.Instance.stampAudioSource;
+        if (sfxSource == null)
+            sfxSource = GetComponent<AudioSource>();
     }
 
     /* "Enter로 넘기기" 안내 문구 활성화 및 연출 제어 */
