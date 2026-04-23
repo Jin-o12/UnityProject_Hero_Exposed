@@ -118,6 +118,7 @@ public class DataManager : MonoBehaviour
         DataConector.GetSaveDataRequested += GetSaveData;       // 세이브 데이터 요청 이벤트
         DataConector.HasSaveDataRequested += HasSaveData;       // 세이브 데이터 존재 여부 요청 이벤트
         DataConector.OnResetGameRequested += StartNewGame;     // 게임 데이터 초기화 이벤트
+        DataConector.OnRemoveSavedataRequested += ClearSaveFile; // 세이브 데이터 삭제 이벤트
         IPopupBase.OnResetGameRequested += StartNewGame;        // 팝업을 통한 게임 리셋 요청
     }
 
