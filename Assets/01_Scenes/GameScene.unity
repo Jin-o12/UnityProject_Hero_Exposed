@@ -7273,6 +7273,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameManager
       objectReference: {fileID: 0}
+    - target: {fileID: 5336529262979064402, guid: 11051ed682eba83439721fcea3e99aa2, type: 3}
+      propertyPath: drinkUseClip
+      value: 
+      objectReference: {fileID: 8300000, guid: ccd676c5d32510e4897451451fc80425, type: 3}
+    - target: {fileID: 5336529262979064402, guid: 11051ed682eba83439721fcea3e99aa2, type: 3}
+      propertyPath: phoneUseClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 2223125fa408c6e478ae6a0aeece1926, type: 3}
+    - target: {fileID: 5336529262979064402, guid: 11051ed682eba83439721fcea3e99aa2, type: 3}
+      propertyPath: cigaretteUseClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 16b0c44586354ee45aab6692383edd30, type: 3}
+    - target: {fileID: 8304578947386989940, guid: 11051ed682eba83439721fcea3e99aa2, type: 3}
+      propertyPath: m_Volume
+      value: 0.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
