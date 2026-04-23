@@ -150,7 +150,6 @@ public class NPCChatManager : MonoBehaviour
                 // 스트레스 변화 수치 반영
                 currentEmotion.stressThreshold += response.stress_change;
                 currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
-                //Debug.Log($"[NPCChatManager] 스트레스 변화: {response.stress_change}, 현재 스트레스: {currentEmotion.stressThreshold}");
                 
                 // 감정 상태 즉시 업데이트
                 UpdateEmotionType();
@@ -493,7 +492,7 @@ public class NPCChatManager : MonoBehaviour
         currentEmotion.OnEmotionChanged?.Invoke();
 
         // 스트레스가 최대치에 도달한 경우 중앙에서 한 번만 처리
-        if (currentEmotion.stressThreshold >= MAX_STRESS)
+        if (currentEmotion.stressThreshold >= 100)
         {
             GameManager.instance?.TriggerAngryMovement();
         }
