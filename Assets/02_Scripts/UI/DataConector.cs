@@ -17,6 +17,7 @@ public class DataConector : MonoBehaviour
     public static event Action OnLoadEndRequested;                  // 엔딩 씬 로드 이벤트
     public static event Action OnQuitRequested;                     // 게임 종료 이벤트
     public static event Action OnReturnToMainMenuRequested;         // 메인 메뉴로 돌아가기 이벤트
+    public static event Action OnRemoveSavedataRequested;           // 세이브 데이터 삭제 이벤트
 
     public static void RequestResetGame() => OnResetGameRequested?.Invoke();
     public static void RequestStartGame() => OnStartGameRequested?.Invoke();
@@ -24,6 +25,7 @@ public class DataConector : MonoBehaviour
     public static void RequestLoadEnd() => OnLoadEndRequested?.Invoke();
     public static void RequestQuit() => OnQuitRequested?.Invoke();
     public static void RequestReturnToMainMenu() => OnReturnToMainMenuRequested?.Invoke();
+    public static void RequestRemoveSavedata() => OnRemoveSavedataRequested?.Invoke();
 
 
     /* 세션 데이터 가져오기 */

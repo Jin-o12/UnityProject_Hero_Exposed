@@ -10,7 +10,12 @@ public class EndUIManager : DataConector, IPanelBase
 {
     /// Event ///
     public static event Action OnMainMenuRequested;
-    public static event Action OnQuitRequested;
+
+    public void Awake()
+    {
+        // 게임 종료 화면이 활성화될 때마다 세이브 데이터를 초기화하여 다음 게임에서 새롭게 시작할 수 있도록 합니다.
+        RequestRemoveSavedata();
+    }
 
     /* 게임 시작 버튼 */
     public void OnReStartButton()
@@ -19,7 +24,7 @@ public class EndUIManager : DataConector, IPanelBase
         RequestStartGame();     // 새로운 게임 시작 이벤트 호출
     }
 
-    /* 게임 시작 버튼 */
+    /* 메인 메뉴 버튼 */
     public void OnMainMenuButton()
     {
         OnMainMenuRequested?.Invoke();
@@ -28,6 +33,6 @@ public class EndUIManager : DataConector, IPanelBase
     /* 게임 종료 버튼 */
     public void OnQuitButton()
     {
-        OnQuitRequested?.Invoke();
+        RequestQuit();
     }
 }
