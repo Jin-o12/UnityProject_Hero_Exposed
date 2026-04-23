@@ -18,9 +18,11 @@ public class RadioController : MonoBehaviour
     [SerializeField] private Button prevButton;
     [SerializeField] private Button playPauseButton;
     [SerializeField] private Button nextButton;
+    [SerializeField] private Button repeatButton; // [추가] 반복 재생 버튼
 
     private int currentIndex = 0;
     private bool isPaused = false;
+    private bool isRepeatMode = false; // [추가] 반복 재생 모드 여부
     private bool isOperating = false; // [추가] 조작 중 중복 클릭 방지
     private float responseDelay = 0.4f; // [추가] 구형 기기 반응 지연 시간
 
@@ -58,6 +60,13 @@ public class RadioController : MonoBehaviour
         if (prevButton != null) prevButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(PlayPrevious)); DeselectButton(); });
         if (playPauseButton != null) playPauseButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(TogglePlayPause)); DeselectButton(); });
         if (nextButton != null) nextButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(PlayNext)); DeselectButton(); });
+        if (repeatButton != null) repeatButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(ToggleRepeatMode)); DeselectButton(); });
+
+        // 버튼 내비게이션 비활성화 (Alt+Tab 등 키보드 간섭 방지)
+        SetNavigationNone(prevButton);
+        SetNavigationNone(playPauseButton);
+        SetNavigationNone(nextButton);
+        SetNavigationNone(repeatButton);
 
         // 모든 곡을 미리 메모리에 로드하여 전환 시 렉 방지
         StartCoroutine(PreloadAllAudioClips());
@@ -111,10 +120,20 @@ public class RadioController : MonoBehaviour
 
     private void Update()
     {
-        // 곡이 끝났을 때 다음 곡 자동 재생
-        if (autoPlayNext && !audioSource.isPlaying && !isPaused)
+        // 앱이 포커스를 잃었을 때(Alt+Tab 등)는 자동 재생 체크를 하지 않습니다.
+        if (!Application.isFocused) return;
+
+        // 곡이 끝났을 때
+        if (!audioSource.isPlaying && !isPaused)
         {
-            PlayNext();
+            if (isRepeatMode)
+            {
+                PlayCurrentTrack(); // 현재 곡 다시 재생
+            }
+            else if (autoPlayNext)
+            {
+                PlayNext(); // 다음 곡 자동 재생
+            }
         }
     }
 
@@ -175,6 +194,33 @@ public class RadioController : MonoBehaviour
         if (animator != null) animator.speed = 1f; // 새 곡 재생 시 애니메이션 활성화
         
         //Debug.Log($"Radio: Now Playing - {playlist[currentIndex].name}");
+    }
+
+    /// <summary>
+    /// 반복 재생 모드 토글
+    /// </summary>
+    public void ToggleRepeatMode()
+    {
+        isRepeatMode = !isRepeatMode;
+        
+        // 버튼 색상 피드백 (활성화 시 연두색)
+        if (repeatButton != null)
+        {
+            ColorBlock cb = repeatButton.colors;
+            cb.normalColor = isRepeatMode ? new Color(0.7f, 1f, 0.7f) : Color.white;
+            cb.selectedColor = isRepeatMode ? new Color(0.7f, 1f, 0.7f) : Color.white;
+            repeatButton.colors = cb;
+        }
+
+        Debug.Log($"Radio: Repeat Mode {(isRepeatMode ? "ON" : "OFF")}");
+    }
+
+    private void SetNavigationNone(Button button)
+    {
+        if (button == null) return;
+        Navigation nav = button.navigation;
+        nav.mode = Navigation.Mode.None;
+        button.navigation = nav;
     }
 }
 
