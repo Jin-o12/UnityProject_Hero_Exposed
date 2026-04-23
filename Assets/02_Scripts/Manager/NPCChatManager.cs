@@ -266,7 +266,11 @@ public class NPCChatManager : MonoBehaviour
                         emotionPrompt;
         // 진실을 말하는 아이템 효과가 발동된 경우, 프롬프트 최 하단에 반드시 진실을 말하라는 문구 추가
         finalPrompt += isUseTruthItem ? MakeTruthPrompt() : string.Empty;
-        Debug.Log($"[NPCChatManager] 생성된 프롬프트:\n{finalPrompt}");
+
+        Debug.Log($"[NPCChatManager] <생성된 NPC 프롬프트>\n" +
+                  $"NPC 기본 정보: {basicInfoPrompt}\n" + 
+                  $"오늘의 정보: {dailyInfoPrompt}\n" +
+                  $"확정 진실 발언: {isUseTruthItem}");
         return finalPrompt;
     }
 
@@ -297,8 +301,6 @@ public class NPCChatManager : MonoBehaviour
         {
             Debug.LogWarning($"[NPCChatManager] {profile.npcType} 타입에 해당하는 NpcTypePrompt를 찾지 못했습니다.");
         }
-        Debug.Log($"NPC type? : {profile.npcType}");
-
         return sb.ToString();
     }
 

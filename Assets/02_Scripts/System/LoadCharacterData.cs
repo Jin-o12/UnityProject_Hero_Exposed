@@ -80,7 +80,33 @@ public class LoadCharacterData : MonoBehaviour
 
     [Header("Generation Settings")]
     [Tooltip("진짜 NPC(T_DEMON)가 불완전한 정보를 가질 확률")]
-    private float imperfectChance = 0.25f;
+    private float imperfectChance = 0.5f;
+    
+    // imperfectChance의 확률 값에 기반한 완전/불완전 여부를 10회씩 섞어서 저장하는 풀 (true = 불완전, false = 완전)
+    private List<bool> knowledgeImperfectPool;
+    private int knowledgePoolIndex = 0;
+
+    // 10회마다 knowledgeImperfectPool을 재생성하여 완전/불완전 여부를 새롭게 섞음
+    private void RefillKnowledgePool()
+    {
+        // 10칸짜리 리스트를 생성
+        knowledgeImperfectPool = new List<bool>(10);
+        // 완전/불완전에 대한 갯수 지정
+        int imperfectCount = Mathf.Clamp((int)(imperfectChance * 10f), 0, 10);
+        int perfectCount = 10 - imperfectCount;
+        // 완전/불완전 여부를 위에서 지정한 갯수 만큼 채우기
+        for (int i = 0; i < imperfectCount; i++) knowledgeImperfectPool.Add(true);
+        for (int i = 0; i < perfectCount; i++) knowledgeImperfectPool.Add(false);
+        // 리스트 값을 서플
+        for (int i = knowledgeImperfectPool.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            bool tmp = knowledgeImperfectPool[i];
+            knowledgeImperfectPool[i] = knowledgeImperfectPool[j];
+            knowledgeImperfectPool[j] = tmp;
+        }
+        knowledgePoolIndex = 0;
+    }
 
     void Awake()
     {
@@ -178,7 +204,7 @@ public class LoadCharacterData : MonoBehaviour
         List<CharacterData> pool = GenerateDailyNpcPool(currentDay);
         sessionData.npcList = pool;
         sessionData.maxNpcNum = pool.Count;
-        Debug.Log($"[LoadCharacterData] {currentDay}일차 NPC 목록 초기화 완료: 총 {pool.Count}명");
+        //Debug.Log($"[LoadCharacterData] {currentDay}일차 NPC 목록 초기화 완료: 총 {pool.Count}명");
     }
 
     /* 아이템 효과 - 마족 / 인간 중 1:1 확률로 NPC 1명 추가 */
@@ -309,10 +335,15 @@ public class LoadCharacterData : MonoBehaviour
     {
         if (typeId == "T_DEMON" && isPass)
         {
-            // 진짜 마족일 경우 일정 확률로 불완전한 정보 부여
-            if (Random.value < imperfectChance)
+            // 진짜 마족일 경우: knowledge pool에서 완전/불완전 여부를 하나씩 꺼내어 사용
+            if (knowledgeImperfectPool == null || knowledgePoolIndex >= knowledgeImperfectPool.Count)
+                RefillKnowledgePool();
+
+            bool useImperfect = knowledgeImperfectPool[knowledgePoolIndex++];
+            Debug.Log($"진짜 마족 NPC의 불완전한 정보 여부: {useImperfect}");
+            if (useImperfect)
             {
-                // 50% 확률로 기본 정보 부재 또는 일차 정보 오류 중 하나 선택
+                // 불완전한 정보인 경우 50:50으로 두가지 불완전 유형 중 하나 선택
                 return (Random.value < 0.5f) ? KnowledgeType.MissingBasicInfo : KnowledgeType.FakeDailyInfo;
             }
             return KnowledgeType.PerfectTruth;

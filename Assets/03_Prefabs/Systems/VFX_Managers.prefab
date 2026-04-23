@@ -84,6 +84,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stampAudioSource: {fileID: 2692231190682946499}
   stampPassClip: {fileID: 8300000, guid: dd2fa347c31d0c74ca3cadc3df4e30ed, type: 3}
+  sfxSource: {fileID: 2692231190682946499}
   autoHoverButtonNames:
   - ID_Card_Screen
   - Button_Menual

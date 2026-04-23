@@ -52,6 +52,10 @@ public class ChatUIManager : DataConector
         // 엔터키 입력 시 채팅 제출 이벤트 리스너 등록
         if (chatInputField != null)
             chatInputField.onSubmit.AddListener(OnSubmitChat);
+
+        // 컴포넌트 초기화
+        if (sfxSource == null && VFXManager_UI.Instance != null)
+            sfxSource = VFXManager_UI.Instance.stampAudioSource;
     }
 
     /* "Enter로 넘기기" 안내 문구 활성화 및 연출 제어 */
@@ -151,6 +155,8 @@ public class ChatUIManager : DataConector
     /* 메세지만 출력하는 경우 */
     public void UpdateChatMessage(string npcName, string message)
     {
+        Debug.Log($"[ChatUIManager] {npcName}: {message}");
+
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {message}\n";
         
@@ -324,6 +330,8 @@ public class ChatUIManager : DataConector
             chatInputField.ActivateInputField();
             return;    
         }
+
+        Debug.Log($"[ChatUIManager] 플레이어: {message}");
 
         // 메세지를 채팅창에 추가
         chatDisplayText.text += $"주인공: {message}\n";
