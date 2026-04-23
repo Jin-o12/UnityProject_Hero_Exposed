@@ -214,13 +214,13 @@ public class GameManager : MonoBehaviour
         {
             case IdentityTypes.T_DEMON:
                 // Pass를 선택했을 시 보상, 그렇지 않으면 패널티
-                sessionData.playerMoney += _answer ? _addMoney : (-1*_addMoney);
+                sessionData.playerMoney += _answer ? _addMoney : 0;
                 sessionData.correctCounts += _answer ? 1 : 0;
                 sessionData.trustPoint += _answer ? _addTrustPoint : -_addTrustPoint;
                 break;
             case IdentityTypes.T_HUMAN:
                 // Eject를 선택했을 시 보상, 그렇지 않으면 패널티
-                sessionData.playerMoney += _answer ? (-1*_addMoney) : _addMoney;
+                sessionData.playerMoney += _answer ? 0 : _addMoney;
                 sessionData.correctCounts += _answer ? 0 : 1;
                 sessionData.trustPoint += _answer ? -_addTrustPoint : _addTrustPoint;
                 break;
