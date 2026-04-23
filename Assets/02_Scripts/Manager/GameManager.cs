@@ -250,6 +250,9 @@ public class GameManager : MonoBehaviour
     {
         // NPC가 화났을 때 연출 재생 및 완료까지 대기
         StartCoroutine(PlayAngryAnimationAndReady());
+
+        // 이번 NPC에 대해 Eject를 선택한 결과와 동일하게 처리
+        CalculateTrustPoint(false);
     }
 
     /* NPC 화난 연출 완료 후 다음 NPC로 이동 준비 */
