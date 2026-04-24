@@ -46,7 +46,7 @@ public class NPCChatManager : MonoBehaviour
     public CharacterData profile;                   // 인물 정보
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
     private bool isUseTruthItem = false;             // 진실 요구 아이템 사용 여부
-    private const int MAX_STRESS = 120;                   // 최대 스트레스 수치 (예시값, 필요에 따라 조정)
+    private const int MAX_STRESS = 200;                   // 최대 스트레스 수치 (예시값, 필요에 따라 조정)
 
     private void Awake()
     {
@@ -312,7 +312,23 @@ public class NPCChatManager : MonoBehaviour
         Debug.Log($"[NPCChatManager] <생성된 NPC 프롬프트>\n" +
                   $"NPC 기본 정보: {basicInfoPrompt}\n" + 
                   $"오늘의 정보: {dailyInfoPrompt}\n" +
-                  $"확정 진실 발언: {isUseTruthItem}");
+                  $"확정 진실 발언: {isUseTruthItem}\n" +
+                  $"--- 최종 통합 프롬프트 ---\n{finalPrompt}");
+
+#if UNITY_EDITOR
+        // 유니티 콘솔에서 텍스트가 잘리는 현상을 방지하기 위해 텍스트 파일로 전체 프롬프트 저장
+        try
+        {
+            string logPath = UnityEngine.Application.dataPath + "/PromptDebugLog.txt";
+            System.IO.File.WriteAllText(logPath, finalPrompt);
+            Debug.Log($"[NPCChatManager] 전체 프롬프트가 파일로 저장되었습니다: {logPath} (Assets 폴더 내)");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[NPCChatManager] 프롬프트 파일 저장 실패: {e.Message}");
+        }
+#endif
+
         return finalPrompt;
     }
 
@@ -356,6 +372,8 @@ public class NPCChatManager : MonoBehaviour
             StringBuilder emptySb = new StringBuilder();
             emptySb.AppendLine("<NPC 기본 정보>");
             emptySb.AppendLine("현재 자신의 기본적인 신상 정보(이름, 직책 등)가 기억나지 않는 상태입니다.");
+            emptySb.AppendLine("⚠️주의: 부족한 신상 정보(이름, 목적 등)를 지어낼 때 [오늘의 특이사항(가짜 공지)]의 내용은 절대로 사용하지 마십시오.");
+            emptySb.AppendLine("대신 **마왕물산 사업 영역 (Business Scope)**의 **주요 부서 및 업무** 부문을 인용하여 세계관에 맞게 직접 이름과 출입 목적(업무)을 창조하여 답변하십시오.");
             emptySb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
             return emptySb.ToString();
         }
