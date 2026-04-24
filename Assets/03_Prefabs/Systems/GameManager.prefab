@@ -65,9 +65,9 @@ MonoBehaviour:
   itemTableUI: {fileID: 0}
   shopUIManager: {fileID: 0}
   audioSource: {fileID: 0}
-  drinkUseClip: {fileID: 8300000, guid: 51b77d8c23171bf44a077fd73325ca9c, type: 3}
-  cigaretteUseClip: {fileID: 8300000, guid: 643104bbc1ddae24ba9dd9881bf29bea, type: 3}
-  phoneUseClip: {fileID: 8300000, guid: 18dc5890fec876345a0d50f045362b73, type: 3}
+  drinkUseClip: {fileID: 8300000, guid: ccd676c5d32510e4897451451fc80425, type: 3}
+  cigaretteUseClip: {fileID: 8300000, guid: 16b0c44586354ee45aab6692383edd30, type: 3}
+  phoneUseClip: {fileID: 8300000, guid: 2223125fa408c6e478ae6a0aeece1926, type: 3}
 --- !u!82 &8304578947386989940
 AudioSource:
   m_ObjectHideFlags: 0
