@@ -164,17 +164,16 @@ public class SettlementController : MonoBehaviour
         int basePay = _sessionData.correctCounts * _staticData.addMoney;
         // 뇌물 수수 금액
         int bribe = _sessionData.slushFund;
-        // 벌금: 감사관을 통과시켰을 때 (차후 작업 예정)
-        int fine = _sessionData.passInspector * _staticData.addMoney_Inspector;
+        // // 벌금: 감사관을 통과시켰을 때
+        // int fine = _sessionData.passInspector * _staticData.addMoney_Inspector;
         // 세금: 매일 고정적으로 차감되는 금액
         int tax = _staticData.dayTax;
 
-        calculatedTotal = basePay + bribe + fine + tax;
+        calculatedTotal = basePay + bribe + tax;
 
         fullLogText = $"[ 일 일  정 산 ]\n\n" + 
                       $"성공 보수 : {_staticData.addMoney:N0}*{_sessionData.correctCounts:N0} = {basePay:N0} G\n" +
                       $"뇌물 수수 : {bribe:N0} G\n" +
-                      $"감사 벌금 : {fine:N0} G\n" +
                       $"세금        : {tax:N0} G\n" + 
                       $"--------------------\n" +
                       $"최종 잔액 : {calculatedTotal:N0} G";

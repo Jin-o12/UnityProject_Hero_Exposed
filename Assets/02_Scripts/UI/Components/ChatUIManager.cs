@@ -37,6 +37,7 @@ public class ChatUIManager : DataConector
     private Coroutine bubbleCoroutine;                          // 말풍선 코루틴 참조 변수
     public bool SetIsWaiting(bool value) => isWaiting = value;  // 외부에서 isWaiting 상태를 설정할 수 있는 Set 함수
     private Coroutine blinkCoroutine;                           // 안내 문구 깜빡임 코루틴 레퍼런스
+    public bool isPlayTalkSound;                                // 대화 사운드 재생 여부
     /// 이벤트 ///
     public static Action<string> OnChatUpdated;                 // 채팅이 업데이트 될 때마다 호출되는 이벤트 (감정 상태 전달용) 
 
@@ -122,6 +123,8 @@ public class ChatUIManager : DataConector
         StartCoroutine(WaitMessageAnimation());
         //말풍선 텍스트 초기화
         bubbleMessage.SetActive(false);
+        // 효과음 출력 여부 초기화
+        isPlayTalkSound = true;
     }
 
     /* AI에 대한 응답으로 변한 감정 상태를 반영한 출력 */
@@ -183,7 +186,7 @@ public class ChatUIManager : DataConector
         // 새로운 메세지를 말풍선으로 출력(버전 토큰 전달)
         bubbleCoroutine = StartCoroutine(ShowBubbleMessage(message, myVersion));
         // 메시지 도착 효과음 랜덤하게 재생
-        if (sfxSource != null && messageSounds != null && messageSounds.Length > 0)
+        if (sfxSource != null && messageSounds != null && messageSounds.Length > 0 && isPlayTalkSound)
         {
             int randomIndex = UnityEngine.Random.Range(0, messageSounds.Length);
             sfxSource.PlayOneShot(messageSounds[randomIndex]);

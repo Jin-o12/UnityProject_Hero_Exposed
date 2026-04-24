@@ -37,14 +37,14 @@ public class StaticData
         // 자금 변화량 초기화
         addMoney = 100;
         addMoney_Smuggler = 500;
-        addMoney_Inspector = 150;
+        addMoney_Inspector = 100;
         
         // 일일 세금 초기화
         dayTax = -200;
 
         // 신뢰도 포인트 변화량 초기화
         addTrustPoint = 1;
-        addTrustPoint_Smuggler = 3;
+        addTrustPoint_Smuggler = 1;
         addTrustPoint_Inspector = 5;
 
         itemDataList = new List<ItemData>();
