@@ -266,8 +266,18 @@ public class DataManager : MonoBehaviour
                         var sessionValue = sessionField.GetValue(source);
                         if (attribute.AccumulateOnSave && saveField.FieldType == typeof(int) && sessionField.FieldType == typeof(int))
                         {
-                            int saveValue = (int)saveField.GetValue(target);
-                            saveField.SetValue(target, saveValue + (int)sessionValue);
+                            // 저장 시 누적이 필요한 정수형 필드인 경우, 기존 저장 데이터의 값에 세션 데이터의 값을 더해서 저장
+                            // 예시: 일차는 세션에서 1씩 증가하지만, 저장할 때는 기존 저장 데이터의 일차에 세션 데이터의 일차를 더해서 저장
+                            // 단, 누적이 필요한 필드라도 LoadToSession이 true인 경우에는 세션 데이터의 값으로 저장 데이터가 덮어써지도록 처리
+                            if (attribute.LoadToSession)
+                            {
+                                saveField.SetValue(target, (int)sessionValue);
+                            }
+                            else
+                            {
+                                int saveValue = (int)saveField.GetValue(target);
+                                saveField.SetValue(target, saveValue + (int)sessionValue);
+                            }
                         }
                         else
                         {
