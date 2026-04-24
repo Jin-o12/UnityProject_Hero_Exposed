@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class VFXManager_UI : MonoBehaviour
 {
-    [SerializeField] private AudioSource stampAudioSource;
+    [SerializeField] public AudioSource stampAudioSource;
     [Header("Stamp Audio Clips")]
     [SerializeField] private AudioClip stampPassClip;
     public static VFXManager_UI Instance { get; private set; }

@@ -25,13 +25,18 @@ public class ItemManager : MonoBehaviour
     [SerializeField] private ItemTableUI itemTableUI;
     [SerializeField] private ShopUIManager shopUIManager;
 
+    [Header("Sound")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip drinkUseClip;        // 음료 아이템 사용 시 효과음
+    [SerializeField] private AudioClip cigaretteUseClip;        // 담배 아이템 사용 시 효과음
+    [SerializeField] private AudioClip phoneUseClip;        // 휴대폰 아이템 사용 시 효과음
+
     private SessionData sessionData;
     private static Action OnInventoryChanged; // 인벤토리 변경 이벤트
 
     private void Awake()
     {
         itemTableUI = FindFirstObjectByType<ItemTableUI>();
-        
 
         ShopUIManager.OnItemPurchased += AddItem; // 중앙 이벤트 매니저 구독
         ItemTableUI.OnItemClickedEvent += UseItem;
@@ -47,6 +52,7 @@ public class ItemManager : MonoBehaviour
     {
         itemTableUI = FindFirstObjectByType<ItemTableUI>();
         shopUIManager = FindFirstObjectByType<ShopUIManager>();
+        audioSource = GetComponent<AudioSource>();
         
         ShopUIManager.OnItemPurchased -= AddItem;
         ShopUIManager.OnItemPurchased += AddItem;
@@ -129,6 +135,8 @@ public class ItemManager : MonoBehaviour
                     Debug.LogWarning("[ItemManager] NPCChatManager을 찾을 수 없어 stressThreshold를 올릴 수 없습니다.");
                     break;
                 }
+                // 담배 아이템 사용 효과음 재생
+                audioSource.PlayOneShot(cigaretteUseClip);
                 // NPCChatManager에게 스트레스 수치 증가 요청
                 npcChatManager.IncreaseStressThreshold(item.effectValue);
                 break;
@@ -136,6 +144,7 @@ public class ItemManager : MonoBehaviour
             case ItemEffectType.RevealTruth:
                 Debug.Log($"상대방의 진실/거짓 여부에 대한 힌트를 제공합니다/isPass: {DataManager.instance.sessionData.nowNpcInfo.isPass}");
                 // 기존 프롬프트에서 반드시 진실을 말하라는 프롬프트가 추가
+                audioSource.PlayOneShot(phoneUseClip); // 휴대폰 아이템 사용 효과음 재생
                 npcChatManager = FindFirstObjectByType<NPCChatManager>();
                 if (npcChatManager == null)
                 {
@@ -146,6 +155,7 @@ public class ItemManager : MonoBehaviour
                 break;
             // 아이템 효과만큼 마족/인간 1:1 확률로 보너스 NPC를 추가하는 아이템 효과 발동
             case ItemEffectType.AddWorkTime:
+                audioSource.PlayOneShot(drinkUseClip); // 음료 아이템 사용 효과음 재생
                 for (int i = 0; i < item.effectValue; i++)
                     LoadCharacterData.instance.AddBonusNpc(DataManager.instance.sessionData);
                 break;

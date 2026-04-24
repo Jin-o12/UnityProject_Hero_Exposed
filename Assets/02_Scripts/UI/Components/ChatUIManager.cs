@@ -1,6 +1,6 @@
 /// <summary>
 /// 채팅창의 기능을 직접적으로 제어하고 상호작용을 처리하는 스크립트입니다.
-/// 플레이어의 입력을 받아 채팅창에 띄우는 역할을 수행하며, API 연동 이후에는 AI의 답변 출력 기능이 추가 될 예정입니다.
+/// 플레이어의 입력을 받아 채팅창에 띄우는 역할을 수행하며, AI의 답변 출력 기능도 수행합니다.
 /// </summary>
 using System;
 using System.Collections;
@@ -37,6 +37,7 @@ public class ChatUIManager : DataConector
     private Coroutine bubbleCoroutine;                          // 말풍선 코루틴 참조 변수
     public bool SetIsWaiting(bool value) => isWaiting = value;  // 외부에서 isWaiting 상태를 설정할 수 있는 Set 함수
     private Coroutine blinkCoroutine;                           // 안내 문구 깜빡임 코루틴 레퍼런스
+    public bool isPlayTalkSound;                                // 대화 사운드 재생 여부
     /// 이벤트 ///
     public static Action<string> OnChatUpdated;                 // 채팅이 업데이트 될 때마다 호출되는 이벤트 (감정 상태 전달용) 
 
@@ -52,6 +53,10 @@ public class ChatUIManager : DataConector
         // 엔터키 입력 시 채팅 제출 이벤트 리스너 등록
         if (chatInputField != null)
             chatInputField.onSubmit.AddListener(OnSubmitChat);
+
+        // 컴포넌트 초기화
+        if (sfxSource == null)
+            sfxSource = GetComponent<AudioSource>();
     }
 
     /* "Enter로 넘기기" 안내 문구 활성화 및 연출 제어 */
@@ -118,6 +123,8 @@ public class ChatUIManager : DataConector
         StartCoroutine(WaitMessageAnimation());
         //말풍선 텍스트 초기화
         bubbleMessage.SetActive(false);
+        // 효과음 출력 여부 초기화
+        isPlayTalkSound = true;
     }
 
     /* AI에 대한 응답으로 변한 감정 상태를 반영한 출력 */
@@ -151,6 +158,8 @@ public class ChatUIManager : DataConector
     /* 메세지만 출력하는 경우 */
     public void UpdateChatMessage(string npcName, string message)
     {
+        Debug.Log($"[ChatUIManager] {npcName}: {message}");
+
         // 새로운 메시지를 채팅창에 추가
         chatDisplayText.text += $"{npcName}: {message}\n";
         
@@ -177,7 +186,7 @@ public class ChatUIManager : DataConector
         // 새로운 메세지를 말풍선으로 출력(버전 토큰 전달)
         bubbleCoroutine = StartCoroutine(ShowBubbleMessage(message, myVersion));
         // 메시지 도착 효과음 랜덤하게 재생
-        if (sfxSource != null && messageSounds != null && messageSounds.Length > 0)
+        if (sfxSource != null && messageSounds != null && messageSounds.Length > 0 && isPlayTalkSound)
         {
             int randomIndex = UnityEngine.Random.Range(0, messageSounds.Length);
             sfxSource.PlayOneShot(messageSounds[randomIndex]);
@@ -324,6 +333,8 @@ public class ChatUIManager : DataConector
             chatInputField.ActivateInputField();
             return;    
         }
+
+        Debug.Log($"[ChatUIManager] 플레이어: {message}");
 
         // 메세지를 채팅창에 추가
         chatDisplayText.text += $"주인공: {message}\n";

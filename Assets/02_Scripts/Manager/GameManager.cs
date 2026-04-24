@@ -113,9 +113,8 @@ public class GameManager : MonoBehaviour
 
     public void Update()
     {
-    // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
-    if(currentGameState == GameState.Playing)
-
+        // Playing 상태일 때만 NPC 등장 체크 및 상호작용 실행
+        if(currentGameState == GameState.Playing)
             CheckNPCHere();
 
         // UI 팝업 키 입력은 연출 재생 시를 제외하면 언제나 체크 가능
@@ -135,6 +134,7 @@ public class GameManager : MonoBehaviour
         if(sessionData.nowNpcInfo == null && sessionData.nowNpcIdx < sessionData.npcList.Count)
         {
             sessionData.nowNpcInfo = sessionData.npcList[sessionData.nowNpcIdx];
+            Debug.Log($"NPC type? : {sessionData.nowNpcInfo.npcType}");
             // NPC UI 정보 업데이트
             UIManager.instance.UpdateNPCUI();
             // 다음 NPC 입장 연출
@@ -214,19 +214,19 @@ public class GameManager : MonoBehaviour
         {
             case IdentityTypes.T_DEMON:
                 // Pass를 선택했을 시 보상, 그렇지 않으면 패널티
-                sessionData.playerMoney += _answer ? _addMoney : (-1*_addMoney);
+                sessionData.playerMoney += _answer ? _addMoney : 0;
                 sessionData.correctCounts += _answer ? 1 : 0;
                 sessionData.trustPoint += _answer ? _addTrustPoint : -_addTrustPoint;
                 break;
             case IdentityTypes.T_HUMAN:
                 // Eject를 선택했을 시 보상, 그렇지 않으면 패널티
-                sessionData.playerMoney += _answer ? (-1*_addMoney) : _addMoney;
+                sessionData.playerMoney += _answer ? 0 : _addMoney;
                 sessionData.correctCounts += _answer ? 0 : 1;
                 sessionData.trustPoint += _answer ? -_addTrustPoint : _addTrustPoint;
                 break;
             case IdentityTypes.T_INSPECTOR:
                 // Pass를 선택했을 시 큰 패널티, Eject를 선택했을 시 큰 이득
-                sessionData.playerMoney += _answer ? (-1 * _addMoney_Inspector): _addMoney_Inspector;
+                sessionData.playerMoney += _answer ?  _addMoney_Inspector : _addMoney_Inspector;
                 sessionData.passInspector += _answer ? 1 : 0;
                 sessionData.trustPoint += _answer ? -_addTrustPoint_Inspector: _addTrustPoint_Inspector;
                 break;
@@ -250,6 +250,9 @@ public class GameManager : MonoBehaviour
     {
         // NPC가 화났을 때 연출 재생 및 완료까지 대기
         StartCoroutine(PlayAngryAnimationAndReady());
+
+        // 이번 NPC에 대해 Eject를 선택한 결과와 동일하게 처리
+        CalculateTrustPoint(false);
     }
 
     /* NPC 화난 연출 완료 후 다음 NPC로 이동 준비 */
@@ -306,7 +309,7 @@ public class GameManager : MonoBehaviour
         // NPC 입장 연출 (화면 밖에서 들어오기 때문에 위치를 -600으로 시작)
         VFXEvents.OnNpcWalkOut?.Invoke(gameUIController.npcWindow, -600.0f, 1f);
         yield return new WaitForSeconds(2.0f);
-        Debug.Log("NPC 입장 애니메이션 완료");
+        //Debug.Log("NPC 입장 애니메이션 완료");
         // NPC 입장 연출 후 버튼 입력 허용
         gameUIController.BlockInput(false);
     }

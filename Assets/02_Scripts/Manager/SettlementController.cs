@@ -164,17 +164,16 @@ public class SettlementController : MonoBehaviour
         int basePay = _sessionData.correctCounts * _staticData.addMoney;
         // 뇌물 수수 금액
         int bribe = _sessionData.slushFund;
-        // 벌금: 감사관을 통과시켰을 때 (차후 작업 예정)
-        int fine = _sessionData.passInspector * _staticData.addMoney_Inspector;
+        // // 벌금: 감사관을 통과시켰을 때
+        // int fine = _sessionData.passInspector * _staticData.addMoney_Inspector;
         // 세금: 매일 고정적으로 차감되는 금액
         int tax = _staticData.dayTax;
 
-        calculatedTotal = basePay + bribe + fine + tax;
+        calculatedTotal = basePay + bribe + tax;
 
         fullLogText = $"[ 일 일  정 산 ]\n\n" + 
                       $"성공 보수 : {_staticData.addMoney:N0}*{_sessionData.correctCounts:N0} = {basePay:N0} G\n" +
                       $"뇌물 수수 : {bribe:N0} G\n" +
-                      $"감사 벌금 : {fine:N0} G\n" +
                       $"세금        : {tax:N0} G\n" + 
                       $"--------------------\n" +
                       $"최종 잔액 : {calculatedTotal:N0} G";
@@ -238,11 +237,13 @@ public class SettlementController : MonoBehaviour
 
         if (DataManager.instance.sessionData.DayState > DataManager.instance.staticData.normalModeDate) 
         {
+            // 강제 종료 시 다음 날로 넘어가는 것을 방지하기 위해 일차를 마지막 날로 고정
+            DataManager.instance.sessionData.DayState = DataManager.instance.staticData.normalModeDate;
             // 엔딩 조건 판별
             CutSceneType endingType = DetermineEndingType();
             
             // CutSceneManager에 어떤 엔딩인지 알려두고 씬 이동
-            CutSceneManager.instance.ChooseCutScene(endingType); // ← 씬 로드 전에 예약
+            CutSceneManager.instance.ChooseCutScene(endingType); // 씬 로드 전에 예약
             SceneController.instance.EndCutSceneLoad();
             return;
         }
@@ -254,13 +255,17 @@ public class SettlementController : MonoBehaviour
     {
         var saveData = DataManager.instance.saveData;
         var staticData = DataManager.instance.staticData;
+        // 뇌물 초과, 신뢰도 초과 -> 영앤 리치 엔딩
         if (saveData.TotalBribe >= staticData.brideThreshold && saveData.trustPoint >= staticData.ejectsThreshold)     
             return CutSceneType.Ending_True;
-        else if (saveData.TotalBribe >= staticData.brideThreshold && saveData.trustPoint < staticData.ejectsThreshold)   
+        // 뇌물 초과, 신뢰도 부족 -> 카르텔 엔딩
+        else if (saveData.TotalBribe >= staticData.brideThreshold && saveData.trustPoint < staticData.ejectsThreshold) 
             return CutSceneType.Ending_Bad;
+        // 뇌물 부족, 신뢰도 초과 -> 이달의 우수 사축 엔딩
         else if (saveData.TotalBribe < staticData.brideThreshold && saveData.trustPoint >= staticData.ejectsThreshold)   
             return CutSceneType.Ending_Normal;
+        // 뇌물 부족, 신뢰도 부족 -> 해고 엔딩
         else if (saveData.TotalBribe < staticData.brideThreshold && saveData.trustPoint < staticData.ejectsThreshold && saveData.TotalMoney < 0)                            return CutSceneType.Ending_Fire;
-        return CutSceneType.Ending_Normal;
+            return CutSceneType.Ending_Fire;
     }
 }
