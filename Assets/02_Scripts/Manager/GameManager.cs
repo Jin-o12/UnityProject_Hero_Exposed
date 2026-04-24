@@ -226,7 +226,7 @@ public class GameManager : MonoBehaviour
                 break;
             case IdentityTypes.T_INSPECTOR:
                 // Pass를 선택했을 시 큰 패널티, Eject를 선택했을 시 큰 이득
-                sessionData.playerMoney += _answer ? (-1 * _addMoney_Inspector): _addMoney_Inspector;
+                sessionData.playerMoney += _answer ?  _addMoney_Inspector : _addMoney_Inspector;
                 sessionData.passInspector += _answer ? 1 : 0;
                 sessionData.trustPoint += _answer ? -_addTrustPoint_Inspector: _addTrustPoint_Inspector;
                 break;

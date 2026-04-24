@@ -138,6 +138,9 @@ public class UIManager : MonoBehaviour
         int today = DataManager.instance.saveData.DayState;
         // Intro면 시작 대사, Outro면 종료 대사
         int log = GameManager.instance.currentGameState == GameState.Intro ? 1 : 2;
+        // 상급자 대사 처리 시에는 말풍선 효과음 재생 안 하도록 설정
+        if(GameManager.instance.currentGameState == GameState.Intro || GameManager.instance.currentGameState == GameState.Outro)
+            chatUIManager.isPlayTalkSound = false;
         
         // StaticData에서 대사 가져오기 상관 대사 로그 가져오기
         SuperiorLogData superiorLogs = LoadSuperiorLog.instance.GetSuperiorLog(today, log);
@@ -173,6 +176,7 @@ public class UIManager : MonoBehaviour
         {
             GameManager.instance.CalculateResult();
         }
+        chatUIManager.isPlayTalkSound = false;
     }
 
     /* 상관 대사 출력 코루틴 */

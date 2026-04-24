@@ -90,9 +90,7 @@ public class NPCChatManager : MonoBehaviour
         if(scene.name == "GameScene")
         {
             // 컴포넌트 참조 초기화
-            openAIClient = FindFirstObjectByType<OpenAIClient>();
-            chatUIManager = FindFirstObjectByType<ChatUIManager>();
-            npcWindow = FindFirstObjectByType<NPCWindow>();
+            AddComponentReferences();
 
             // 플레이어 메세지 전송 이벤트 구독
             ChatUIManager.OnChatUpdated -= SendPlayerMessage;
@@ -104,15 +102,27 @@ public class NPCChatManager : MonoBehaviour
     {
         if (_instance != this) return; 
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        ChatUIManager.OnChatUpdated -= SendPlayerMessage;
+    }
+
+    private void OnDestroy()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        ChatUIManager.OnChatUpdated -= SendPlayerMessage;
+    }
+
+    private void AddComponentReferences()
+    {
+        if (openAIClient == null) openAIClient = FindFirstObjectByType<OpenAIClient>();
+        if (chatUIManager == null) chatUIManager = FindFirstObjectByType<ChatUIManager>();
+        if (npcWindow == null) npcWindow = FindFirstObjectByType<NPCWindow>();
     }
 
     /* 첫 프롬프트 생성 및 전송 */
     public async void SendPrompt()
     {
         // 씬 전환 시 참조가 깨질 수 있으므로 다시 확인
-        if (openAIClient == null) openAIClient = FindFirstObjectByType<OpenAIClient>();
-        if (chatUIManager == null) chatUIManager = FindFirstObjectByType<ChatUIManager>();
-        if (npcWindow == null) npcWindow = FindFirstObjectByType<NPCWindow>();
+        AddComponentReferences();
 
         // 현재 NPC 데이터 업데이트
         profile = DataManager.instance.sessionData.nowNpcInfo;
@@ -189,53 +199,84 @@ public class NPCChatManager : MonoBehaviour
 
     /* 플레이어의 채팅 내용을 받아 AI에게 전송 */
     public async void SendPlayerMessage(string message)
-    {    
+    {
+        // 초기화 및 필수 레퍼런스들 Null 검사
+        AddComponentReferences();
+
+        if (openAIClient == null)
+        {
+            Debug.LogError("[NPCChatManager] openAIClient가 null입니다.");
+            return;
+        }
+
+        if (DataManager.instance == null || DataManager.instance.sessionData == null)
+        {
+            Debug.LogError("[NPCChatManager] DataManager or sessionData가 null입니다.");
+            return;
+        }
+        // 대화 기록이 null인 경우 초기화
+        if (DataManager.instance.sessionData.chatHistory == null)
+            DataManager.instance.sessionData.chatHistory = new List<Message>();
+
         // 이전 AI 요청이 아직 완료되지 않았다면 무시
-        if (openAIClient != null && openAIClient.IsProcessing)
+        if (openAIClient.IsProcessing)
         {
             Debug.LogWarning("[NPCChatManager] AI가 이미 응답 중입니다. 대화가 완료된 후 다시 시도해주세요.");
             return;
         }
 
-        await openAIClient.SetSystemPrompt(MakePrompt());
-
-        // 세션 데이터에 플레이어의 채팅 내용 추가
-        DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });
-
-        // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
-        var task = openAIClient.SendMessage(message);
-
-        StartCoroutine(WaitForResponseCoroutine(task, (response) => 
+        try
         {
-            // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나 상태가 바뀌었다면 무시
-            if (profile != DataManager.instance.sessionData.nowNpcInfo)
+            await openAIClient.SetSystemPrompt(MakePrompt());
+
+            // 세션 데이터에 플레이어의 채팅 내용 추가
+            DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "user", Content = message });
+
+            // AI에게 플레이어의 채팅 내용 전송 및 응답 받기
+            var task = openAIClient.SendMessage(message);
+
+            if (task == null)
             {
-                Debug.LogWarning("[NPCInteraction] 게임 상태나 NPC가 변경되어, 이전 대화 상태의 응답을 무시합니다.");
+                Debug.LogError("[NPCChatManager] openAIClient.SendMessage returned null task. Aborting.");
                 return;
             }
 
-            if (response != null)
+            StartCoroutine(WaitForResponseCoroutine(task, (response) =>
             {
-                // 스트레스 변화 수치 반영
-                currentEmotion.stressThreshold += response.stress_change;
-                currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
-                Debug.Log($"[NPCChatManager] 스트레스 변화: {response.stress_change}, 현재 스트레스: {currentEmotion.stressThreshold}");
+                // 응답을 기다리는 동안 NPC가 다른 사람으로 바뀌었거나 상태가 바뀌었다면 무시
+                if (profile != DataManager.instance.sessionData.nowNpcInfo)
+                {
+                    Debug.LogWarning("[NPCInteraction] 게임 상태나 NPC가 변경되어, 이전 대화 상태의 응답을 무시합니다.");
+                    return;
+                }
 
-                // 감정 상태 즉시 업데이트
-                UpdateEmotionType();
+                if (response != null)
+                {
+                    // 스트레스 변화 수치 반영
+                    currentEmotion.stressThreshold += response.stress_change;
+                    currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
+                    Debug.Log($"[NPCChatManager] 스트레스 변화: {response.stress_change}, 현재 스트레스: {currentEmotion.stressThreshold}");
 
-                // AI의 응답(텍스트)을 받아 대화 기록에 추가
-                DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
+                    // 감정 상태 즉시 업데이트
+                    UpdateEmotionType();
 
-                // 대화가 업데이트 되었기 때문에 이벤트 호출
-                npcWindow.ChangeExpression(currentEmotion.EmotionType);
-                npcWindow.TriggerTalkReaction();
-                chatUIManager.UpdateChat();
-                
-                // 진실을 말하는 아이템 효과를 한 번만 적용하기 위해 리셋
-                isUseTruthItem = false;
-            }
-        }));
+                    // AI의 응답(텍스트)을 받아 대화 기록에 추가
+                    DataManager.instance.sessionData.chatHistory.Add(new Message { Role = "assistant", Content = response.answer });
+
+                     // 대화가 업데이트 되었기 때문에 이벤트 호출
+                    npcWindow?.ChangeExpression(currentEmotion.EmotionType);
+                    npcWindow?.TriggerTalkReaction();
+                    chatUIManager?.UpdateChat();
+
+                    // 진실을 말하는 아이템 효과를 한 번만 적용하기 위해 리셋
+                    isUseTruthItem = false;
+                }
+            }));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[NPCChatManager] 예외 발생: {ex}");
+        }
     }
 
     #region 프롬프트 생성 메서드
