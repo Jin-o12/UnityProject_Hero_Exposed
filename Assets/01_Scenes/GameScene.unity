@@ -2207,6 +2207,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 860e715bc1e5d4748a67248a585de2de, type: 3}
   - {fileID: 8300000, guid: 823dbafba88c1b24987588f80641486b, type: 3}
   isTyping: 0
+  isPlayTalkSound: 0
 --- !u!114 &256901444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3751,10 +3752,16 @@ MonoBehaviour:
   audioSource: {fileID: 868321718}
   animator: {fileID: 0}
   playlist:
-  - {fileID: 8300000, guid: 61b65977fd94a264b80467eda2f885ab, type: 3}
-  - {fileID: 8300000, guid: abfca7528f3f0f344b50b1d8c314a13c, type: 3}
-  - {fileID: 8300000, guid: 9ef543c3c75c83341a082cdaf05a5218, type: 3}
-  - {fileID: 8300000, guid: 29a30a385632c9c40a6ae5c74f2cc127, type: 3}
+  - {fileID: 8300000, guid: 88baeb39c2041aa4d9c1d60871c4a3ec, type: 3}
+  - {fileID: 8300000, guid: 35b113406789d9c4f86458fd3f8aa93e, type: 3}
+  - {fileID: 8300000, guid: cb13e91229800dd4096ddfe6da20b9af, type: 3}
+  - {fileID: 8300000, guid: fb080ee10c4d12e49a4142f8ddc89843, type: 3}
+  - {fileID: 8300000, guid: d2b531837550f1d49a1c337d6b3a03f8, type: 3}
+  - {fileID: 8300000, guid: cf55792447affa346ac19e3f723b8ede, type: 3}
+  - {fileID: 8300000, guid: 405f719167e9e7f419ba35d3effd1bd7, type: 3}
+  - {fileID: 8300000, guid: 8de4787db961731409d9c9899e4c98f1, type: 3}
+  - {fileID: 8300000, guid: 75d19e9f705b3354da97eb66c23f8575, type: 3}
+  - {fileID: 8300000, guid: 69d60c520a0ab2c4580643cd27b01e4d, type: 3}
   autoPlayNext: 1
   prevButton: {fileID: 1984561601}
   playPauseButton: {fileID: 84376261}
@@ -3772,7 +3779,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 3191116474661103386, guid: 57a173913731a5b4d8753c25a0187d2b, type: 2}
   m_audioClip: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 0.5
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 0
   Mute: 0

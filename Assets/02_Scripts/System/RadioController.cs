@@ -56,6 +56,9 @@ public class RadioController : MonoBehaviour
             return;
         }
 
+        // [추가] 씬 로드 시 플레이리스트 순서를 무작위로 섞습니다.
+        ShufflePlaylist();
+
         // 버튼 리스너 등록 (지연 시간을 두어 구형 기기 느낌을 냅니다)
         if (prevButton != null) prevButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(PlayPrevious)); DeselectButton(); });
         if (playPauseButton != null) playPauseButton.onClick.AddListener(() => { StartCoroutine(DelayedAction(TogglePlayPause)); DeselectButton(); });
@@ -221,6 +224,24 @@ public class RadioController : MonoBehaviour
         Navigation nav = button.navigation;
         nav.mode = Navigation.Mode.None;
         button.navigation = nav;
+    }
+
+    /// <summary>
+    /// 플레이리스트의 순서를 무작위로 섞습니다. (Fisher-Yates Shuffle)
+    /// </summary>
+    private void ShufflePlaylist()
+    {
+        if (playlist == null || playlist.Length <= 1) return;
+
+        for (int i = 0; i < playlist.Length; i++)
+        {
+            AudioClip temp = playlist[i];
+            int randomIndex = Random.Range(i, playlist.Length);
+            playlist[i] = playlist[randomIndex];
+            playlist[randomIndex] = temp;
+        }
+        
+        Debug.Log("Radio: Playlist shuffled.");
     }
 }
 
