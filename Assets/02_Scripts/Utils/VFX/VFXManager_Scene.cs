@@ -12,10 +12,13 @@ public class VFXManager_Scene : MonoBehaviour
     [Header("Global UI References (Optional)")]
     [SerializeField] private GameObject globalFadeGroupPrefab;
     [SerializeField] private GameObject globalDayTextGroupPrefab;
+    [SerializeField] private GameObject globalLoadingTextGroupPrefab;
 
     [SerializeField] private CanvasGroup globalFadeGroup;
     [SerializeField] private CanvasGroup globalDayTextGroup;
     [SerializeField] private RectTransform globalDayTextRect;
+    [SerializeField] private CanvasGroup globalLoadingTextGroup;
+    [SerializeField] private RectTransform globalLoadingTextRect;
 
     private void Awake()
     {
@@ -36,6 +39,7 @@ public class VFXManager_Scene : MonoBehaviour
         VFXEvents.OnFadeIn += HandleFadeIn;
         VFXEvents.OnFadeOut += HandleFadeOut;
         VFXEvents.OnShowDayText += HandleShowDayText;
+        VFXEvents.OnShowLoadingProgress += HandleShowLoadingProgress;
     }
 
     private void OnDisable()
@@ -43,6 +47,7 @@ public class VFXManager_Scene : MonoBehaviour
         VFXEvents.OnFadeIn -= HandleFadeIn;
         VFXEvents.OnFadeOut -= HandleFadeOut;
         VFXEvents.OnShowDayText -= HandleShowDayText;
+        VFXEvents.OnShowLoadingProgress -= HandleShowLoadingProgress;
     }
 
     /* 페이드 인 이벤트 헨들러 */
@@ -68,12 +73,78 @@ public class VFXManager_Scene : MonoBehaviour
     {
         if (globalDayTextGroup == null)
         {
-            globalDayTextGroup = Instantiate(globalDayTextGroupPrefab, this.gameObject.transform).GetComponent<CanvasGroup>();
-            globalDayTextRect = globalDayTextGroup.GetComponentsInChildren<RectTransform>()[1];
+            CanvasGroup foundGroup = null;
+            TMPro.TextMeshProUGUI foundText = null;
+            InstantiateUIGroup(globalDayTextGroupPrefab, out foundGroup, out foundText);
+            if (foundGroup != null)
+            {
+                globalDayTextGroup = foundGroup;
+                if (foundText != null) globalDayTextRect = foundText.rectTransform;
+            }
         }
 
         if (globalDayTextGroup != null && globalDayTextRect != null)
             ShowDayText(globalDayTextGroup, globalDayTextRect, day, 2f, onComplete);
+    }
+
+    /* 로딩 진행 표시 이벤트 헨들러 */
+    private void HandleShowLoadingProgress(UnityEngine.AsyncOperation op, System.Action onComplete)
+    {
+        if (globalLoadingTextGroup == null)
+        {
+            CanvasGroup foundGroup = null;
+            TMPro.TextMeshProUGUI foundText = null;
+            InstantiateUIGroup(globalLoadingTextGroupPrefab, out foundGroup, out foundText);
+            if (foundGroup != null)
+            {
+                globalLoadingTextGroup = foundGroup;
+                if (foundText != null) globalLoadingTextRect = foundText.rectTransform;
+            }
+        }
+
+        if (globalLoadingTextGroup != null && globalLoadingTextRect != null)
+            ShowLoadingProgress(globalLoadingTextGroup, globalLoadingTextRect, op, onComplete);
+    }
+
+    // Helper: instantiate prefab and reliably find its CanvasGroup and TMP text component
+    private GameObject InstantiateUIGroup(GameObject prefab, out CanvasGroup canvasGroup, out TMPro.TextMeshProUGUI textComp, string textChildName = null)
+    {
+        canvasGroup = null;
+        textComp = null;
+        if (prefab == null) return null;
+
+        GameObject inst = Instantiate(prefab, this.gameObject.transform);
+        if (inst == null) return null;
+
+        // Find text first (optionally by name), then prefer a CanvasGroup that is an ancestor of that text.
+        if (!string.IsNullOrEmpty(textChildName))
+        {
+            Transform t = inst.transform.Find(textChildName);
+            if (t != null)
+                textComp = t.GetComponent<TMPro.TextMeshProUGUI>();
+        }
+
+        if (textComp == null)
+            textComp = inst.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+
+        // Walk up from the text to find a CanvasGroup on a parent (so hiding the group hides the text)
+        if (textComp != null)
+        {
+            Transform p = textComp.transform;
+            while (p != null)
+            {
+                canvasGroup = p.GetComponent<CanvasGroup>();
+                if (canvasGroup != null) break;
+                if (p == inst.transform) break;
+                p = p.parent;
+            }
+        }
+
+        // Fallbacks: root CanvasGroup, then any child CanvasGroup
+        if (canvasGroup == null)
+            canvasGroup = inst.GetComponent<CanvasGroup>() ?? inst.GetComponentInChildren<CanvasGroup>(true);
+
+        return inst;
     }
 
     // 1. CanvasGroup을 이용한 화면 페이드 인 (어두운 화면 -> 밝아짐)
@@ -127,5 +198,48 @@ public class VFXManager_Scene : MonoBehaviour
                canvasGroup.gameObject.SetActive(false);
                onComplete?.Invoke();
            });
+    }
+
+    // 4. 비동기 씬 로딩 중에 로딩 텍스트와 진행률을 보여줍니다.
+    public void ShowLoadingProgress(CanvasGroup canvasGroup, RectTransform textRect, UnityEngine.AsyncOperation op, System.Action onComplete = null)
+    {
+        if (canvasGroup == null || textRect == null || op == null) return;
+
+        TMPro.TextMeshProUGUI textComp = textRect.GetComponent<TMPro.TextMeshProUGUI>();
+        if (textComp == null) textComp = textRect.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+
+        canvasGroup.alpha = 1f;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.gameObject.SetActive(true);
+
+        StartCoroutine(LoadingProgressCoroutine(op, textComp, canvasGroup, onComplete));
+    }
+
+    private IEnumerator LoadingProgressCoroutine(UnityEngine.AsyncOperation op, TMPro.TextMeshProUGUI textComp, CanvasGroup canvasGroup, System.Action onComplete)
+    {
+        // op.progress goes 0..0.9 while loading when allowSceneActivation == false
+        while (op != null && op.progress < 0.9f)
+        {
+            float progress = Mathf.Clamp01(op.progress / 0.9f);
+            if (textComp != null) textComp.text = "Now Loading...";
+            yield return null;
+        }
+
+        if (textComp != null) textComp.text = "Now Loading...";
+        yield return new WaitForSeconds(0.15f);
+
+        // Allow the scene to activate and wait for completion
+        if (op != null) op.allowSceneActivation = true;
+
+        while (op != null && !op.isDone)
+            yield return null;
+
+        // 숨기기
+        canvasGroup.DOFade(0f, 0.3f).OnComplete(() =>
+        {
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.gameObject.SetActive(false);
+            onComplete?.Invoke();
+        });
     }
 }

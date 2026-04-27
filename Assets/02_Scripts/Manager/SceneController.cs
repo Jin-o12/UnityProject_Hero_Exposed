@@ -103,15 +103,15 @@ public class SceneController : MonoBehaviour
         Debug.Log("저장된 게임을 불러왔습니다.");
         
         // 1. 페이드 아웃 (화면 어두워짐)
-        VFXEvents.OnFadeOut?.Invoke(1f, 0f, () => 
-        {
-            // 2. 페이드 아웃이 완료되면 텍스트 출력 (현재 Day 값을 넘겨줌)
-            int currentDay = DataManager.instance.sessionData.DayState;
-            VFXEvents.OnShowDayText?.Invoke(currentDay, () => 
-            {
+        // VFXEvents.OnFadeOut?.Invoke(1f, 0f, () => 
+        // {
+        //     // 2. 페이드 아웃이 완료되면 텍스트 출력 (현재 Day 값을 넘겨줌)
+        //     int currentDay = DataManager.instance.sessionData.DayState;
+        //     VFXEvents.OnShowDayText?.Invoke(currentDay, () => 
+        //     {
                 LoadingManager.instance.LoadScene(gameScene);
-            });
-        });
+        //     });
+        // });
     }
 
     public void GameSceneLoadWithoutFade()

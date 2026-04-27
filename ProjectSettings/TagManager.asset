@@ -13,11 +13,11 @@ TagManager:
   - UI
   - 
   - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - WorldUI_BG
+  - WorldUI_NPC
+  - WorldUI_FG
+  - WorldUI_Light
+  - Dust_Overlay
   - 
   - 
   - 
@@ -40,4 +40,13 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: WorldUI_BG
+    uniqueID: 10001
+    locked: 0
+  - name: WorldUI_NPC
+    uniqueID: 10002
+    locked: 0
+  - name: WorldUI_FG
+    uniqueID: 10003
     locked: 0

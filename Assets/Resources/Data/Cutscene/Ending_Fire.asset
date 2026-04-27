@@ -26,4 +26,4 @@ MonoBehaviour:
     scriptText: "\uC544, \uC800\uB7F0!\n\uBF1B\uC870\uAC01\uC774\uB77C\uB3C4 \uD314\uC544\uC11C
       1\uACE8\uB4DC\uB97C \uCC59\uAE30\uB824\uB294 \uC2E4\uC9C1 \uC6A9\uC0AC\uB4E4\uC774\uAD70\uC694.\n\uADF8\uB7FC,
       \uC790... \uD589\uC6B4\uC744 \uBE55\uB2C8\uB2E4."
-  backgroundMusic: {fileID: 8300000, guid: da5a39585c7ca0c4c87ecdf03694f0f1, type: 3}
+  backgroundMusic: {fileID: 8300000, guid: f992ae6a1f6f1b444bdb789d1eb23477, type: 3}

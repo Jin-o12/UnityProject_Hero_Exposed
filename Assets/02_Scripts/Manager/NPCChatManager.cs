@@ -550,11 +550,9 @@ public class NPCChatManager : MonoBehaviour
         // 감정 변화 이벤트 호출
         currentEmotion.OnEmotionChanged?.Invoke();
 
-        // 스트레스가 최대치에 도달한 경우 중앙에서 한 번만 처리
         if (currentEmotion.stressThreshold >= 100)
-        {
             GameManager.instance?.TriggerAngryMovement();
-        }
+
     }
 }
 
