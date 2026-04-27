@@ -25,8 +25,8 @@ public enum UIType
     NoticeQuit,     // 게임 종료 확인
     NoticeMainMenu, // 메인 메뉴로 돌아가기 확인
     Pause,          // 일시 정지
-    Tutorial,        // 튜토리얼
-    Block            // 화면 전체의 상호작용을 차단하는 블록 팝업
+    Tutorial,       // 튜토리얼
+    Block,          // 화면 전체의 상호작용을 차단하는 블록 팝업
 }
 
 /* 현재 게임 상태를 지정 */

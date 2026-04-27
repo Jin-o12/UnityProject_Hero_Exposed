@@ -32,7 +32,7 @@ public class MainUIController : DataConector, IPanelBase
                 IPanelBase.OnPopupRequested?.Invoke(UIType.NoticeNewGame);
             else
             {
-                IPopupBase.RequestResetGame(); // 데이터 초기화 요청
+                IPopupBase.RequestResetGame();
                 DataConector.RequestStartGame();
             }
         });

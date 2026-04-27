@@ -7,11 +7,15 @@ using UnityEngine.U2D;
 public class NPCWindow : DataConector
 {
     [Header("UI Elements")]
-    [SerializeField] private Image npcStandingImage; // NPC 스텐딩 이미지
+    [SerializeField] private Image npcStandingImage; // NPC 스탠딩 이미지 (Canvas - 애니메이션용)
+
+    [Header("World Space Proxy (URP 2D Lit)")]
+    [Tooltip("WO_NPC의 SpriteRenderer. 연결 시 Canvas Image를 투명화하고 월드 스프라이트로 표시합니다.")]
+    [SerializeField] private SpriteRenderer npcProxyRenderer; // WO_NPC SpriteRenderer
 
     // 아틀라스 방식의 스프라이트 배열
     private SpriteAtlas loadedAtlas;
-    
+
     // 현재 적용된 감정 타입을 기억 (SpriteAtlas는 매번 새 인스턴스를 반환하므로 Sprite 참조 비교 불가)
     private EmotionType currentEmotionType = (EmotionType)(-1); // 초기값을 무효한 값으로 설정
 
@@ -20,8 +24,8 @@ public class NPCWindow : DataConector
     {
         CharacterData npcInfo = GetSessionData().nowNpcInfo; // 현재 NPC 정보 가져오기
 
-        // 스텐딩 이미지 업데이트
         loadedAtlas = Resources.Load<SpriteAtlas>(npcInfo.standingImage);
+
         if (loadedAtlas == null)
         {
             Debug.LogError("아틀라스를 찾을 수 없습니다! Resources 폴더와 파일명을 확인하세요.");
@@ -78,14 +82,26 @@ public class NPCWindow : DataConector
 
         if (targetSprite != null)
         {
-            // EmotionType 열거형을 직접 비교하여 진짜 감정 변화만 감지
             bool isExpressionChanged = (currentEmotionType != emotion);
-            
+
+            // ── Canvas Image (애니메이션 드라이버) ──────────────────────────
+            // Proxy가 있으면 Canvas Image를 투명화(alpha=0)하여 숨김.
+            // RectTransform은 살아있으므로 VFXManager_NPC 애니메이션은 그대로 동작.
             npcStandingImage.enabled = true;
-            npcStandingImage.sprite = targetSprite;
+            npcStandingImage.sprite  = targetSprite;
+            npcStandingImage.color   = npcProxyRenderer != null
+                                       ? new Color(1f, 1f, 1f, 0f)  // 투명 (Proxy 사용)
+                                       : Color.white;                // 불투명 (Fallback)
+
+            // ── World Space Proxy (URP 2D Lit) ──────────────────────────────
+            if (npcProxyRenderer != null)
+            {
+                npcProxyRenderer.enabled = true;
+                npcProxyRenderer.sprite  = targetSprite;
+            }
+
             currentEmotionType = emotion;
 
-            // 실제로 감정이 바뀌었을 때만 좌우 흔들림 연출 트리거
             if (isExpressionChanged)
             {
                 VFXEvents.OnNpcExpressionChanged?.Invoke(npcStandingImage.rectTransform);
@@ -94,6 +110,7 @@ public class NPCWindow : DataConector
         else
         {
             npcStandingImage.enabled = false;
+            if (npcProxyRenderer != null) npcProxyRenderer.enabled = false;
         }
     }
 
