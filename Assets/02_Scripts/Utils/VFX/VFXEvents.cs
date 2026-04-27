@@ -15,6 +15,9 @@ public static class VFXEvents
     // 날짜 텍스트 연출 (currentDay, onComplete)
     public static Action<int, Action> OnShowDayText;
 
+    // 로딩 진행 표시 (AsyncOperation, onComplete)
+    public static Action<UnityEngine.AsyncOperation, Action> OnShowLoadingProgress;
+
     // 도장 연출 (isPass)
     public static Action<bool> OnPlayStamp;
 

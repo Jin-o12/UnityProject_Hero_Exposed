@@ -362,7 +362,6 @@ MonoBehaviour:
   settingButton: {fileID: 1291228285}
   creditButton: {fileID: 1523173253}
   quitButton: {fileID: 353510399}
-  achievementButton: {fileID: 1475219025}
 --- !u!1 &206171082
 GameObject:
   m_ObjectHideFlags: 0
@@ -3185,6 +3184,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: VFX_Managers
       objectReference: {fileID: 0}
+    - target: {fileID: 8996212685179161716, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: globalDayTextRect
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8996212685179161716, guid: 067d29e3d40e6d0488de718cc45da00a, type: 3}
+      propertyPath: globalLoadingTextGroupPrefab
+      value: 
+      objectReference: {fileID: 4751083108420023143, guid: 02263ae2f7ebf0c4db61ee88151916c9, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
