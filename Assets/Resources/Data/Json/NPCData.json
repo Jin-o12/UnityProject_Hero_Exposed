@@ -563,6 +563,23 @@
                     ]
                 }
             ]
+        },
+        {
+            "RaceID": "R_WEREWOLF",
+            "RaceName": "늑대인간",
+            "RaceImage": "Data/Character/Werewolf",
+            "IdCardImage": "Sprites/Werewolf_IDCard",
+            "Prefix": [
+                
+            ],
+            "Name": [
+                
+            ],
+            "intelligenceLevel": 0,
+            "maxStress": 120,
+            "position": [
+
+            ]
         }
     ]
 }
