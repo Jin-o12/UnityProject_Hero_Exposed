@@ -1848,6 +1848,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d5e4a83e80626764b8eb29d14abf72ea, type: 3}
   - {fileID: 21300000, guid: 7ed1b5eacd39f53449eca1a7e0b36eee, type: 3}
   - {fileID: 21300000, guid: abbc2aac4419b1f4d9d31bfa340992bd, type: 3}
+  - {fileID: 21300000, guid: 7b510cb359267a54bb3392b3b0b5bb28, type: 3}
+  - {fileID: 21300000, guid: 8f081c9c713fc7a4bad29397b71ea616, type: 3}
+  - {fileID: 21300000, guid: 7171607faf40f0c4dbc44598e9df4314, type: 3}
   minChangInterval: 4
   maxChangeInterval: 10
   flipDuration: 0.2
