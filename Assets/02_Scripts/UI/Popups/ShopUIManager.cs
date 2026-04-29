@@ -28,11 +28,6 @@ public class ShopUIManager : DataConector, IPopupBase
     [SerializeField] private TMP_Text cigarettePriceText;           // 담배 가격 텍스트
     [SerializeField] private TMP_Text energyPriceText;              // 에너지 드링크 가격 텍스트
     [SerializeField] private TMP_Text hypnosisAppPriceText;         // 최면 어플 가격 텍스트
-    
-    // 아이템 설명
-    //[SerializeField] private TMP_Text cigaretteDescriptionText;     // 담배 설명 텍스트
-    //[SerializeField] private TMP_Text energyDescriptionText;        // 에너지 드링크 설명 텍스트
-    //[SerializeField] private TMP_Text hypnosisAppDescriptionText;   // 최면 어플 설명 텍스트
 
     // 그 외 정보 텍스트
     [SerializeField] private TMP_Text moneyText;                    // 플레이어의 현재 자금 텍스트
@@ -62,24 +57,17 @@ public class ShopUIManager : DataConector, IPopupBase
         StaticData staticData = GetStaticData();
 
         /// 상점 UI 초기화 작업 ///
-        
-        // // 안내 텍스트 초기화
-        // waitForSeconds = new WaitForSeconds(noticeDisplayDuration);
-
         // 에너지 드링크 텍스트 초기화
         energyNameText.text = $"{staticData.GetItemDataByName(energyDrinkName).itemName}";
         energyPriceText.text = $"{staticData.GetItemDataByName(energyDrinkName).price}G";
-        //energyNameDescriptionText.text = staticData.GetItemDataByName(energyDrinkName).description;
 
         // 담배 텍스트 초기화
         cigaretteNameText.text = $"{staticData.GetItemDataByName(cigaretteName).itemName}";
         cigarettePriceText.text = $"{staticData.GetItemDataByName(cigaretteName).price}G";
-        //cigaretteNameeDescriptionText.text = staticData.GetItemDataByName(cigaretteName).description;
 
         // 최면 어플 텍스트 초기화
         hypnosisAppNameText.text = $"{staticData.GetItemDataByName(hypnosisAppName).itemName}";
         hypnosisAppPriceText.text = $"{staticData.GetItemDataByName(hypnosisAppName).price}G";
-        //hypnosisAppDescriptionText.text = staticData.GetItemDataByName(hypnosisAppName).description;
 
         // 아이템 이미지 초기화
         energyImage.sprite = staticData.GetItemDataByName(energyDrinkName).icon;

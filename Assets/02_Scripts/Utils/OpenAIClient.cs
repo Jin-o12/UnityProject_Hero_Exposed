@@ -13,8 +13,8 @@ using System.Text.RegularExpressions;   // 메타 명령 키워드 매칭용
 [System.Serializable]
 public class AIResponseData
 {
-    public string answer;
-    public int stress_change;
+    public string answer;       // 응답
+    public int stress_change;   // 증가 스트레스
 }
 
 public class OpenAIClient : MonoBehaviour
@@ -203,10 +203,10 @@ public class OpenAIClient : MonoBehaviour
     {
         var request = new CreateChatCompletionRequest
         {
-            Model = "helpy-pro",
-            Messages = chatMessage,         // 전체 문맥 전송
-            Temperature = currentTemp,           // 대답의 다양성
-            ResponseFormat = new ResponseFormat 
+            Model = "helpy-pro",                // AI 모델 이름
+            Messages = chatMessage,             // 전체 문맥 전송
+            Temperature = currentTemp,          // 대답의 다양성
+            ResponseFormat = new ResponseFormat // 응답 시 규칙
             { 
                 Type = ResponseType.JsonObject  // JSON 형식 강제
             }
