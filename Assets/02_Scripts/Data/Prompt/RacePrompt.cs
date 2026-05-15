@@ -32,5 +32,6 @@ public enum RaceTypes
     R_GOBLIN,
     R_DARKELF,
     R_VAMPIRE,
-    R_LICH
+    R_LICH,
+    R_WEREWOLF
 }
