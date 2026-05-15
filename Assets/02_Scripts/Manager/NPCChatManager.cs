@@ -47,6 +47,7 @@ public class NPCChatManager : MonoBehaviour
     NPCEmotionState currentEmotion;                 // 현재 감정 상태
     private bool isUseTruthItem = false;             // 진실 요구 아이템 사용 여부
     private const int MAX_STRESS = 200;                   // 최대 스트레스 수치 (예시값, 필요에 따라 조정)
+    private const int STRESS_PER_TURN = 5;                 // 매 대화 턴마다 시스템이 강제 부여하는 스트레스 증가량
 
     private void Awake()
     {
@@ -252,10 +253,12 @@ public class NPCChatManager : MonoBehaviour
 
                 if (response != null)
                 {
-                    // 스트레스 변화 수치 반영
-                    currentEmotion.stressThreshold += response.stress_change;
+                    // 스트레스 변화 수치 반영: AI 반환값 + 시스템 강제 증가(매 턴 +5)
+                    int aiStress = response.stress_change;
+                    int totalChange = aiStress + STRESS_PER_TURN;
+                    currentEmotion.stressThreshold += totalChange;
                     currentEmotion.stressThreshold = Mathf.Clamp(currentEmotion.stressThreshold, 0, MAX_STRESS);
-                    Debug.Log($"[NPCChatManager] 스트레스 변화: {response.stress_change}, 현재 스트레스: {currentEmotion.stressThreshold}");
+                    Debug.Log($"[NPCChatManager] 스트레스 변화: AI({aiStress}) + 시스템(+{STRESS_PER_TURN}) = +{totalChange}, 현재 스트레스: {currentEmotion.stressThreshold}");
 
                     // 감정 상태 즉시 업데이트
                     UpdateEmotionType();
@@ -375,6 +378,9 @@ public class NPCChatManager : MonoBehaviour
             emptySb.AppendLine("⚠️주의: 부족한 신상 정보(이름, 목적 등)를 지어낼 때 [오늘의 특이사항(가짜 공지)]의 내용은 절대로 사용하지 마십시오.");
             emptySb.AppendLine("대신 **마왕물산 사업 영역 (Business Scope)**의 **주요 부서 및 업무** 부문을 인용하여 세계관에 맞게 직접 이름과 출입 목적(업무)을 창조하여 답변하십시오.");
             emptySb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
+            string emptyMode = GetStressModeTag(currentEmotion.stressThreshold);
+            emptySb.AppendLine($"▶ 현재 활성 모드: [{emptyMode}]");
+            emptySb.AppendLine($"⚠️ [STRESS LEVEL ENGINE]의 [{emptyMode}] 모드에 정의된 발화 패턴을 반드시 따르십시오. 이전 모드의 발화 패턴은 즉시 폐기합니다.");
             return emptySb.ToString();
         }
 
@@ -385,6 +391,9 @@ public class NPCChatManager : MonoBehaviour
         sb.AppendLine($"직책/지위: {profile.position}");
         sb.AppendLine($"출입 목적: {profile.purpose}");
         sb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
+        string mode = GetStressModeTag(currentEmotion.stressThreshold);
+        sb.AppendLine($"▶ 현재 활성 모드: [{mode}]");
+        sb.AppendLine($"⚠️ [STRESS LEVEL ENGINE]의 [{mode}] 모드에 정의된 발화 패턴을 반드시 따르십시오. 이전 모드의 발화 패턴은 즉시 폐기합니다.");
         
         return sb.ToString();
     }
@@ -419,7 +428,8 @@ public class NPCChatManager : MonoBehaviour
             .Replace("{Race}", profile.race)
             .Replace("{Position}", profile.position)
             .Replace("{Purpose}", profile.purpose)
-            .Replace("{IsFake}", profile.isPass ? "True" : "False");
+            .Replace("{IsFake}", profile.isPass ? "True" : "False")
+            .Replace("{Stress}", currentEmotion.stressThreshold.ToString());
     }
 
     /* 일차마다 바뀌는 정보에 대한 프롬프트 생성 */
@@ -529,6 +539,18 @@ public class NPCChatManager : MonoBehaviour
         UpdateEmotionType();
     }
     #endregion
+
+    /// <summary>
+    /// 현재 스트레스 수치에 따른 발화 엔진 모드 이름을 반환합니다.
+    /// 종족 프롬프트의 [STRESS LEVEL ENGINE] 섹션에서 정의된 모드명과 1:1 매칭됩니다.
+    /// </summary>
+    private string GetStressModeTag(int stress)
+    {
+        if (stress >= 90) return "CRITICAL";
+        if (stress >= 70) return "ANGRY";
+        if (stress >= 50) return "FLUSTERED";
+        return "NORMAL";
+    }
 
     /* 감정 상태를 갱신하는 메서드 */
     private void UpdateEmotionType()
