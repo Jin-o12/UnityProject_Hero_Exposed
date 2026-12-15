@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.SceneManagement;
+using UnityEngine.Localization.Settings;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 public class CutscenePlayer : DataConector, IPanelBase
 {
@@ -29,6 +30,8 @@ public class CutscenePlayer : DataConector, IPanelBase
     private int currentCutIndex = 0;
     private bool isTyping = false;
     private Coroutine typingCoroutine;
+    private string currentCutText;
+    private bool revealTextWhenLoaded;
     private float typingSpeed = 0.05f;
     
     // 씬이 종료되었는지 체크하는 변수
@@ -48,8 +51,8 @@ public class CutscenePlayer : DataConector, IPanelBase
             btnSkipAll.onClick.AddListener(SkipAllCutscene);
         }
 
-        // Inspector에 cuts가 직접 할당된 경우에만 자동 재생
-        if (cuts != null && cuts.Count > 0)
+        // 매니저가 이미 재생을 시작한 경우에는 첫 컷을 다시 불러오지 않습니다.
+        if (typingCoroutine == null && cuts != null && cuts.Count > 0)
         {
             PlayCut(0);
         }
@@ -85,7 +88,7 @@ public class CutscenePlayer : DataConector, IPanelBase
     void Update()
     {
         // 씬 종료 처리가 되었으면 마우스나 스페이스바 입력을 완전 무시함
-        if (isEnding) return; 
+        if (isEnding || cuts == null || cuts.Count == 0) return;
 
         if (txtClickPrompt != null)
         {
@@ -103,13 +106,7 @@ public class CutscenePlayer : DataConector, IPanelBase
         {
             if (isTyping)
             {
-                StopCoroutine(typingCoroutine);
-                if (txtScript != null && cuts[currentCutIndex].scriptText != null)
-                {
-                    txtScript.text = cuts[currentCutIndex].scriptText;
-                }
-                isTyping = false;
-                if (sfxSource != null) sfxSource.Stop();
+                RevealCurrentCut();
             }
             else
             {
@@ -126,6 +123,7 @@ public class CutscenePlayer : DataConector, IPanelBase
         }
     }
 
+    /* 컷씬 실행 */
     void PlayCut(int index)
     {
         if (cuts == null || cuts.Count <= index) return;
@@ -136,16 +134,45 @@ public class CutscenePlayer : DataConector, IPanelBase
             imgCutView.sprite = currentCut.cutImage;
         }
 
-        if (typingCoroutine != null) StopCoroutine(typingCoroutine);
-        
-        string textToType = string.IsNullOrEmpty(currentCut.scriptText) ? " " : currentCut.scriptText;
-        typingCoroutine = StartCoroutine(TypeText(textToType, typingSpeed));
-    }
+        if (typingCoroutine != null)
+        {
+            StopCoroutine(typingCoroutine);
+            StopTypingSound();
+        }
 
-    IEnumerator TypeText(string text, float speed)
-    {
+        // 번역문을 불러오는 동안 클릭하면 로드가 끝난 뒤 전체 문장을 표시합니다.
+        currentCutText = null;
+        revealTextWhenLoaded = false;
         isTyping = true;
         if (txtScript != null) txtScript.text = "";
+
+        typingCoroutine = StartCoroutine(LoadAndTypeCut(currentCut));
+    }
+
+    IEnumerator LoadAndTypeCut(CutData cut)
+    {
+        string text = cut.scriptText;
+        var localizedScript = cut.localizedScript;
+        if (localizedScript != null && !localizedScript.IsEmpty)
+        {
+            var entry = LocalizationSettings.StringDatabase.GetTableEntryAsync(
+                localizedScript.TableReference, localizedScript.TableEntryReference,
+                localizedScript.LocaleOverride, localizedScript.FallbackState);
+            if (!entry.IsDone) yield return entry;
+
+            if (entry.Status == AsyncOperationStatus.Succeeded)
+            {
+                string translation = entry.Result.Entry?.GetLocalizedString(localizedScript.Arguments);
+                if (!string.IsNullOrEmpty(translation)) text = translation;
+            }
+        }
+
+        currentCutText = string.IsNullOrEmpty(text) ? " " : text;
+        if (revealTextWhenLoaded)
+        {
+            FinishTyping();
+            yield break;
+        }
         
         if (sfxSource != null && typingSound != null)
         {
@@ -154,18 +181,42 @@ public class CutscenePlayer : DataConector, IPanelBase
             sfxSource.Play();
         }
 
-        foreach (char letter in text.ToCharArray())
+        foreach (char letter in currentCutText)
         {
             if (txtScript != null) txtScript.text += letter;
-            yield return new WaitForSeconds(speed);
+            yield return new WaitForSeconds(typingSpeed);
         }
 
-        if (sfxSource != null)
+        FinishTyping();
+    }
+
+    private void RevealCurrentCut()
+    {
+        if (currentCutText == null)
+        {
+            revealTextWhenLoaded = true;
+            return;
+        }
+
+        StopCoroutine(typingCoroutine);
+        FinishTyping();
+    }
+
+    private void FinishTyping()
+    {
+        if (txtScript != null) txtScript.text = currentCutText;
+        StopTypingSound();
+        isTyping = false;
+        typingCoroutine = null;
+    }
+
+    private void StopTypingSound()
+    {
+        if (sfxSource != null && typingSound != null && sfxSource.clip == typingSound)
         {
             sfxSource.loop = false;
             sfxSource.Stop();
         }
-        isTyping = false;
     }
 
     IEnumerator FadeInMusic(float duration)
@@ -190,10 +241,7 @@ public class CutscenePlayer : DataConector, IPanelBase
         {
             if (isTyping)
             {
-                StopCoroutine(typingCoroutine);
-                if (txtScript != null) txtScript.text = cuts[currentCutIndex].scriptText;
-                isTyping = false;
-                if (sfxSource != null) sfxSource.Stop();
+                RevealCurrentCut();
             }
             else 
             {

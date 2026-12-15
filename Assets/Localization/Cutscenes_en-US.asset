@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Cutscenes_en-US
+  m_EditorClassIdentifier: 
+  m_LocaleId:
+    m_Code: en-US
+  m_SharedData: {fileID: 11400000, guid: 0f275f11fc8c37b45a043ae9509025b2, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 27661664256
+    m_Localized: 'Hey, rookie. Listen up. The days of swinging swords and slinging
+      spells are over.
+
+      Both sides nearly went broke paying for potions. Terrible
+      return on investment.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33718239232
+    m_Localized: "Our mighty Demon Lord figured it out. \u201CReal conquest takes
+      money.\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56312954880
+    m_Localized: 'So we traded military conquest for hostile takeovers, and Demon
+      Lord Inc. was born.
+
+      We swallowed the world whole. Perfectly legal, of
+      course.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70611337216
+    m_Localized: 'Trouble is, peace put those so-called heroes out of a job.
+
+      Guess
+      they don''t give a damn anymore.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101972148224
+    m_Localized: "Sneaky corporate spies, the lot of them. They throw on monster
+      hides and clock in posing as \u201Cnew hires\u201D...\nThey figure they'll
+      bring back the Demon Lord's head and collect their pensions."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118418014208
+    m_Localized: Those heroes' disguises are getting harder to spot by the day. That's
+      where you come in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 131273555968
+    m_Localized: The job's simple. Check the paperwork of everyone coming in for
+      work. Any hero sloppy enough to get caught goes straight down the sewer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 268817367040
+    m_Localized: Every hero you let through comes out of your paycheck, so don't
+      screw up. Now get to work at the security desk.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

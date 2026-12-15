@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class SettingUI : MonoBehaviour
 {
@@ -7,6 +9,9 @@ public class SettingUI : MonoBehaviour
     public Slider bgmSlider;
     public Slider sfxSlider;
     public Toggle fullScreenToggle;
+
+    // 언어 변경 옵션 드롭다운의 언어 리스트
+    private static readonly string[] LocaleCodes = { "ko", "en-US" };
 
     private void Start()
     {
@@ -53,5 +58,22 @@ public class SettingUI : MonoBehaviour
         AudioEvents.OnBGMVolumeChanged?.Invoke(bgmSlider.value);
         AudioEvents.OnSFXVolumeChanged?.Invoke(sfxSlider.value);
         Screen.fullScreen = fullScreenToggle.isOn;
+    }
+
+    public void SetLanguage(int _index)
+    {
+        if (_index < 0 || _index >= LocaleCodes.Length)
+            return;
+
+        var locale = LocalizationSettings.AvailableLocales
+            .GetLocale(new LocaleIdentifier(LocaleCodes[_index]));
+
+        if (locale == null)
+        {
+            Debug.LogWarning($"등록된 언어를 찾을 수 없습니다. {LocaleCodes[_index]}", this);
+            return;
+        }
+
+        LocalizationSettings.SelectedLocale = locale;
     }
 }

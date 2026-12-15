@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 21a51386ce6e7b94aba15971f8d52126
+  m_Entries:
+  - m_Id: 3199956385792
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13393880907776
+    m_Key: settings.VolumTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13792113295360
+    m_Key: settings.VolumMusic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13845385150464
+    m_Key: settings.VolumEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14122737696768
+    m_Key: settings.Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14156329877504
+    m_Key: settings.Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14334348722176
+    m_Key: settings.Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15043026714624
+    m_Key: MainMenu.Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15114325688320
+    m_Key: MainMenu.Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15115344904192
+    m_Key: MainMenu.Setting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15117265895424
+    m_Key: MainMenu.Exit
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 6299648924369289240
+  references:
+    version: 2
+    RefIds:
+    - rid: 6299648924369289240
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797338172461

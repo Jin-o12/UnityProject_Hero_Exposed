@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization;
 
 [CreateAssetMenu(fileName = "CutsceneStep", menuName = "StaticData/CutsceneStep")]
 public class CutsceneStep: ScriptableObject
@@ -17,6 +18,8 @@ public class CutData
     
     [TextArea(3, 5)] 
     public string scriptText;
+
+    public LocalizedString localizedScript;
 }
 
 [System.Serializable]
