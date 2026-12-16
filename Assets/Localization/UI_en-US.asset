@@ -67,14 +67,41 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 278208704643072
-    m_Localized: Set API
+    m_Localized: Set API Key
     m_Metadata:
       m_Items: []
   - m_Id: 278278279757824
-    m_Localized: 'You can use your own API key. Your key is stored locally.
-
-      Leave
-      this field blank to use the free Gemini API by default.'
+    m_Localized: Using the default Gemini connection. To use your own key, enter
+      it and select Apply.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805057
+    m_Localized: Personal Gemini key active. Apply an empty field to remove it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805058
+    m_Localized: "Checking your Gemini API key\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805059
+    m_Localized: This key cannot access Gemini. Check your key and its permissions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805060
+    m_Localized: Could not verify your key. Try again in a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805061
+    m_Localized: Could not update the saved Gemini key.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805062
+    m_Localized: Personal keys are supported on Windows. Using the default connection.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805063
+    m_Localized: Could not read the saved key. Enter a new key, or apply an empty
+      field to remove it.
     m_Metadata:
       m_Items: []
   references:

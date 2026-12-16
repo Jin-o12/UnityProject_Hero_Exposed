@@ -1,6 +1,12 @@
+using System;
+using System.Collections;
+using System.Linq;
+using TMPro;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 using UnityEngine.Localization;
+using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Settings;
 
 public class SettingUI : MonoBehaviour
@@ -10,8 +16,44 @@ public class SettingUI : MonoBehaviour
     public Slider sfxSlider;
     public Toggle fullScreenToggle;
 
+    [Header("Gemini API Key")]
+    [SerializeField] private TMP_InputField geminiKeyInput;
+    [SerializeField] private Button geminiKeyApplyButton;
+    [SerializeField] private LocalizeStringEvent geminiKeyNotice;
+
+    private Coroutine geminiKeyValidation;
+    private UnityWebRequest geminiKeyRequest;
+
     // 언어 변경 옵션 드롭다운의 언어 리스트
     private static readonly string[] LocaleCodes = { "ko", "en-US" };
+
+    private void OnEnable()
+    {
+        if (geminiKeyInput == null || geminiKeyApplyButton == null || geminiKeyNotice == null)
+            return;
+
+        geminiKeyApplyButton.onClick.AddListener(ApplyGeminiKey);
+        geminiKeyInput.onSubmit.AddListener(SubmitGeminiKey);
+        SetGeminiKeyControls(GeminiApiKeyStore.IsSupported);
+        RefreshGeminiKeyNotice();
+    }
+
+    private void OnDisable()
+    {
+        if (geminiKeyInput == null || geminiKeyApplyButton == null || geminiKeyNotice == null)
+            return;
+
+        geminiKeyApplyButton.onClick.RemoveListener(ApplyGeminiKey);
+        geminiKeyInput.onSubmit.RemoveListener(SubmitGeminiKey);
+
+        if (geminiKeyValidation != null)
+            StopCoroutine(geminiKeyValidation);
+
+        geminiKeyRequest?.Dispose();
+        geminiKeyRequest = null;
+        geminiKeyValidation = null;
+        geminiKeyInput.SetTextWithoutNotify(string.Empty);
+    }
 
     private void Start()
     {
@@ -58,6 +100,84 @@ public class SettingUI : MonoBehaviour
         AudioEvents.OnBGMVolumeChanged?.Invoke(bgmSlider.value);
         AudioEvents.OnSFXVolumeChanged?.Invoke(sfxSlider.value);
         Screen.fullScreen = fullScreenToggle.isOn;
+    }
+
+    private void SubmitGeminiKey(string value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+            ApplyGeminiKey();
+    }
+
+    private void ApplyGeminiKey()
+    {
+        if (!GeminiApiKeyStore.IsSupported || geminiKeyValidation != null)
+            return;
+
+        string apiKey = geminiKeyInput.text.Trim();
+        if (apiKey.Length == 0)
+        {
+            if (GeminiApiKeyStore.TryRemove())
+                RefreshGeminiKeyNotice();
+            else
+                geminiKeyNotice.SetEntry("settings.GeminiKeyStorageFailed");
+            return;
+        }
+
+        if (apiKey.StartsWith("sk-", StringComparison.Ordinal) || apiKey.Any(ch => ch <= ' ' || ch >= '\u007f'))
+        {
+            geminiKeyNotice.SetEntry("settings.GeminiKeyRejected");
+            return;
+        }
+
+        geminiKeyValidation = StartCoroutine(ValidateAndSaveGeminiKey(apiKey));
+    }
+
+    private IEnumerator ValidateAndSaveGeminiKey(string apiKey)
+    {
+        SetGeminiKeyControls(false);
+        geminiKeyNotice.SetEntry("settings.GeminiKeyChecking");
+        geminiKeyRequest = OpenAIClient.CreateGeminiKeyValidationRequest(apiKey);
+        yield return geminiKeyRequest.SendWebRequest();
+
+        bool authenticated = geminiKeyRequest.result == UnityWebRequest.Result.Success;
+        long responseCode = geminiKeyRequest.responseCode;
+        geminiKeyRequest.Dispose();
+        geminiKeyRequest = null;
+        geminiKeyValidation = null;
+        SetGeminiKeyControls(true);
+
+        if (!authenticated)
+        {
+            bool rejected = responseCode == 400 || responseCode == 401 ||
+                            responseCode == 403 || responseCode == 404;
+            geminiKeyNotice.SetEntry(rejected ? "settings.GeminiKeyRejected" : "settings.GeminiKeyCheckFailed");
+            yield break;
+        }
+
+        if (!GeminiApiKeyStore.TrySave(apiKey))
+        {
+            geminiKeyNotice.SetEntry("settings.GeminiKeyStorageFailed");
+            yield break;
+        }
+
+        geminiKeyInput.SetTextWithoutNotify(string.Empty);
+        RefreshGeminiKeyNotice();
+    }
+
+    private void RefreshGeminiKeyNotice()
+    {
+        if (!GeminiApiKeyStore.IsSupported)
+            geminiKeyNotice.SetEntry("settings.GeminiKeyUnsupported");
+        else if (!GeminiApiKeyStore.TryRead(out string key))
+            geminiKeyNotice.SetEntry("settings.GeminiKeyReadFailed");
+        else
+            geminiKeyNotice.SetEntry(key == null ? "settings.SetApiNotice" : "settings.GeminiKeyActive");
+    }
+
+    private void SetGeminiKeyControls(bool interactable)
+    {
+        geminiKeyInput.interactable = interactable;
+        geminiKeyApplyButton.interactable = interactable;
     }
 
     public void SetLanguage(int _index)

@@ -1,5 +1,5 @@
 /// <summary>
-/// 서버 프록시를 통해 Gemini API와 통신하는 스크립트입니다.
+/// 설치된 개인 키 또는 서버 프록시로 Gemini API와 통신하는 스크립트입니다.
 /// 기존 OpenAIClient를 대체하며 NPCChatManager와의 인터페이스를 동일하게 유지합니다.
 /// </summary>
 using System.Collections.Generic;
@@ -23,7 +23,9 @@ public class OpenAIClient : MonoBehaviour
 {
     // ── Gemini API 설정 ────────────────────────────────────────────────
     private const string GEMINI_PROXY_URL = "https://hero-exposed-proxy.vercel.app/api/proxy/chat/completions";
+    private const string GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
     private const string GEMINI_MODEL     = "gemini-3.1-flash-lite";
+    private const int GEMINI_KEY_VALIDATION_TIMEOUT_SEC = 10;
 
     private const float RESPONSE_TIMEOUT_SEC = 15.0f; // Gemini 응답 타임아웃 (초)
     private const int   MAX_RETRY_COUNT      = 5;     // 최대 재시도 횟수
@@ -71,6 +73,14 @@ public class OpenAIClient : MonoBehaviour
     private List<ChatMessage> chatMessage = new List<ChatMessage>();
 
     /// ── 외부 인터페이스 (NPCChatManager에서 호출) ────────────────────
+
+    public static UnityWebRequest CreateGeminiKeyValidationRequest(string apiKey)
+    {
+        var request = CreateDirectGeminiRequest($"models/{GEMINI_MODEL}", UnityWebRequest.kHttpVerbGET, apiKey);
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.timeout = GEMINI_KEY_VALIDATION_TIMEOUT_SEC;
+        return request;
+    }
 
     /* 프롬프트 세팅 후 응답 리턴 */
     public async Task<AIResponseData> SetSystemPrompt(string prompt)
@@ -144,8 +154,10 @@ public class OpenAIClient : MonoBehaviour
             for (int attempt = 1; attempt <= MAX_RETRY_COUNT; attempt++)
             {
                 string aiResponse = await SendMessageToAI();
+                if (aiResponse == null)
+                    return null;
 
-                if (string.IsNullOrEmpty(aiResponse))
+                if (aiResponse.Length == 0)
                 {
                     Debug.LogWarning($"[OpenAIClient] 응답 실패 (시도 {attempt}/{MAX_RETRY_COUNT}). 재시도합니다...");
                     continue;
@@ -186,6 +198,14 @@ public class OpenAIClient : MonoBehaviour
         }
     }
 
+    private static UnityWebRequest CreateDirectGeminiRequest(string path, string method, string apiKey)
+    {
+        var request = new UnityWebRequest(GEMINI_API_BASE_URL + path, method);
+        request.redirectLimit = 0;
+        request.SetRequestHeader("Authorization", $"Bearer {apiKey}");
+        return request;
+    }
+
     /* AI에게 채팅 내용 전송 후 응답 텍스트 반환 */
     private async Task<string> SendMessageToAI()
     {
@@ -205,13 +225,25 @@ public class OpenAIClient : MonoBehaviour
         var responseLocale = locale?.Identifier ?? new LocaleIdentifier("ko");
         string requestJson = BuildRequestJson(responseLocale);
 
-        using var uwr = new UnityWebRequest(GEMINI_PROXY_URL, "POST");
+        if (!GeminiApiKeyStore.TryRead(out string apiKey))
+        {
+            // 재시도해도 저장된 키를 읽을 수 없는 상태는 바뀌지 않습니다.
+            Debug.LogError("[OpenAIClient] 저장된 Gemini API 키를 읽을 수 없습니다. 설정에서 키를 다시 등록하거나 삭제하세요.");
+            return null;
+        }
+
+        using var uwr = apiKey == null
+            ? new UnityWebRequest(GEMINI_PROXY_URL, UnityWebRequest.kHttpVerbPOST)
+            : CreateDirectGeminiRequest("chat/completions", UnityWebRequest.kHttpVerbPOST, apiKey);
         byte[] bodyRaw = Encoding.UTF8.GetBytes(requestJson);
         uwr.uploadHandler   = new UploadHandlerRaw(bodyRaw);
         uwr.downloadHandler = new DownloadHandlerBuffer();
         uwr.SetRequestHeader("Content-Type", "application/json");
 
         // 요청 전송 (Task로 래핑)
+        Debug.Log(apiKey == null
+            ? "[OpenAIClient] 기본 Gemini 프록시로 NPC 대화를 요청합니다."
+            : "[OpenAIClient] 개인 Gemini 키로 NPC 대화를 요청합니다.");
         var tcs = new TaskCompletionSource<bool>();
         var op  = uwr.SendWebRequest();
         op.completed += _ => tcs.SetResult(true);
@@ -229,7 +261,10 @@ public class OpenAIClient : MonoBehaviour
 
         if (uwr.result != UnityWebRequest.Result.Success)
         {
-            Debug.LogError($"[OpenAIClient] HTTP 오류: {uwr.error}\n{uwr.downloadHandler.text}");
+            if (apiKey == null)
+                Debug.LogError($"[OpenAIClient] HTTP 오류: {uwr.error}\n{uwr.downloadHandler.text}");
+            else
+                Debug.LogError($"[OpenAIClient] 개인 Gemini 요청 실패 (HTTP {uwr.responseCode}).");
             return string.Empty;
         }
 
@@ -250,7 +285,7 @@ public class OpenAIClient : MonoBehaviour
             }
 
             if (proxyResponse?.choices != null && proxyResponse.choices.Length > 0)
-                return proxyResponse.choices[0].message.content;
+                return proxyResponse.choices[0].message?.content ?? string.Empty;
             else
                 Debug.LogWarning($"[OpenAIClient] choices 비어있음. 전체 응답:\n{rawResponse}");
         }

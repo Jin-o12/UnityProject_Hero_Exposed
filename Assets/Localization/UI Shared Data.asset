@@ -71,6 +71,34 @@ MonoBehaviour:
     m_Key: settings.SetApiApply
     m_Metadata:
       m_Items: []
+  - m_Id: 278391349805057
+    m_Key: settings.GeminiKeyActive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805058
+    m_Key: settings.GeminiKeyChecking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805059
+    m_Key: settings.GeminiKeyRejected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805060
+    m_Key: settings.GeminiKeyCheckFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805061
+    m_Key: settings.GeminiKeyStorageFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805062
+    m_Key: settings.GeminiKeyUnsupported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805063
+    m_Key: settings.GeminiKeyReadFailed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

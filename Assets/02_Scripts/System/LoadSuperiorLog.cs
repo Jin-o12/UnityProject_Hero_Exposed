@@ -1,9 +1,11 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class LoadSuperiorLog : MonoBehaviour
 {
+    public const string EnglishLocaleCode = "en-US";
+    private const string ResourcePath = "Data/Json/SuperiorScript";
+
     public static LoadSuperiorLog _instance;
     public static LoadSuperiorLog instance
     {
@@ -18,6 +20,7 @@ public class LoadSuperiorLog : MonoBehaviour
     }
 
     public List<SuperiorLogData> superiorLogs;
+    private List<SuperiorLogData> englishSuperiorLogs;
 
     void Awake()
     {
@@ -32,41 +35,36 @@ public class LoadSuperiorLog : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        LoadData();
+        superiorLogs = LoadData(ResourcePath);
+        englishSuperiorLogs = LoadData($"{ResourcePath}_{EnglishLocaleCode}");
     }
 
-    private List<SuperiorLogData> LoadData()
+    private static List<SuperiorLogData> LoadData(string resourcePath)
     {
-        TextAsset jsonData = Resources.Load<TextAsset>("Data/Json/SuperiorScript");
-        if (jsonData != null)
+        var logs = new List<SuperiorLogData>();
+        TextAsset jsonData = Resources.Load<TextAsset>(resourcePath);
+        if (jsonData == null)
         {
-            SuperiorLogList logList = JsonUtility.FromJson<SuperiorLogList>(jsonData.text);
-            
-            superiorLogs = new List<SuperiorLogData>();
+            Debug.LogWarning($"상관 로그 데이터를 불러오지 못했습니다: {resourcePath}");
+            return logs;
+        }
+
+        var logList = JsonUtility.FromJson<SuperiorLogList>(jsonData.text);
+        if (logList?.Scripts != null)
+        {
             foreach (var log in logList.Scripts)
             {
-                superiorLogs.Add(new SuperiorLogData(log.Day, log.Log, log.Dialogue));
+                logs.Add(new SuperiorLogData(log.Day, log.Log, log.Dialogue));
             }
-            return superiorLogs;
         }
-        else
-        {
-            Debug.LogError("상관 로그 데이터를 불러오지 못했습니다.");
-            return null;
-        }
-        Debug.Log($"상관 로그 데이터 {superiorLogs.Count}개가 로드되었습니다.");
+
+        return logs;
     }
 
     /* 특정 날짜(Day)와 로그(Log)에 해당하는 상관 로그를 반환 */
-    public SuperiorLogData GetSuperiorLog(int day, int log)
+    public SuperiorLogData GetSuperiorLog(int day, int log, string localeCode = "ko")
     {
-        foreach (var superiorLog in superiorLogs)
-        {
-            if (superiorLog.Day == day && superiorLog.Log == log)
-            {
-                return superiorLog;
-            }
-        }
-        return null;
+        var logs = localeCode == EnglishLocaleCode ? englishSuperiorLogs : superiorLogs;
+        return logs.Find(entry => entry.Day == day && entry.Log == log);
     }
 }

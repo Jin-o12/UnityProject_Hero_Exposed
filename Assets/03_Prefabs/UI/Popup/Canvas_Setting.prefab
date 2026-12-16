@@ -334,7 +334,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "API \uC124\uC815"
+  m_text: "API \uD0A4 \uC124\uC815"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ce40215751340d346b37f0cece566680, type: 2}
   m_sharedMaterial: {fileID: -8971751977537759777, guid: ce40215751340d346b37f0cece566680, type: 2}
@@ -599,10 +599,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uAC1C\uC778 API\uD0A4\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.
-    \uD0A4 \uAC12\uC740 \uB85C\uCEEC\uC5D0 \uC800\uC7A5\uB429\uB2C8\uB2E4. \n\uAC12\uC744
-    \uC785\uB825\uD558\uC9C0 \uC54A\uC744 \uC2DC \uBB34\uB8CC Gemini API\uB97C \uAE30\uBCF8\uC73C\uB85C
-    \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
+  m_text: "\uAE30\uBCF8 Gemini \uC5F0\uACB0 \uC0AC\uC6A9 \uC911\uC785\uB2C8\uB2E4.
+    \uAC1C\uC778 \uD0A4\uB97C \uC0AC\uC6A9\uD558\uB824\uBA74 \uC785\uB825 \uD6C4
+    \uC801\uC6A9\uD558\uC138\uC694."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ce40215751340d346b37f0cece566680, type: 2}
   m_sharedMaterial: {fileID: -8971751977537759777, guid: ce40215751340d346b37f0cece566680, type: 2}
@@ -881,6 +880,9 @@ MonoBehaviour:
   bgmSlider: {fileID: 5037998955047600535}
   sfxSlider: {fileID: 5306862908920092145}
   fullScreenToggle: {fileID: 1627825308384535364}
+  geminiKeyInput: {fileID: 5556605823589162622}
+  geminiKeyApplyButton: {fileID: 5946220080469691980}
+  geminiKeyNotice: {fileID: 9028756629361020120}
 --- !u!225 &-2044152352744299108
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -4586,8 +4588,8 @@ MonoBehaviour:
   m_VerticalScrollbarEventHandler: {fileID: 0}
   m_LayoutGroup: {fileID: 0}
   m_ScrollSensitivity: 1
-  m_ContentType: 0
-  m_InputType: 0
+  m_ContentType: 7
+  m_InputType: 2
   m_AsteriskChar: 42
   m_KeyboardType: 0
   m_LineType: 0
@@ -4628,7 +4630,7 @@ MonoBehaviour:
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 1
   m_ReadOnly: 0
-  m_RichText: 1
+  m_RichText: 0
   m_GlobalFontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_OnFocusSelectAll: 1
   m_ResetOnDeActivation: 1
@@ -5563,7 +5565,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Enter text...
+  m_text: Gemini API key
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

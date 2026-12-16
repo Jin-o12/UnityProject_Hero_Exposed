@@ -1,0 +1,75 @@
+{
+    "Scripts": [
+        {
+            "Day": 1,
+            "Log": 1,
+            "Dialogue": [
+                "Ah, I knew it was you. You're the skeleton they assigned here.",
+                "I got you this job myself, so do it well and don't make me look bad.",
+                "There are a lot of heroes in disguise these days. Stay sharp.",
+                "You're on your own for lunch today. Yesterday's poisonous mushroom hot pot sent 80% of the staff to the hospital.",
+                "The cafeteria on the third floor is closed, so keep an eye on anyone who still shows up looking for lunch. Get to work."
+            ]
+        },
+        {
+            "Day": 1,
+            "Log": 2,
+            "Dialogue": [
+                "First day down, and all your bones are still intact.",
+                "I installed a vending machine app on your work PC. Make good use of it. I signed off on it myself, just for you.",
+                "You might want to bring some pain relief patches to work tomorrow. The magical elevator's completely out of commission.",
+                "Everyone will be taking the stairs, so the place will reek of sweat. If someone still looks suspiciously fresh, they're probably not one of ours.",
+                "Oh, and there are reports of peddlers trying to slip people bribes. Turn them away. Go home."
+            ]
+        },
+        {
+            "Day": 2,
+            "Log": 2,
+            "Dialogue": [
+                "The place reeks of sweat. Good work today. Tomorrow's going to be even worse.",
+                "The cooling spell's gone haywire. I hear it'll drop to minus 20 Celsius in the office. Dress warm tomorrow.",
+                "If anyone looks perfectly comfortable in that cold, they're either out of their mind or not one of ours. See you tomorrow."
+            ]
+        },
+        {
+            "Day": 3,
+            "Log": 2,
+            "Dialogue": [
+                "Looks like you haven't frozen to death yet. Good.",
+                "It's going to be ugly around here tomorrow. They're taking 10% out of everyone's pay for the Demon King's birthday.",
+                "Everyone will be desperate for money. Expect smugglers to crawl out of the woodwork and try to buy you off while you're strapped for cash.",
+                "Don't let pocket change blind you. Stick to the rules. Good work today."
+            ]
+        },
+        {
+            "Day": 4,
+            "Log": 2,
+            "Dialogue": [
+                "Almost a whole week already. You're starting to look like a real security officer.",
+                "But tomorrow's the real test. I hear headquarters is sending those vipers from the audit team for a surprise inspection.",
+                "They like to test people with bribes even when their paperwork's spotless. Don't take the bait. Turn them away.",
+                "Get through tomorrow without an incident and a permanent job is as good as yours. Stay sharp."
+            ]
+        },
+        {
+            "Day": 5,
+            "Log": 2,
+            "Dialogue": [
+                "You did it. You dodged every trap those snakes from the audit team set. You've made me proud.",
+                "The Demon King was quite pleased with your performance report, too.",
+                "Congratulations. As of today, you're a permanent employee! Now we can spend years rotting away together in this hellhole of a company.",
+                "Let's go get some barbecue tonight."
+            ]
+        },
+        {
+            "Day": 101,
+            "Log": 1,
+            "Dialogue": [
+                "I trusted you!",
+                "Taking bribes from the auditors or waving just anybody through? Are you kidding me?",
+                "Headquarters ordered us to fire you on the spot and seize your assets.",
+                "Sorry, but I can't help you anymore. Pack up and get out! Starting today, you're on cleaning duty in the underground reservoir."
+            ]
+        }
+    ]
+}

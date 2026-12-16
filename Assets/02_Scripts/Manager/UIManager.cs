@@ -5,6 +5,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using TMPro;
 using UnityEngine.UI;
@@ -142,10 +143,10 @@ public class UIManager : MonoBehaviour
         if(GameManager.instance.currentGameState == GameState.Intro || GameManager.instance.currentGameState == GameState.Outro)
             chatUIManager.isPlayTalkSound = false;
         
-        // StaticData에서 대사 가져오기 상관 대사 로그 가져오기
-        SuperiorLogData superiorLogs = LoadSuperiorLog.instance.GetSuperiorLog(today, log);
+        LoadSuperiorLog loader = LoadSuperiorLog.instance;
+        List<string> dialogue = loader.GetSuperiorLog(today, log)?.Dialogue;
 
-        if(superiorLogs != null && superiorLogs.Dialogue.Count > 0)
+        if (dialogue?.Count > 0)
         {
             // 상관 스텐딩 일러스트 가져와서 출력
             SpriteAtlas superiorImage = Resources.Load<SpriteAtlas>($"Data/Character/Superior");
@@ -154,7 +155,8 @@ public class UIManager : MonoBehaviour
             StartCoroutine(GameManager.instance.NpcWalkInAnimation());
 
             // 상관 대사 리스트를 코루틴으로 넘겨줌
-            StartCoroutine(ShowDialogueWithDelay(superiorLogs));
+            List<string> englishDialogue = loader.GetSuperiorLog(today, log, LoadSuperiorLog.EnglishLocaleCode)?.Dialogue;
+            StartCoroutine(ShowDialogueWithDelay(dialogue, englishDialogue));
         }
         else
         {
@@ -180,15 +182,26 @@ public class UIManager : MonoBehaviour
     }
 
     /* 상관 대사 출력 코루틴 */
-    IEnumerator ShowDialogueWithDelay(SuperiorLogData logs)
+    IEnumerator ShowDialogueWithDelay(List<string> dialogue, List<string> englishDialogue)
     {
         // "Enter로 넘기기" 안내 문구 활성화
         chatUIManager.SetSkipHintVisible(true);
 
-        foreach (var log in logs.Dialogue)
+        for (int i = 0; i < dialogue.Count; i++)
         {
-            // 대사 출력 로직 구현
-            chatUIManager.UpdateChatMessage("상관", log);
+            var selectedLocale = LocalizationSettings.SelectedLocaleAsync;
+            if (!selectedLocale.IsDone)
+                yield return selectedLocale;
+
+            bool useEnglish = selectedLocale.Result?.Identifier.Code == LoadSuperiorLog.EnglishLocaleCode;
+            string line = dialogue[i];
+            if (useEnglish && englishDialogue != null && i < englishDialogue.Count &&
+                !string.IsNullOrWhiteSpace(englishDialogue[i]))
+            {
+                line = englishDialogue[i];
+            }
+
+            chatUIManager.UpdateChatMessage(useEnglish ? "Supervisor" : "상관", line);
 
             // 마우스 클릭 또는 엔터 키 이벤트를 대기
             yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Return));
