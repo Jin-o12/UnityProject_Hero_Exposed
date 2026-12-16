@@ -88,7 +88,7 @@ public class ShopUIManager : DataConector, IPopupBase
 
     private void UpdateMoneyText()
     {
-        moneyText.text = $"Money: ${GetSessionData().playerMoney}";
+        moneyText.text = $"MY CREDITS: ${GetSessionData().playerMoney}";
     }
 
     private void OnClickClose()

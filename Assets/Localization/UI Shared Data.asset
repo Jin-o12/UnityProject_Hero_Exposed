@@ -99,6 +99,34 @@ MonoBehaviour:
     m_Key: settings.GeminiKeyReadFailed
     m_Metadata:
       m_Items: []
+  - m_Id: 317446003326976
+    m_Key: shop.CigaretteDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 317744902012928
+    m_Key: shop.EnergyDrinkDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 317747955466240
+    m_Key: shop.HypnoiseAppDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 320542712496128
+    m_Key: shop.Cigarette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 320544201474048
+    m_Key: shop.EnergyDrink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 320545329741824
+    m_Key: shop.HypnoiseApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328219601633280
+    m_Key: shop.ClockOut
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

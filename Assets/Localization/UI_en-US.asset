@@ -104,6 +104,34 @@ MonoBehaviour:
       field to remove it.
     m_Metadata:
       m_Items: []
+  - m_Id: 317446003326976
+    m_Localized: Greatly increases the visitor's stress!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 317744902012928
+    m_Localized: Adds two more visitors to the day's lineup!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 317747955466240
+    m_Localized: Forces the visitor to tell the truth!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 320542712496128
+    m_Localized: Cigarette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 320544201474048
+    m_Localized: EnergyDrink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 320545329741824
+    m_Localized: HypnoiseApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328219601633280
+    m_Localized: Clock Out
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

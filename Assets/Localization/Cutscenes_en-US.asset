@@ -67,6 +67,80 @@ MonoBehaviour:
       screw up. Now get to work at the security desk.
     m_Metadata:
       m_Items: []
+  - m_Id: 312810383048704
+    m_Localized: 'Quite the slush fund you''ve pocketed there.
+
+      Ah, too bad
+      that cash is worth less than toilet paper now!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312813893681152
+    m_Localized: The Hero and those bribe-paying rats took down Demon Lord Inc. and
+      formed a cartel!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312910182318080
+    m_Localized: 'Welp, there goes your dream of a clean exit...
+
+      So, welcome
+      back! The cartel''s newest ''Unpaid Intern: Round Two''!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313577764519936
+    m_Localized: "You kept company security completely airtight!\nA masterclass in
+      walking the tightrope\u2014skimming kickbacks right under their noses!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313579781980160
+    m_Localized: With the slush fund you pocketed from backstabbing Demon Lord Inc,
+      you built yourself an ultra-luxury private dungeon!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313686975807488
+    m_Localized: 'Who needs to waste their youth working? Cash is king.
+
+      Congratulations
+      on pulling off the ''Clean Exit''!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314128975757312
+    m_Localized: 'Fired from Demon Lord Inc.
+
+      Naturally, there''s no unemployment
+      check waiting for you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314130376654848
+    m_Localized: 'Wandering flat broke with nowhere to go, you duck into an alley.
+
+      Wait...
+      something feels off here, doesn''t it?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314132184399872
+    m_Localized: 'Oh, dear!
+
+      Looks like unemployed Heroes trying to scrape
+      together a single gold coin by selling their own bone shards.
+
+      Well,
+      then... good luck.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314216007565312
+    m_Localized: Congratulations! Your squeaky-clean integrity kept Demon Lord Inc.'s
+      security rock-solid!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314217131638784
+    m_Localized: Too bad your bank balance still only covers cheap instant coffee.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314218138271744
+    m_Localized: You saved the company, just not your own life. Now, ready for another
+      night of overtime tomorrow?
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

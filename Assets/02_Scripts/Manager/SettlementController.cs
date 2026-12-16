@@ -2,7 +2,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.SceneManagement;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class SettlementController : MonoBehaviour
 {
@@ -41,7 +42,20 @@ public class SettlementController : MonoBehaviour
     
     // [추가] OS 아이콘 선택 효과 색상 (기본: 하얀색 / 선택 시: 약간 푸르스름한 회색)
     public Color normalColor = Color.white;
-    public Color selectedColor = new Color(0.6f, 0.6f, 0.8f, 1f); 
+    public Color selectedColor = new Color(0.6f, 0.6f, 0.8f, 1f);
+
+    // 정산 화면 출력 언어 한글/영어
+    private readonly string[] logTextKR = new string[]{"일 일  정 산", 
+                                                        "성공 보수", 
+                                                        "뇌물 수수",
+                                                        "세금",
+                                                        "최종 잔액"};
+    
+    private readonly string[] logTextEN = new string[]{"Daily Settlement", 
+                                                    "Success Fee", 
+                                                    "Bribery",
+                                                    "Tax",
+                                                    "Final Balance"};
     
     private string fullLogText = "";
     private bool isTyping = false;
@@ -169,14 +183,26 @@ public class SettlementController : MonoBehaviour
         // 세금: 매일 고정적으로 차감되는 금액
         int tax = _staticData.dayTax;
 
+        // 선택된 언어가 무엇인지 불러옴
+        Locale currentLocale = LocalizationSettings.SelectedLocale;
+        if (currentLocale == null)
+        {
+            Debug.Log("Localization이 아직 초기화되지 않았습니다.");
+            return;
+        }
+        string code = currentLocale.Identifier.Code;
+
+        // 언어 설정에 따라 출력 텍스트 언어 배열 변경 (현재 두 언어만 지원하므로 일단 둘 중 하나를 넣게 함)
+        var textLang = code=="ko" ? logTextKR : logTextEN;
+
         calculatedTotal = basePay + bribe + tax;
 
-        fullLogText = $"[ 일 일  정 산 ]\n\n" + 
-                      $"성공 보수 : {_staticData.addMoney:N0}*{_sessionData.correctCounts:N0} = {basePay:N0} G\n" +
-                      $"뇌물 수수 : {bribe:N0} G\n" +
-                      $"세금        : {tax:N0} G\n" + 
+        fullLogText = $"[ {textLang[0]} ]\n\n" + 
+                      $"{textLang[1]} : {_staticData.addMoney:N0}*{_sessionData.correctCounts:N0} = {basePay:N0} G\n" +
+                      $"{textLang[2]} : {bribe:N0} G\n" +
+                      $"{textLang[3]} : {tax:N0} G\n" + 
                       $"--------------------\n" +
-                      $"최종 잔액 : {calculatedTotal:N0} G";
+                      $"{textLang[4]} : {calculatedTotal:N0} G";
 
         // 벌금과 세금 차감
         DataManager.instance.sessionData.playerMoney += tax;
