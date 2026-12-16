@@ -62,6 +62,21 @@ MonoBehaviour:
     m_Localized: Start
     m_Metadata:
       m_Items: []
+  - m_Id: 278391349805056
+    m_Localized: apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278208704643072
+    m_Localized: Set API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278278279757824
+    m_Localized: 'You can use your own API key. Your key is stored locally.
+
+      Leave
+      this field blank to use the free Gemini API by default.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

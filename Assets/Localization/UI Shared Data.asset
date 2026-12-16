@@ -59,6 +59,18 @@ MonoBehaviour:
     m_Key: MainMenu.Exit
     m_Metadata:
       m_Items: []
+  - m_Id: 278208704643072
+    m_Key: settings.SetApi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278278279757824
+    m_Key: settings.SetApiNotice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278391349805056
+    m_Key: settings.SetApiApply
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
