@@ -72,6 +72,7 @@ public class LoadCharacterData : MonoBehaviour
     
     [Header("NPC Data")]
     private NpcInfoWrapper npcInfoDatabase;
+    private NpcInfoWrapper englishNpcInfoDatabase;
     private NpcTypeWrapper npcTypeDatabase;
 
     [Header("JSON File Paths")]
@@ -136,6 +137,10 @@ public class LoadCharacterData : MonoBehaviour
         else
             Debug.LogError($"{npcInfoPath} 경로의 데이터 파일을 찾을 수 없습니다.");
 
+        TextAsset englishInfoJsonFile = Resources.Load<TextAsset>(npcInfoPath + "_en-US");
+        if (englishInfoJsonFile != null)
+            englishNpcInfoDatabase = JsonUtility.FromJson<NpcInfoWrapper>(englishInfoJsonFile.text);
+
         // 위 과정을 npcTypePath에 대해서도 반복
         TextAsset typeJsonFile = Resources.Load<TextAsset>(npcTypePath);
         if(typeJsonFile!=null)
@@ -157,7 +162,9 @@ public class LoadCharacterData : MonoBehaviour
 
         /// 1. 종족 무작위 선택 ///
         NpcInfoData selectedRace = npcInfoDatabase.NpcPool[Random.Range(0, npcInfoDatabase.NpcPool.Count)];
+        NpcInfoData englishRace = englishNpcInfoDatabase?.NpcPool?.Find(entry => entry.RaceID == selectedRace.RaceID);
         newChar.race = selectedRace.RaceName;
+        newChar.englishRace = englishRace?.RaceName;
         // string 타입의 RaceID를 RaceTypes Enum으로 변환 (데이터 매칭용)
         if (System.Enum.TryParse(selectedRace.RaceID, out RaceTypes parsedRace))
             newChar.raceType = parsedRace;
@@ -173,29 +180,47 @@ public class LoadCharacterData : MonoBehaviour
         newChar.maxStress = selectedRace.maxStress;
 
         /// 2. 이름 구성 (Prefix + Name) ///
-        // 수식어 선정
-        string prefix = "";
-        if (selectedRace.Prefix != null && selectedRace.Prefix.Count > 0)
-            prefix = selectedRace.Prefix[Random.Range(0, selectedRace.Prefix.Count)];
-        // 이름 선정
-        string name = "";
-        if (selectedRace.Name != null && selectedRace.Name.Count > 0)
-            name = selectedRace.Name[Random.Range(0, selectedRace.Name.Count)];
-        // 수식어와 이름을 합친 하나의 이름 구성
-        newChar.name = string.IsNullOrEmpty(prefix) ? name : $"{prefix} {name}";
+        int prefixIndex = selectedRace.Prefix?.Count > 0 ? Random.Range(0, selectedRace.Prefix.Count) : -1;
+        int nameIndex = selectedRace.Name?.Count > 0 ? Random.Range(0, selectedRace.Name.Count) : -1;
+        string prefix = GetEntry(selectedRace.Prefix, prefixIndex) ?? string.Empty;
+        string name = GetEntry(selectedRace.Name, nameIndex) ?? string.Empty;
+        newChar.name = FormatName(prefix, name);
+        if (englishRace != null)
+        {
+            string englishPrefix = GetEntry(englishRace.Prefix, prefixIndex) ?? prefix;
+            string englishName = GetEntry(englishRace.Name, nameIndex) ?? name;
+            newChar.englishName = FormatName(englishPrefix, englishName);
+        }
 
         // 3. 지위 및 직책 무작위 선택
         if (selectedRace.position != null && selectedRace.position.Count > 0)
         {
-            NpcPositionData selectedPos = selectedRace.position[Random.Range(0, selectedRace.position.Count)];
+            int positionIndex = Random.Range(0, selectedRace.position.Count);
+            NpcPositionData selectedPos = selectedRace.position[positionIndex];
+            NpcPositionData englishPosition = GetEntry(englishRace?.position, positionIndex);
             newChar.position = selectedPos.PosName;
+            newChar.englishPosition = englishPosition?.PosName;
 
             // 4. 출입 목적 무작위 선택
             if (selectedPos.PurposePool != null && selectedPos.PurposePool.Count > 0)
-                newChar.purpose = selectedPos.PurposePool[Random.Range(0, selectedPos.PurposePool.Count)];
+            {
+                int purposeIndex = Random.Range(0, selectedPos.PurposePool.Count);
+                newChar.purpose = selectedPos.PurposePool[purposeIndex];
+                newChar.englishPurpose = GetEntry(englishPosition?.PurposePool, purposeIndex);
+            }
         }
         
         return newChar;
+    }
+
+    private static T GetEntry<T>(List<T> entries, int index) where T : class
+    {
+        return entries != null && index >= 0 && index < entries.Count ? entries[index] : null;
+    }
+
+    private static string FormatName(string prefix, string name)
+    {
+        return string.IsNullOrEmpty(prefix) ? name : $"{prefix} {name}";
     }
 
     /* 게임 시작 시 일차별 NPC 목록 생성 후 SessionData에 직접 저장 (LoadingManager에서 호출) */

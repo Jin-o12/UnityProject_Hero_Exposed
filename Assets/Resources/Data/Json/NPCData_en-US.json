@@ -1,0 +1,662 @@
+{
+    "NpcPool": [
+        {
+            "RaceID": "R_ORC",
+            "RaceName": "Orc",
+            "RaceImage": "Data/Character/Orc",
+            "IdCardImage": "Sprites/Orc_IDCard",
+            "Prefix": [
+                "Grease-Stained",
+                "Redfang",
+                "Sweaty",
+                "Ironfist",
+                "One-Eyed",
+                "Rough",
+                "Crude",
+                "Scarred",
+                "Mighty",
+                "Hammering",
+                "Bellowing",
+                "Hungry",
+                "Mud-Caked",
+                "Sturdy",
+                "Leather-Clad",
+                "Growling",
+                "Angry",
+                "Brawny",
+                "Stone-Hard",
+                "Dull"
+            ],
+            "Name": [
+                "Grak",
+                "Chwita",
+                "Tarr",
+                "Morash",
+                "Kroga",
+                "Bruk",
+                "Grom",
+                "Gash",
+                "Urg",
+                "Mor",
+                "Zag",
+                "Baku",
+                "Rok",
+                "Durg",
+                "Mak",
+                "Zug",
+                "Gorg",
+                "Turk",
+                "Zab",
+                "Lukta"
+            ],
+            "intelligenceLevel": 2,
+            "maxStress": 120,
+            "position": [
+                {
+                    "PosName": "Contract Maintenance Field Worker",
+                    "PurposePool": [
+                        "Resurface and reinforce worn sections of the exterior wall",
+                        "Feed special nutrients to the carnivorous plants in the first-floor lobby",
+                        "Spray slime suppressant and clean the underground reservoir",
+                        "Clamp and repair leaks in the main building's mana pipes",
+                        "Erect and dismantle scaffolding for the scheduled safety inspection"
+                    ]
+                },
+                {
+                    "PosName": "Logistics Cargo Handler",
+                    "PurposePool": [
+                        "Unload crates of mana potions and stack them in the warehouse",
+                        "Help move and sort bolts of giant spider silk",
+                        "Safely unload and inspect explosive alchemical reagents",
+                        "Inspect and repair the harnesses of the cargo ogres",
+                        "Manually operate and safety-check the mana-powered freight elevator"
+                    ]
+                },
+                {
+                    "PosName": "Waste Disposal Specialist Cleaner",
+                    "PurposePool": [
+                        "Collect drums of toxic wastewater from the alchemy lab",
+                        "Clean bloodstains and debris in the torture chamber with special chemicals",
+                        "Dispose of the magical creature remains left in the incinerator",
+                        "Disinfect the giant rat nests in the sewers",
+                        "Urgently remove monster droppings from the VIP reception room"
+                    ]
+                },
+                {
+                    "PosName": "Security Response Officer",
+                    "PurposePool": [
+                        "Subdue and capture the rookie heroes who broke in",
+                        "Help isolate and detain the ringleaders of an unauthorized staff protest",
+                        "Lead security for the transport of valuable assets",
+                        "Contain abnormal mana activity in a restricted area",
+                        "Provide close protection for the Demon King on an off-site tour"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_GHOUL",
+            "RaceName": "Ghoul",
+            "RaceImage": "Data/Character/Ghoul",
+            "IdCardImage": "Sprites/Ghoul_IDCard",
+            "Prefix": [
+                "Rotting",
+                "Sludgy",
+                "Foul-Smelling",
+                "Famished",
+                "Grave-Digging",
+                "Pale",
+                "Staggering",
+                "Hunched",
+                "Moaning",
+                "Soggy",
+                "Skeletal",
+                "Blurry",
+                "Creepy",
+                "Worn-Out",
+                "Cold",
+                "Undying",
+                "Shivering",
+                "Drooling",
+                "Gloomy",
+                "Gaunt"
+            ],
+            "Name": [
+                "Chuck",
+                "Toon",
+                "Mool",
+                "Pack",
+                "Carl",
+                "Tick",
+                "Kuk",
+                "Rust",
+                "Rot",
+                "Suck",
+                "Bone",
+                "Slit",
+                "Neck",
+                "Ghoulie",
+                "Bones",
+                "Rip",
+                "Grit",
+                "Slush",
+                "Maw",
+                "Curd"
+            ],
+            "intelligenceLevel": 1,
+            "maxStress": 120,
+            "position": [
+                {
+                    "PosName": "Facilities Maintenance Laborer",
+                    "PurposePool": [
+                        "Help carry bricks and repair materials to the site",
+                        "Clean and service the contaminated cement mixing tubs",
+                        "Sort site waste and load it for the incinerator",
+                        "Fetch poisonous herbal tobacco for the orc foreman",
+                        "Set out safety cones and barriers around the worksite"
+                    ]
+                },
+                {
+                    "PosName": "Groundskeeping Fertilizer Applicator",
+                    "PurposePool": [
+                        "Spread corpse fertilizer evenly around the carnivorous plants",
+                        "Remove magical weeds from the garden",
+                        "Scrape algae from the fountain and add water treatment chemicals",
+                        "Help trim and repair the thorn hedge",
+                        "Collect rotting branches from the walking paths"
+                    ]
+                },
+                {
+                    "PosName": "Cafeteria Food Waste Handler",
+                    "PurposePool": [
+                        "Scrape stuck-on scraps out of the giant cauldron",
+                        "Haul bulk supplies of toxic dish detergent",
+                        "Check the cooling spell in the underground food storeroom",
+                        "Collect food waste and operate the compactor",
+                        "Sharpen and disinfect the orc chef's knives"
+                    ]
+                },
+                {
+                    "PosName": "Warehouse Porter",
+                    "PurposePool": [
+                        "Sort discarded armor and weapons",
+                        "Help seal warehouse rat holes with magic",
+                        "Pull nails out of incoming wooden crates and organize them",
+                        "Help move and secure ladders for the inventory count",
+                        "Operate the cart while loading and unloading supply boxes"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_GOBLIN",
+            "RaceName": "Goblin",
+            "RaceImage": "Data/Character/Goblin",
+            "IdCardImage": "Sprites/Goblin_IDCard",
+            "Prefix": [
+                "Shrewd",
+                "Miserly",
+                "Sly",
+                "Dusty",
+                "Greedy",
+                "Calculating",
+                "Scheming",
+                "Tireless",
+                "Money-Sniffing",
+                "Quick",
+                "Coin-Counting",
+                "Mean",
+                "Opportunistic",
+                "Sharp-Eyed",
+                "Penny-Pinching",
+                "Scurrying",
+                "Ledger-Carrying",
+                "Gem-Crazed",
+                "Long-Nosed",
+                "Heavy-Pocketed"
+            ],
+            "Name": [
+                "Gibbs",
+                "Coin",
+                "Snick",
+                "Rags",
+                "Boobie",
+                "Greed",
+                "Peek",
+                "Nizzle",
+                "Gadget",
+                "Jig",
+                "Token",
+                "Nugget",
+                "Beef",
+                "Scam",
+                "Chip",
+                "Bolt",
+                "Nut",
+                "Copper",
+                "Silver",
+                "Goldie"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 120,
+            "position": [
+                {
+                    "PosName": "Finance and Accounting Clerk",
+                    "PurposePool": [
+                        "Reconcile and approve receipts for damaged dungeon trap repairs",
+                        "Explain why the Demon King exceeded his corporate card limit",
+                        "Count alchemical reagents for the quarterly stocktake and calculate losses",
+                        "Review and settle overnight overtime pay for every department",
+                        "Keep a second set of books for departmental slush funds"
+                    ]
+                },
+                {
+                    "PosName": "Procurement Supplies Manager",
+                    "PurposePool": [
+                        "Compare prices and buy premium candles from human villages",
+                        "Check the break room's shortage of goblin coffee beans",
+                        "Review quill usage and place a supply order",
+                        "Inspect the condition of desks and chairs for new employees",
+                        "Solicit the lowest bid for special restroom supplies"
+                    ]
+                },
+                {
+                    "PosName": "Public Relations Flyer Distributor",
+                    "PurposePool": [
+                        "Hand out Demon King Corporation recruitment flyers in human cities",
+                        "Post stories praising the Demon King on staff noticeboards",
+                        "Make the rounds at taverns to plant fake rumors for an event",
+                        "Estimate promotional banner costs and select a vendor",
+                        "Check Demon King figurines for defects and shred the rejects"
+                    ]
+                },
+                {
+                    "PosName": "Legal Support Debt Collector",
+                    "PurposePool": [
+                        "Make collection visits for overdue mana loan interest",
+                        "Reappraise and seize souls pledged as collateral",
+                        "Send formal notices to suppliers who breached their contracts",
+                        "Begin asset seizure proceedings against suspected leakers of company secrets",
+                        "Pursue damages from hero parties for trespassing"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_DARKELF",
+            "RaceName": "Dark Elf",
+            "RaceImage": "Data/Character/DarkElf",
+            "IdCardImage": "Sprites/DarkElf_IDCard",
+            "Prefix": [
+                "Irritable",
+                "Arrogant",
+                "Sharp",
+                "Midnight",
+                "Sleep-Deprived",
+                "Elegant",
+                "Cold",
+                "Alluring",
+                "Perfectionist",
+                "Cynical",
+                "Shadowy",
+                "Aloof",
+                "Sensitive",
+                "Flamboyant",
+                "Dark",
+                "Enchanting",
+                "Haughty",
+                "Mysterious",
+                "Sharp-Tongued",
+                "Cool-Headed"
+            ],
+            "Name": [
+                "Karin",
+                "Bella",
+                "Elara",
+                "Celine",
+                "Nikita",
+                "Asra",
+                "Irina",
+                "Iril",
+                "Isolde",
+                "Lian",
+                "Bess",
+                "Aria",
+                "Sylvia",
+                "Melissa",
+                "Seren",
+                "Kira",
+                "Lana",
+                "Tess",
+                "Mira",
+                "Lina"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 120,
+            "position": [
+                {
+                    "PosName": "Strategic Planning Brand Marketer",
+                    "PurposePool": [
+                        "Report on brand awareness in the human kingdom",
+                        "Review performance metrics for the contractor recruitment campaign",
+                        "Assess the company brand and propose improvements",
+                        "Plan a fake charity campaign to improve the Demon King's image",
+                        "Monitor and analyze the rival Angel Corporation"
+                    ]
+                },
+                {
+                    "PosName": "HR Training Instructor",
+                    "PurposePool": [
+                        "Run loyalty conditioning for new monster hires",
+                        "Lead a workplace workshop on dealing with heroes through deathmatches",
+                        "Teach department heads the art of efficient exploitation",
+                        "Prepare etiquette training on bowing before the Demon King",
+                        "Interview would-be quitters and brainwash them into staying"
+                    ]
+                },
+                {
+                    "PosName": "Customer Support Representative",
+                    "PurposePool": [
+                        "Draft replies to noise complaints from human villagers",
+                        "Send no-refund notices to heroes who lost their items",
+                        "Add troublesome employees to the internal blacklist and maintain it",
+                        "Create accounts in bulk to post paid praise for the Demon King",
+                        "Mark demands from kidnapped princesses' families as spam"
+                    ]
+                },
+                {
+                    "PosName": "Executive Office Administrative Assistant",
+                    "PurposePool": [
+                        "Check the temperature of the Demon King's special blood tea",
+                        "Take and file minutes for the quarterly executive meeting",
+                        "Send the Demon King's silk cape out for dry cleaning",
+                        "Proofread approval paperwork and await final sign-off",
+                        "Manage the Demon King's personal schedule, including princess kidnappings"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_VAMPIRE",
+            "RaceName": "Vampire",
+            "RaceImage": "Data/Character/Vampire",
+            "IdCardImage": "Sprites/Vampire_IDCard",
+            "Prefix": [
+                "Pale",
+                "Overtime-Working",
+                "Noble",
+                "Bloodthirsty",
+                "Red-Inked",
+                "Shadowed",
+                "Suited",
+                "Aristocratic",
+                "Charismatic",
+                "Sleepless",
+                "Tired",
+                "Chilly",
+                "Bloodless",
+                "Red-Eyed",
+                "Refined",
+                "Solemn",
+                "Gloomy",
+                "Imposing",
+                "Gentlemanly",
+                "Distinguished"
+            ],
+            "Name": [
+                "Vlad",
+                "Alucard",
+                "Harrigan",
+                "Dmitri",
+                "Viktor",
+                "Edgar",
+                "Sebastian",
+                "Lester",
+                "Lucian",
+                "Roderick",
+                "Valerius",
+                "Armand",
+                "Jacques",
+                "Orlok",
+                "Vincent",
+                "Julius",
+                "Adrian",
+                "Maxim",
+                "Valentine",
+                "Conrad"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 120,
+            "position": [
+                {
+                    "PosName": "Strategic Operations Night Informant",
+                    "PurposePool": [
+                        "Negotiate the purchase of secrets from corrupt human nobles",
+                        "Sign a new contract and secure stock for the special blood supply network",
+                        "Inspect sample coffins for VIP clients on the night shift",
+                        "Plan a late-night campaign to boost the brand's value",
+                        "Anonymously wire operating funds to undercover agents in the royal palace"
+                    ]
+                },
+                {
+                    "PosName": "Protocol Team Night Guard",
+                    "PurposePool": [
+                        "Guard the perimeter and patrol during late-night executive meetings",
+                        "Help stage a dark-smoke illusion for visiting VIPs",
+                        "Inspect overnight security weaknesses, including gaps in the castle walls",
+                        "Trace signs of an attempted break-in at the Demon King's private library",
+                        "Check the freshness of special blood packs for staff working overtime"
+                    ]
+                },
+                {
+                    "PosName": "External Relations Diplomatic Officer",
+                    "PurposePool": [
+                        "Renew the non-aggression pact with a neighboring demon kingdom",
+                        "Review the wording of a formal declaration of war against the human kingdom",
+                        "Arrange seating at a banquet for the heads of partner companies",
+                        "Negotiate bribes for passage through dragon territory",
+                        "Secure a venue in neutral territory for secret talks"
+                    ]
+                },
+                {
+                    "PosName": "Audit Team Undercover Auditor",
+                    "PurposePool": [
+                        "Secretly investigate workers suspected of shirking their duties",
+                        "Quietly review allegations of embezzlement from departmental slush funds",
+                        "Eavesdrop on the magical communications of suspected performance review tamperers",
+                        "Stake out the cafeteria to catch anyone stealing ingredients",
+                        "Conduct a surprise security compliance inspection of the executive office"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_LICH",
+            "RaceName": "Lich",
+            "RaceImage": "Data/Character/Lich",
+            "IdCardImage": "Sprites/Lich_IDCard",
+            "Prefix": [
+                "Immortal",
+                "Abyssal",
+                "Tome-Keeping",
+                "Rune-Etched",
+                "Eons-Old",
+                "Hollow",
+                "Mana-Wreathed",
+                "Silent",
+                "Cold-Souled",
+                "Solitary",
+                "Truth-Seeking",
+                "Transcendent",
+                "Wise",
+                "Forbidden",
+                "Arcane",
+                "Unflinching",
+                "Eternal",
+                "Primordial",
+                "Noble",
+                "Ruthless"
+            ],
+            "Name": [
+                "Kelzad",
+                "Zar",
+                "Mordic",
+                "Malachai",
+                "Necros",
+                "Erebus",
+                "Morgan",
+                "Anakh",
+                "Nerub",
+                "Zolik",
+                "Magrus",
+                "Voltar",
+                "Serva",
+                "Ordus",
+                "Rax",
+                "Ventor",
+                "Kavoss",
+                "Melkir",
+                "Zardos",
+                "Verdan"
+            ],
+            "intelligenceLevel": 3,
+            "maxStress": 120,
+            "position": [
+                {
+                    "PosName": "Mana IT Systems Administrator",
+                    "PurposePool": [
+                        "Repair and reinforce cracks in the main building's mana ward",
+                        "Detect curse viruses hiding in ancient scrolls",
+                        "Scan for black magic attacks on network ports and block unauthorized access",
+                        "Balance the load and optimize the company-wide mana network",
+                        "Update the magical spam filter for internal mail"
+                    ]
+                },
+                {
+                    "PosName": "R&D Ancient Spell Analyst",
+                    "PurposePool": [
+                        "Decode encrypted commands in excavated relics",
+                        "Design and test curse algorithms for new traps",
+                        "Calculate errors in dimensional travel spells",
+                        "Test the stability of forbidden summons and report the results",
+                        "Analyze mana infusion efficiency in the Demon King's personal equipment"
+                    ]
+                },
+                {
+                    "PosName": "Technical Support Mana Node Engineer",
+                    "PurposePool": [
+                        "Replace worn parts in the castle's mana amplifiers and inspect the units",
+                        "Help restore faulty mana communication terminals on each floor",
+                        "Back up and store data crystals",
+                        "Adjust mana detector sensitivity in restricted areas",
+                        "Boost the arcane Wi-Fi signal in office dead zones"
+                    ]
+                },
+                {
+                    "PosName": "Data Analytics Soul Statistician",
+                    "PurposePool": [
+                        "Compile quarterly totals for harvested human souls",
+                        "Analyze the link between hero visit patterns and successful repulsions",
+                        "Report how changes in staff stress affect productivity",
+                        "Build next year's budget using a mana consumption forecast",
+                        "Maintain the automated system that calculates departmental KPIs"
+                    ]
+                }
+            ]
+        },
+        {
+            "RaceID": "R_WEREWOLF",
+            "RaceName": "Werewolf",
+            "RaceImage": "Data/Character/Werewolf",
+            "IdCardImage": "Sprites/Werewolf_IDCard",
+            "Prefix": [
+                "Clumsy",
+                "Tail-Wagging",
+                "Eager",
+                "Cold-Sweating",
+                "Flustered",
+                "Oblivious",
+                "Cheerful",
+                "Accident-Prone",
+                "Overeager",
+                "Paper-Spilling",
+                "Hungry",
+                "Spirited",
+                "Shedding",
+                "Bright-Eyed",
+                "Embarrassed",
+                "Overtime-Weary",
+                "Overfriendly",
+                "Meat-Loving",
+                "Distracted",
+                "Whining"
+            ],
+            "Name": [
+                "Ralph",
+                "Fang",
+                "Wolfie",
+                "Dog",
+                "Howl",
+                "Mongchi",
+                "Paw",
+                "Lupo",
+                "Corgi",
+                "Bark",
+                "Sniff",
+                "Myrtle",
+                "Beagle",
+                "Sparky",
+                "Chase",
+                "Bow",
+                "Pike",
+                "Boston",
+                "Growl",
+                "Rougarou"
+            ],
+            "intelligenceLevel": 1,
+            "maxStress": 120,
+            "position": [
+                {
+                    "PosName": "Customer Support Intern",
+                    "PurposePool": [
+                        "Help at the demon realm's public complaints desk",
+                        "Log hero complaints and put up an initial defensive barrier",
+                        "Sniff out unclaimed weapons in the lost and found",
+                        "Serve hot tea and console customers waiting for assistance",
+                        "Try to physically block unruly complainants, especially heroes"
+                    ]
+                },
+                {
+                    "PosName": "General Affairs Assistant",
+                    "PurposePool": [
+                        "Deliver office supplies such as copy paper and mana stones and tidy the stock",
+                        "Carry cafeteria ingredients, especially meat, and check their freshness",
+                        "Sort office mail and deliver it at breakneck speed to team leads",
+                        "Collect discarded waste and sort it by tearing it apart",
+                        "Lead cheers at the company sports day and help with tail-wagging"
+                    ]
+                },
+                {
+                    "PosName": "Security Patrol Assistant",
+                    "PurposePool": [
+                        "Report suspicious smells, especially the scent of heroes, on the night patrol",
+                        "Sniff out visitors and check their belongings at the entrance",
+                        "Fill in for the guard dog by sitting at the entrance",
+                        "Clear rats and small monsters out of restricted areas",
+                        "Bark loudly to raise the alarm if someone breaks in"
+                    ]
+                },
+                {
+                    "PosName": "HR New-Hire Trainee",
+                    "PurposePool": [
+                        "Copy the Demon King Corporation motto and employee rules 100 times",
+                        "Shadow senior employees and observe their work",
+                        "Complete office etiquette training, including sit and stay",
+                        "Rehearse for the new hire talent show and practice howling",
+                        "Secretly sniff out snacks in the company supply room"
+                    ]
+                }
+            ]
+        }
+    ]
+}

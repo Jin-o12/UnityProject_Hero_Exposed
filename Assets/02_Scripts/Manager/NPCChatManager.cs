@@ -386,10 +386,10 @@ public class NPCChatManager : MonoBehaviour
 
         StringBuilder sb = new StringBuilder();
         sb.AppendLine("<NPC 기본 정보>");
-        sb.AppendLine($"이름: {profile.name}");
-        sb.AppendLine($"종족: {profile.race}");
-        sb.AppendLine($"직책/지위: {profile.position}");
-        sb.AppendLine($"출입 목적: {profile.purpose}");
+        sb.AppendLine($"이름: {profile.DisplayName}");
+        sb.AppendLine($"종족: {profile.DisplayRace}");
+        sb.AppendLine($"직책/지위: {profile.DisplayPosition}");
+        sb.AppendLine($"출입 목적: {profile.DisplayPurpose}");
         sb.AppendLine($"현재 스트레스 지수: {currentEmotion.stressThreshold}");
         string mode = GetStressModeTag(currentEmotion.stressThreshold);
         sb.AppendLine($"▶ 현재 활성 모드: [{mode}]");
@@ -424,10 +424,10 @@ public class NPCChatManager : MonoBehaviour
         if (string.IsNullOrEmpty(template)) return string.Empty;
 
         return template
-            .Replace("{Name}", profile.name)
-            .Replace("{Race}", profile.race)
-            .Replace("{Position}", profile.position)
-            .Replace("{Purpose}", profile.purpose)
+            .Replace("{Name}", profile.DisplayName)
+            .Replace("{Race}", profile.DisplayRace)
+            .Replace("{Position}", profile.DisplayPosition)
+            .Replace("{Purpose}", profile.DisplayPurpose)
             .Replace("{IsFake}", profile.isPass ? "True" : "False")
             .Replace("{Stress}", currentEmotion.stressThreshold.ToString());
     }

@@ -151,7 +151,7 @@ public class ChatUIManager : DataConector
         }
 
         // 현재 NPC 이름 가져오기
-        string npcName = sessionData.npcList[sessionData.nowNpcIdx].name;
+        string npcName = sessionData.npcList[sessionData.nowNpcIdx].DisplayName;
         UpdateChatMessage(npcName, latestMessage.Content);
     }
 

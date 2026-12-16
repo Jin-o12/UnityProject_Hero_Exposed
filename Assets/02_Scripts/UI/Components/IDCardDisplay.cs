@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class IDCardDisplay : DataConector
 {      
@@ -14,7 +16,18 @@ public class IDCardDisplay : DataConector
 
     public void OnEnable()
     {
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         UpdateNPCInfo(); // NPC 정보 업데이트
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
+
+    private void OnLocaleChanged(Locale locale)
+    {
+        UpdateNPCInfo();
     }
 
     /* NPC 정보 업데이트 */
@@ -23,9 +36,9 @@ public class IDCardDisplay : DataConector
         CharacterData npcInfo = GetSessionData()?.nowNpcInfo; // 현재 NPC 정보 가져오기
         if (npcInfo != null)
         {
-            npcNameInfo.text = $"{npcInfo.name}";
-            npcRaceInfo.text = $"{npcInfo.race}";
-            npcPositionInfo.text = $"{npcInfo.position}";
+            npcNameInfo.text = npcInfo.DisplayName;
+            npcRaceInfo.text = npcInfo.DisplayRace;
+            npcPositionInfo.text = npcInfo.DisplayPosition;
         }
 
         // 종족에 따라 다른 ID 카드 이미지를 로드하여 설정하는 기능 추후 추가

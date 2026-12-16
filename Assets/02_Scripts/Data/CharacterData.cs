@@ -4,6 +4,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 
 public enum KnowledgeType
@@ -21,6 +22,10 @@ public class CharacterData
     public RaceTypes raceType;                  // 종족(데이터 매칭용)
     public string position;                     // 지위, 직책
     public string purpose;                      // 출입 목적
+    public string englishName;
+    public string englishRace;
+    public string englishPosition;
+    public string englishPurpose;
     public string idCardImage;                  // ID Card 초상화 이미지
     public string standingImage;                // 스텐딩 이미지
     public IntelligenceLevel intelligence;      // 지능
@@ -31,5 +36,19 @@ public class CharacterData
     public string npcTypeId;                    // NPC 유형 ID
     public bool isPass;                         // 통과 가능 여부
     public KnowledgeType knowledgeType;         // 지식 유형
+
+    public string DisplayName => Localize(name, englishName);
+    public string DisplayRace => Localize(race, englishRace);
+    public string DisplayPosition => Localize(position, englishPosition);
+    public string DisplayPurpose => Localize(purpose, englishPurpose);
+
+    private static string Localize(string original, string english)
+    {
+        if (string.IsNullOrEmpty(english))
+            return original;
+
+        var locale = LocalizationSettings.SelectedLocaleAsync;
+        return locale.IsDone && locale.Result?.Identifier.Code == "en-US" ? english : original;
+    }
 }
 
